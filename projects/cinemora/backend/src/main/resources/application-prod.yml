@@ -1,0 +1,8 @@
+# Production profile: every secret must come from the environment.
+cinemora:
+  demo:
+    seed-users: ${DEMO_SEED_USERS:false}
+
+logging:
+  level:
+    com.cinemora: INFO

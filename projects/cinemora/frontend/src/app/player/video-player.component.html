@@ -1,0 +1,96 @@
+<div #container class="player" tabindex="0" [class.hide-ui]="!controlsVisible()" [class.fullscreen]="fullscreen()"
+     (mousemove)="showControls()" (touchstart)="showControls()" (fullscreenchange)="onFullscreenChange()"
+     aria-label="Video player" role="region">
+
+  <video #video class="video" playsinline preload="metadata" [attr.poster]="playback().backdropUrl ?? playback().posterUrl ?? null"
+         (loadedmetadata)="onLoadedMetadata()" (durationchange)="onLoadedMetadata()" (timeupdate)="onTimeUpdate()"
+         (play)="onPlay()" (pause)="onPause()" (ended)="onEnded()" (waiting)="waiting.set(true)"
+         (playing)="waiting.set(false)" (canplay)="waiting.set(false)" (error)="onVideoError()"
+         (click)="togglePlay()" (dblclick)="toggleFullscreen()"></video>
+
+  <!-- Top bar -->
+  <div class="top">
+    @if (showBack()) {
+      <button type="button" class="ctrl back" (click)="back.emit()" aria-label="Back"><app-icon name="arrow-left" [size]="26" /></button>
+    }
+    <div class="titles">
+      <strong>{{ playback().title }}</strong>
+      @if (playback().subtitle) { <span>{{ playback().subtitle }}</span> }
+    </div>
+    @if (playback().demoMedia) {
+      <span class="badge badge-demo" [title]="playback().notice ?? ''">DEMO STREAM</span>
+    }
+  </div>
+
+  <!-- Centre states -->
+  @if (error()) {
+    <div class="center-msg" role="alert">
+      <app-icon name="alert" [size]="40" />
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-light" (click)="retry()"><app-icon name="refresh" /> Retry</button>
+    </div>
+  } @else if (needsTap()) {
+    <button type="button" class="big-play" (click)="togglePlay()" aria-label="Play">
+      <app-icon name="play" [filled]="true" [size]="44" />
+    </button>
+  } @else if (waiting()) {
+    <div class="spinner" aria-label="Buffering"></div>
+  }
+
+  @if (resumedFrom() !== null) {
+    <div class="pill">Resumed from {{ resumedFrom() | clock }}</div>
+  }
+
+  <!-- Bottom controls -->
+  <div class="bottom">
+    <div class="seek" (mousemove)="onSeekHover($event)" (mouseleave)="hoverTime.set(null)">
+      <div class="rail">
+        <span class="buffered" [style.width.%]="bufferedPercent()"></span>
+        <span class="played" [style.width.%]="playedPercent()"></span>
+        <span class="thumb" [style.left.%]="playedPercent()"></span>
+      </div>
+      @if (hoverTime(); as h) {
+        <span class="hover-time" [style.left.%]="h.x">{{ h.time | clock }}</span>
+      }
+      <input type="range" class="seek-input" min="0" [max]="duration() || 0" step="0.1" [value]="currentTime()"
+             (input)="seekTo($any($event.target).value)" aria-label="Seek" [attr.aria-valuetext]="(currentTime() | clock) + ' of ' + (duration() | clock)" />
+    </div>
+
+    <div class="bar">
+      <button type="button" class="ctrl" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Pause' : 'Play'">
+        <app-icon [name]="playing() ? 'pause' : 'play'" [filled]="true" [size]="28" />
+      </button>
+      <button type="button" class="ctrl" (click)="seekBy(-10)" aria-label="Back 10 seconds" title="Back 10s (←)">
+        <app-icon name="skip-back" [size]="24" />
+      </button>
+      <button type="button" class="ctrl" (click)="seekBy(10)" aria-label="Forward 10 seconds" title="Forward 10s (→)">
+        <app-icon name="skip-forward" [size]="24" />
+      </button>
+
+      <div class="volume">
+        <button type="button" class="ctrl" (click)="toggleMute()" [attr.aria-label]="muted() ? 'Unmute' : 'Mute'">
+          <app-icon [name]="muted() || volume() === 0 ? 'mute' : 'volume'" [size]="24" />
+        </button>
+        <input type="range" min="0" max="1" step="0.05" [value]="muted() ? 0 : volume()"
+               (input)="setVolume($any($event.target).value)" aria-label="Volume" />
+      </div>
+
+      <span class="time">{{ currentTime() | clock }} / {{ duration() | clock }}</span>
+
+      <span class="spacer"></span>
+
+      @if (currentSource(); as src) {
+        <span class="src" [title]="src.label ?? ''">{{ src.format }}</span>
+      }
+      @if (levels().length) {
+        <select class="quality" [value]="currentLevel()" (change)="setLevel($any($event.target).value)" aria-label="Quality">
+          <option [value]="-1">Auto</option>
+          @for (l of levels(); track l.index) { <option [value]="l.index">{{ l.label }}</option> }
+        </select>
+      }
+      <button type="button" class="ctrl" (click)="toggleFullscreen()" [attr.aria-label]="fullscreen() ? 'Exit full screen' : 'Full screen'">
+        <app-icon [name]="fullscreen() ? 'exit-fullscreen' : 'fullscreen'" [size]="24" />
+      </button>
+    </div>
+  </div>
+</div>
