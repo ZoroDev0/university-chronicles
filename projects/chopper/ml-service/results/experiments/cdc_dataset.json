@@ -1,0 +1,135 @@
+{
+  "experiment": "D - multi-dataset (CDC, independent)",
+  "characteristics": {
+    "Pima": {
+      "records": "768",
+      "features": "8",
+      "positive class": "diabetes onset within 5 years (clinical)",
+      "prevalence": "0.349",
+      "population": "female, Pima heritage, age >= 21",
+      "measurement": "clinical/laboratory",
+      "explicit missing": "0 (but invalid zeros)",
+      "duplicate rows": "0"
+    },
+    "CDC BRFSS 2015": {
+      "records": "253680",
+      "features": "21",
+      "positive class": "self-reported diabetes or prediabetes",
+      "prevalence": "0.1393",
+      "population": "US adults (both sexes), age >= 18",
+      "measurement": "telephone survey (self-report)",
+      "explicit missing": "0",
+      "duplicate rows": "24206"
+    }
+  },
+  "feature_mapping": [
+    {
+      "Pima feature": "Pregnancies",
+      "CDC feature": "-",
+      "comparability": "no equivalent"
+    },
+    {
+      "Pima feature": "Glucose",
+      "CDC feature": "-",
+      "comparability": "no equivalent (no lab values)"
+    },
+    {
+      "Pima feature": "BloodPressure",
+      "CDC feature": "HighBP (binary)",
+      "comparability": "different construct: diagnosis flag vs diastolic mm Hg"
+    },
+    {
+      "Pima feature": "SkinThickness",
+      "CDC feature": "-",
+      "comparability": "no equivalent"
+    },
+    {
+      "Pima feature": "Insulin",
+      "CDC feature": "-",
+      "comparability": "no equivalent"
+    },
+    {
+      "Pima feature": "BMI",
+      "CDC feature": "BMI",
+      "comparability": "comparable concept; self-reported vs measured"
+    },
+    {
+      "Pima feature": "DiabetesPedigreeFunction",
+      "CDC feature": "-",
+      "comparability": "no equivalent"
+    },
+    {
+      "Pima feature": "Age",
+      "CDC feature": "Age (13 categories)",
+      "comparability": "comparable concept, different encoding"
+    }
+  ],
+  "results": [
+    {
+      "model": "Logistic Regression",
+      "cv_roc_auc": 0.8227663382514205,
+      "cv_roc_auc_std": 0.0013960967397191174,
+      "cv_pr_auc": 0.4075567460797352,
+      "test_roc_auc": 0.8191626274264763,
+      "test_pr_auc": 0.3942285633054111,
+      "test_recall@0.5": 0.15829678879615222,
+      "test_precision@0.5": 0.517097966728281,
+      "test_brier": 0.09995080549314478,
+      "seconds": 3.229430913925171
+    },
+    {
+      "model": "Random Forest",
+      "cv_roc_auc": 0.8276400802051981,
+      "cv_roc_auc_std": 0.002345696123384586,
+      "cv_pr_auc": 0.43164492636844926,
+      "test_roc_auc": 0.8232525708178349,
+      "test_pr_auc": 0.41852721852221303,
+      "test_recall@0.5": 0.1011458480690338,
+      "test_precision@0.5": 0.5894476504534213,
+      "test_brier": 0.09801224054550599,
+      "seconds": 20.539377212524414
+    },
+    {
+      "model": "XGBoost",
+      "cv_roc_auc": 0.8299584397976154,
+      "cv_roc_auc_std": 0.0019387137217148247,
+      "cv_pr_auc": 0.4327736129543303,
+      "test_roc_auc": 0.826735467196287,
+      "test_pr_auc": 0.4210274083683636,
+      "test_recall@0.5": 0.1676333286179092,
+      "test_precision@0.5": 0.5529631357909472,
+      "test_brier": 0.09759644739511122,
+      "seconds": 14.425857305526733
+    }
+  ],
+  "shap_share_xgboost": {
+    "GenHlth": 0.22165000438690186,
+    "HighBP": 0.15102000534534454,
+    "Age": 0.1364700049161911,
+    "BMI": 0.1319500058889389,
+    "HighChol": 0.09482000023126602,
+    "Income": 0.045779999345541,
+    "Sex": 0.04125000163912773,
+    "HeartDiseaseorAttack": 0.023569999262690544,
+    "CholCheck": 0.023439999669790268,
+    "MentHlth": 0.021730000153183937,
+    "Education": 0.017669999971985817,
+    "HvyAlcoholConsump": 0.017260000109672546,
+    "DiffWalk": 0.015440000221133232,
+    "PhysHlth": 0.01283000037074089,
+    "Fruits": 0.01221999991685152,
+    "Stroke": 0.007960000075399876,
+    "Smoker": 0.0070500001311302185,
+    "PhysActivity": 0.006659999955445528,
+    "Veggies": 0.005530000198632479,
+    "NoDocbcCost": 0.003060000017285347,
+    "AnyHealthcare": 0.0026199999265372753
+  },
+  "findings": [
+    "CDC prevalence 13.9% (1 : 6.2) vs Pima 34.9%; CDC is far more imbalanced, so PR-AUC is the more informative metric there (best CDC test PR-AUC 0.421).",
+    "Best CDC test ROC-AUC = 0.827 (XGBoost) vs Pima XGBoost 0.816; with 330x more data, CDC models are very stable across folds (CV SD <= 0.0023) but limited by survey-level features.",
+    "Top CDC SHAP features: GenHlth, HighBP, Age, BMI. In Pima the top features are laboratory/anthropometric (Glucose share 0.32, BMI share 0.22 for XGBoost).",
+    "BMI and Age matter in both datasets (CDC shares: BMI 0.13, Age 0.14), a consistent cross-dataset pattern; however CDC's strongest signal (GenHlth) has no Pima counterpart.",
+    "Limitations: self-reported data, a target that mixes prediabetes with diabetes, 24206 duplicate rows retained (identical survey answers are plausible), and survey-weighting not applied."
+  ]
+}

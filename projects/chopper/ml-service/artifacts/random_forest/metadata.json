@@ -1,0 +1,141 @@
+{
+  "model_name": "random_forest",
+  "display_name": "Random Forest",
+  "model_version": "1.0.0",
+  "mandatory": true,
+  "notebook": "05_random_forest.ipynb",
+  "explainer_kind": "tree",
+  "feature_order": [
+    "Pregnancies",
+    "Glucose",
+    "BloodPressure",
+    "SkinThickness",
+    "Insulin",
+    "BMI",
+    "DiabetesPedigreeFunction",
+    "Age"
+  ],
+  "target": "Outcome",
+  "classes": {
+    "0": "Non-diabetic",
+    "1": "Diabetic"
+  },
+  "training_dataset_id": "pima-indians-diabetes-v1-768",
+  "training_dataset_sha256": "27939f6c904b6c58a3ae9fe48a50cefadd42b46ce92ebad9cb4114334b28ee66",
+  "random_seed": 42,
+  "hyperparameters": {
+    "n_estimators": 100,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1,
+    "max_features": 0.5,
+    "max_depth": 5,
+    "class_weight": null
+  },
+  "decision_threshold": 0.24,
+  "calibration_method": "raw",
+  "pipeline_steps": [
+    "zero_to_nan",
+    "imputer",
+    "model"
+  ],
+  "metrics": {
+    "cv": {
+      "accuracy": {
+        "mean": 0.775303212048514,
+        "std": 0.04007627188349032
+      },
+      "precision": {
+        "mean": 0.7222121572121573,
+        "std": 0.0750019124012015
+      },
+      "recall": {
+        "mean": 0.5892580287929124,
+        "std": 0.06932341254286678
+      },
+      "specificity": {
+        "mean": 0.875,
+        "std": 0.046770717334674285
+      },
+      "f1": {
+        "mean": 0.6459969120090168,
+        "std": 0.058264546037744364
+      },
+      "roc_auc": {
+        "mean": 0.8409537652270209,
+        "std": 0.04497098841662557
+      },
+      "pr_auc": {
+        "mean": 0.7570309469730823,
+        "std": 0.061826794798712656
+      },
+      "brier": {
+        "mean": 0.15314109800099923,
+        "std": 0.021072755391447016
+      }
+    },
+    "validation_oof": {
+      "threshold": 0.24,
+      "accuracy": 0.7133550488599348,
+      "precision": 0.5575757575757576,
+      "recall": 0.8598130841121495,
+      "specificity": 0.635,
+      "f1": 0.6764705882352942,
+      "roc_auc": 0.8372079439252336,
+      "pr_auc": 0.7284480401173444,
+      "brier": 0.1531614849710093,
+      "log_loss": 0.47091455774559926,
+      "tp": 184,
+      "tn": 254,
+      "fp": 146,
+      "fn": 30,
+      "n": 614
+    },
+    "test": {
+      "threshold": 0.24,
+      "accuracy": 0.7207792207792207,
+      "precision": 0.5662650602409639,
+      "recall": 0.8703703703703703,
+      "specificity": 0.64,
+      "f1": 0.6861313868613139,
+      "roc_auc": 0.8083333333333333,
+      "pr_auc": 0.6759503538958578,
+      "brier": 0.1686602937098739,
+      "log_loss": 0.5040373835002683,
+      "tp": 47,
+      "tn": 64,
+      "fp": 36,
+      "fn": 7,
+      "n": 154
+    },
+    "test_at_default_0.5": {
+      "threshold": 0.5,
+      "accuracy": 0.7467532467532467,
+      "precision": 0.6744186046511628,
+      "recall": 0.5370370370370371,
+      "specificity": 0.86,
+      "f1": 0.5979381443298969,
+      "roc_auc": 0.8083333333333333,
+      "pr_auc": 0.6759503538958578,
+      "brier": 0.1686602937098739,
+      "log_loss": 0.5040373835002683,
+      "tp": 29,
+      "tn": 86,
+      "fp": 14,
+      "fn": 25,
+      "n": 154
+    }
+  },
+  "trained_at": "2026-11-27T11:12:06+00:00",
+  "dependencies": {
+    "python": "3.11.9",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.6.1",
+    "imblearn": "0.13.0",
+    "xgboost": "2.1.4",
+    "shap": "0.47.2",
+    "lime": "not-installed",
+    "joblib": "1.4.2"
+  }
+}

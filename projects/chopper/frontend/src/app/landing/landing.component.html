@@ -1,0 +1,199 @@
+<div class="landing" [class.ready]="introDone()" (pointermove)="onPointer($event)">
+  <!-- Frames 0–1: cell intro -->
+  @if (!introDone()) {
+    <div class="intro" aria-hidden="true">
+      <span class="cell c1"></span><span class="cell c2"></span><span class="cell c3"></span>
+      <span class="cell c4"></span><span class="cell c5"></span><span class="cell c6"></span><span class="cell c7"></span>
+    </div>
+  }
+
+  <!-- Frames 2–5: hero + service cards + marquee -->
+  <section class="panel page" id="top">
+    <div class="hero" #hero>
+      <canvas #organ class="organ" aria-label="Animated illustration of a translucent pancreas"></canvas>
+
+      <header class="lnav">
+        <a routerLink="/" class="brand">CHOPPER</a>
+        <nav class="links">
+          <a (click)="scrollTo('services')">About</a>
+          <a routerLink="/compare">Models</a>
+          <a routerLink="/explain">Explainable AI</a>
+          <a routerLink="/experiments">Research</a>
+        </nav>
+        <div class="nav-actions">
+          <a routerLink="/predict" class="pill">Start prediction <i class="dot"></i></a>
+          <button class="round" type="button" aria-label="Menu" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 8h16M7 12h13M10 16h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+          </button>
+          @if (menuOpen()) {
+            <div class="menu" role="menu">
+              <a routerLink="/dashboard" role="menuitem">Dashboard</a>
+              <a routerLink="/predict" role="menuitem">Prediction</a>
+              <a routerLink="/compare" role="menuitem">Model comparison</a>
+              <a routerLink="/explain" role="menuitem">Explainable AI</a>
+              <a routerLink="/dataset" role="menuitem">Dataset explorer</a>
+              <a routerLink="/experiments" role="menuitem">Experiments</a>
+              <a routerLink="/models" role="menuitem">Model information</a>
+            </div>
+          }
+        </div>
+      </header>
+
+      <a class="mini" routerLink="/predict" aria-label="Try a prediction">
+        <span class="mini-img" [style.background-image]="'url(' + img(P.clinician, 240, 200) + ')'">
+          <span class="play-dot"><svg viewBox="0 0 10 10" width="7"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span>
+        </span>
+        <span class="mini-cap">Stay informed with<br />CHOPPER</span>
+      </a>
+
+      <aside class="glass">
+        <span class="drop" aria-hidden="true"></span>
+        <h3>Explainable by design</h3>
+        <p>Six models trained on real Pima patient records. Every prediction comes with SHAP contributions that show which measurements moved the result.</p>
+      </aside>
+
+      <a routerLink="/predict" class="pill start">Start prediction <i class="dot"></i></a>
+
+      <div class="cutout">
+        <div class="cut-top">
+          <span class="tag">Explainable AI</span>
+          <span class="tag-text">Diabetes risk intelligence</span>
+        </div>
+        <h1 class="headline"><span>Prediction</span><span>and Insight</span></h1>
+      </div>
+    </div>
+
+    <div class="cards" id="services" #track data-reveal
+         [class.dragging]="dragging()"
+         (pointerdown)="dragDown($event)" (pointermove)="dragMove($event)" (pointerup)="dragUp()"
+         (pointercancel)="dragUp()" (pointerleave)="dragUp(); cursor.set({ x: cursor().x, y: cursor().y, show: false })">
+      <div class="cards-inner" [style.transform]="'translateX(' + dragX() + 'px)'">
+        @for (c of cards(); track c.title; let i = $index) {
+          <a class="card" [routerLink]="c.link" (click)="cardClick($event)" draggable="false" [style.transition-delay.ms]="i * 90">
+            <span class="card-img" [style.background-image]="'url(' + img(c.photo, 560, 640) + ')'"></span>
+            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="10"><path d="M3 9l6-6M4 3h5v5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></span>
+            <span class="card-cat">{{ c.category }}</span>
+            <span class="card-title">{{ c.title }}</span>
+            <span class="dots" aria-hidden="true">• • •</span>
+          </a>
+        }
+      </div>
+      <span class="drag-cursor" [class.show]="cursor().show" [style.left.px]="cursor().x" [style.top.px]="cursor().y" aria-hidden="true">‹ DRAG ›</span>
+      <div class="card-nav">
+        <button type="button" aria-label="Previous cards" (click)="nudge(-1)">‹</button>
+        <button type="button" aria-label="Next cards" (click)="nudge(1)">›</button>
+      </div>
+    </div>
+
+    <div class="marquee" aria-label="Key facts">
+      <div class="marquee-track">
+        @for (rep of [0, 1]; track rep) {
+          @for (m of ['EDUCATIONAL USE ONLY', 'SIX INDEPENDENTLY TUNED MODELS', '768 REAL PATIENT RECORDS', 'SHAP + LIME EXPLANATIONS', 'NOT A MEDICAL DEVICE', 'CALIBRATED PROBABILITIES']; track m) {
+            <span class="mq"><svg viewBox="0 0 16 16" width="14"><path d="M8 1.5c2.6 3.2 4.5 5.6 4.5 8a4.5 4.5 0 01-9 0c0-2.4 1.9-4.8 4.5-8z" fill="#8a9a5b"/></svg>{{ m }}</span>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Frames 6–9: bubbles, "What the models say" arc carousel -->
+  <section class="panel reviews" #reviews id="evidence">
+    <h2 class="big-title" data-reveal>
+      @if (records()) { Over <b>{{ records() }}</b> patient records } @else { Real patient records }
+      <br />behind every model
+    </h2>
+    <div class="bubbles-wrap">
+      <div class="bubbles" [style.transform]="'translateX(' + bubbleShift() + 'px)'">
+        @for (b of bubbles; track $index) {
+          <span class="bubble" [style.left.px]="b.x" [style.top.px]="b.y" [style.width.px]="b.d" [style.height.px]="b.d"
+                [style.background-image]="'url(' + img(b.photo, b.d * 2, b.d * 2) + ')'" [attr.title]="b.photo.alt">
+            @if (b.play) { <span class="play-dark"><svg viewBox="0 0 10 10" width="8"><path d="M2 1l7 4-7 4z" fill="#fff"/></svg></span> }
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="white-zone">
+    <h2 class="say" data-reveal>What the models say</h2>
+    <div class="arc" (mouseenter)="pause(true)" (mouseleave)="pause(false)">
+      <svg class="arc-line" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M150 120 C 60 360, 120 520, 240 600" fill="none" stroke="#d9dde3" stroke-width="2"/>
+      </svg>
+      @for (f of findings(); track $index; let i = $index) {
+        <figure class="quote" [style.transform]="arcStyles()[i].transform" [style.opacity]="arcStyles()[i].opacity"
+                [style.z-index]="arcStyles()[i].zIndex" [class.center]="i === active()" (click)="active.set(i)">
+          <span class="q-label">{{ f.label }}</span>
+          <blockquote>{{ f.quote }}</blockquote>
+          <span class="q-mark" aria-hidden="true">”</span>
+          <figcaption>
+            <span class="avatar" [style.background]="f.color">{{ f.initials }}</span>
+            <span><b>{{ f.who }}</b><small>{{ f.meta }}</small></span>
+          </figcaption>
+        </figure>
+      }
+    </div>
+    <div class="arc-ctrl">
+      <button type="button" aria-label="Previous finding" (click)="prev()">‹</button>
+      <span class="bars">
+        @for (f of findings(); track $index; let i = $index) {
+          <i [class.on]="i === active()" (click)="active.set(i)"></i>
+        }
+      </span>
+      <button type="button" aria-label="Next finding" (click)="next()">›</button>
+    </div>
+
+    <p class="eyebrow" data-reveal>EXPLAINABLE AI</p>
+    <h2 class="huge mask" data-reveal><span>Guided Explanations</span></h2>
+    </div>
+  </section>
+
+  <!-- Frames 10–11: green "Innovative Insights" -->
+  <section class="panel green" #green id="insights">
+    <span class="mote m1"></span><span class="mote m2"></span><span class="mote m3"></span><span class="mote m4"></span><span class="mote m5"></span><span class="mote m6"></span>
+    <svg class="wave" viewBox="0 0 1200 700" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M560 40 C 420 170, 120 230, 150 380 S 520 520, 700 700" fill="none" stroke="#9fb08c" stroke-width="1.6"
+            pathLength="1" stroke-dasharray="1" [style.stroke-dashoffset]="wave()"/>
+    </svg>
+    <div class="reel" [class.playing]="playing()" data-reveal>
+      @for (r of reel; track r.id; let i = $index) {
+        <span class="reel-img" [class.on]="i === frame()" [style.background-image]="'url(' + img(r, 640, 640) + ')'"></span>
+      }
+      <button type="button" class="play-big" [attr.aria-label]="playing() ? 'Pause' : 'Play'" (click)="togglePlay()">
+        @if (playing()) {
+          <svg viewBox="0 0 24 24" width="22"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="none" stroke="#222" stroke-width="1.6"/></svg>
+        } @else {
+          <svg viewBox="0 0 24 24" width="22"><path d="M8 5l11 7-11 7z" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        }
+      </button>
+    </div>
+    <h2 class="innov" data-reveal>
+      <span class="l1">Innovative</span>
+      <span class="l2"><span class="pill-img" [style.background-image]="'url(' + img(P.stethHold, 240, 140) + ')'"></span>Insights</span>
+    </h2>
+    <p class="innov-sub" data-reveal>Calibrated probabilities, recall-first thresholds and SHAP explanations, served live from the trained models.</p>
+    <div class="cta" data-reveal>
+      <a routerLink="/predict" class="pill dark">Try a prediction <i class="dot"></i></a>
+      <a routerLink="/compare" class="pill">Read the research</a>
+    </div>
+  </section>
+
+  <footer class="panel foot">
+    <div class="foot-grid">
+      <div>
+        <span class="brand">CHOPPER</span>
+        <p>Explainable Diabetes Risk Intelligence Platform — an academic machine-learning project.</p>
+      </div>
+      <nav>
+        <a routerLink="/dashboard">Dashboard</a><a routerLink="/predict">Prediction</a><a routerLink="/compare">Model comparison</a>
+        <a routerLink="/explain">Explainable AI</a><a routerLink="/dataset">Dataset explorer</a><a routerLink="/experiments">Experiments</a>
+      </nav>
+    </div>
+    <p class="notice" data-testid="disclaimer">{{ disclaimer }}</p>
+    <p class="credits">
+      Photography from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a>:
+      @for (c of credits; track c.id; let last = $last) {
+        <a [href]="c.link" target="_blank" rel="noopener">{{ c.user }}</a>{{ last ? '.' : ', ' }}
+      }
+    </p>
+  </footer>
+</div>

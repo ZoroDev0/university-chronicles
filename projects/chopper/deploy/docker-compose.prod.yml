@@ -1,0 +1,49 @@
+# Production overlay — public HTTPS deployment on a single server.
+#
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+#
+# Differences from the development stack:
+#   * only Caddy is reachable from the internet (ports 80/443, automatic HTTPS);
+#   * PostgreSQL, the ML service and the backend are internal-only (no host ports);
+#   * every service restarts automatically after a crash or reboot;
+#   * an admin password and a domain are mandatory (read from .env).
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+  ml-service:
+    ports: !reset []
+    restart: unless-stopped
+
+  backend:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env before deploying}
+      SYNC_ON_STARTUP: "true"
+
+  frontend:
+    ports: !reset []
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+    environment:
+      CHOPPER_DOMAIN: ${CHOPPER_DOMAIN:?Set CHOPPER_DOMAIN in .env (a domain name, or :80 for plain HTTP)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
