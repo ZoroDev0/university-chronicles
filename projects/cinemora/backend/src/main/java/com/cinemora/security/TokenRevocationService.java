@@ -30,7 +30,8 @@ public class TokenRevocationService {
         return jti != null && repository.existsById(jti);
     }
 
-    @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT5M")
+    // Avoid firing right at the 5-minute idle threshold so serverless containers can sleep.
+    @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT1H")
     public void purge() {
         int removed = repository.purgeExpired(Instant.now());
         if (removed > 0) {
