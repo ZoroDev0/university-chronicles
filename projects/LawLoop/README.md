@@ -8,6 +8,8 @@
 
 Next.js · FastAPI · PyMuPDF · PDF.js · Google Gemini · PostgreSQL / pgvector · Railway
 
+**[Live Application → https://web-production-8954eeae.up.railway.app/](https://web-production-8954eeae.up.railway.app/)**
+
 <img src="docs/media/lawloop-demo.gif" width="860" alt="LawLoop walkthrough: overview, documents, PDF reader, verified answer, citation, clause explorer, review and evaluation" />
 
 <sub>30-second walkthrough · <a href="docs/media/lawloop-demo.mp4">MP4 version</a></sub>
