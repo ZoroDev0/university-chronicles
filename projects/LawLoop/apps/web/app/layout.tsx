@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { THEME_BOOT_SCRIPT } from "@/components/theme";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme-script";
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],

@@ -2,11 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type ThemePreference = "light" | "dark" | "system";
-const STORAGE_KEY = "lawloop-theme";
+import { THEME_STORAGE_KEY } from "@/lib/theme-script";
 
-/** Runs before hydration (inlined in <head>) so the first paint already has the right theme. */
-export const THEME_BOOT_SCRIPT = `(function(){try{var p=localStorage.getItem('${STORAGE_KEY}')||'system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
+export type ThemePreference = "light" | "dark" | "system";
+const STORAGE_KEY = THEME_STORAGE_KEY;
 
 interface ThemeContextValue {
   preference: ThemePreference;

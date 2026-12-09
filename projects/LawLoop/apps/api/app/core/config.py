@@ -10,9 +10,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger = logging.getLogger("lawloop.config")
 
-# apps/api/app/core/config.py -> repository root is four levels up
+# apps/api/app/core/config.py -> repository root is four levels up locally;
+# inside Docker containers (e.g. /app), fall back safely to _API_DIR.
 _API_DIR = Path(__file__).resolve().parents[2]
-_REPO_ROOT = _API_DIR.parents[1]
+_REPO_ROOT = _API_DIR.parents[1] if len(_API_DIR.parents) > 1 else _API_DIR
 
 # The root .env is the single source of truth for local development. An
 # apps/api/.env (if present) overrides it. Real process environment variables
