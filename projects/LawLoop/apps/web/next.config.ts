@@ -1,3 +1,4 @@
+import fs from "fs";
 import path from "path";
 import { loadEnvConfig } from "@next/env";
 import type { NextConfig } from "next";
@@ -20,11 +21,22 @@ const nextConfig: NextConfig = {
   devIndicators: { position: "bottom-right" },
   reactStrictMode: true,
   poweredByHeader: false,
+  // Force a single bundled @tanstack/react-query instance across server/client chunks
+  // (prevents Linux/Docker ESM+CJS dual-package hazard where QueryClientContext splits).
+  transpilePackages: ["@tanstack/react-query"],
   experimental: {
     // Grounded answers and document processing can legitimately take longer than the 30s default.
     proxyTimeout: 180_000,
   },
   webpack(config) {
+    config.resolve = config.resolve || {};
+    const reactQueryEntry = fs.realpathSync(
+      path.resolve(__dirname, "node_modules/@tanstack/react-query/build/modern/index.js")
+    );
+    config.resolve.alias = {
+      ...(config.resolve.alias || {}),
+      "@tanstack/react-query": reactQueryEntry,
+    };
     // See scripts/pdfjs-rename-loader.cjs: fixes pdf.js crashing under `next dev`.
     config.module.rules.push({
       test: /[\\/]pdfjs-dist[\\/](legacy[\\/])?build[\\/]pdf(\.min)?\.mjs$/,
