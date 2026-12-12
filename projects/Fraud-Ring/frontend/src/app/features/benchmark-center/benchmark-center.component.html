@@ -1,0 +1,136 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="context-line"><span class="label">Experiments</span>@if (state.activeDataset(); as ds) { <span class="mono faint">/ {{ ds.name }}</span> }</div>
+      <h1 class="page-title">Benchmark center</h1>
+      <p class="page-lede">Queue repeated, validated measurements of DFS, BFS and union–find. Runs execute asynchronously on the server; the queue below updates while they progress.</p>
+    </div>
+    <div class="page-actions">
+      <a routerLink="/app/benchmarks/history" class="btn"><lucide-icon name="history" [size]="14" /> History & comparison</a>
+    </div>
+  </header>
+
+  <div class="split-side-main">
+    <!-- ------------------------------------------------------------ Configuration -->
+    <section class="panel">
+      <div class="panel-head"><h2><lucide-icon name="gauge" [size]="15" /> New benchmark</h2></div>
+      @if (!state.activeDataset()) {
+        <app-state-panel mode="empty" icon="database" title="No active dataset" description="Select a READY dataset in the top bar." />
+      } @else {
+        <form class="panel-body stack" (ngSubmit)="start()">
+          <div class="field">
+            <span class="label">Algorithms</span>
+            <div class="algo-toggles" role="group" aria-label="Algorithms to benchmark">
+              @for (a of allAlgorithms; track a) {
+                <label class="toggle" [class.on]="selectedAlgorithms().has(a)" [class.disabled]="a === 'BASELINE' && !baselineAllowed()">
+                  <input type="checkbox" class="sr-only" [checked]="selectedAlgorithms().has(a)" [disabled]="a === 'BASELINE' && !baselineAllowed()" (change)="toggleAlgorithm(a)" />
+                  <span class="swatch" [style.background]="'var(--series-' + a.toLowerCase() + ')'"></span>
+                  <span class="mono">{{ a }}</span>
+                </label>
+              }
+            </div>
+            @if (!baselineAllowed()) { <span class="hint">Baseline is limited to |V| ≤ 5,000.</span> }
+            @if (selectedAlgorithms().size === 0) { <span class="field-error">Select at least one algorithm.</span> }
+          </div>
+          <div class="form-grid two">
+            <label class="field"><span class="label">Warm-up iterations</span>
+              <input class="input mono" type="number" name="warmup" min="0" max="10" step="1" [(ngModel)]="warmup" />
+              <span class="hint">0 – 10, discarded</span>
+            </label>
+            <label class="field"><span class="label">Measured repetitions</span>
+              <input class="input mono" type="number" name="reps" min="1" max="50" step="1" [(ngModel)]="repetitions" (ngModelChange)="onReps($event)" />
+              <span class="hint">1 – 50 per algorithm</span>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" name="validate" [(ngModel)]="validate" /> <span>Validate the partition after every run</span></label>
+          <app-problem [error]="submitError()" />
+          @if (submitError()?.status === 429) {
+            <p class="hint">The benchmark queue is full. Wait for a queued run to finish, then try again.</p>
+          }
+          <div class="row">
+            <span class="muted small">{{ fmtInt(plannedRuns()) }} measured runs planned</span>
+            <span class="spacer"></span>
+            <button type="submit" class="btn btn-primary" [disabled]="submitting() || !configValid || state.activeDataset()?.status !== 'READY'">
+              @if (submitting()) { <span class="spinner"></span> Queuing… } @else { <lucide-icon name="play" [size]="14" /> Queue benchmark }
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <!-- ------------------------------------------------------------ Queue -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2><lucide-icon name="list-checks" [size]="15" /> Recent runs</h2>
+        @if (activeJobs().length) { <span class="badge warn pulse">{{ activeJobs().length }} active · polling</span> }
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="loadQueue()" [disabled]="queue.loading()"><lucide-icon name="refresh-cw" [size]="13" /> Refresh</button>
+      </div>
+      @if (queue.error(); as err) {
+        <app-state-panel mode="error" [error]="err" (retry)="loadQueue()" />
+      } @else if (queue.initialLoading() && !jobs().length) {
+        <app-state-panel mode="loading" skeleton="table" [minHeight]="220" />
+      } @else if (!jobs().length) {
+        <app-state-panel mode="empty" icon="gauge" title="No benchmarks yet" description="Queue a benchmark to measure the algorithms on the active dataset." />
+      } @else {
+        <ul class="jobs" role="list">
+          @for (j of jobs(); track j.experimentId) {
+            <li>
+              <button type="button" class="job" [class.selected]="selectedId() === j.experimentId" (click)="select(j.experimentId)" [attr.aria-pressed]="selectedId() === j.experimentId">
+                <span class="job-main">
+                  <span class="job-title">{{ j.datasetName }}</span>
+                  <span class="mono faint small">{{ shortId(j.experimentId) }} · {{ fmtRelative(j.createdAt) }}</span>
+                </span>
+                <span class="job-progress">
+                  <span class="bar-meter" role="progressbar" [attr.aria-valuenow]="j.completedMeasuredRuns" aria-valuemin="0" [attr.aria-valuemax]="j.totalPlannedMeasuredRuns" [attr.aria-label]="'Progress of ' + shortId(j.experimentId)">
+                    <span [style.width.%]="progress(j)" [class.done]="j.status === 'COMPLETED'"></span>
+                  </span>
+                  <span class="mono small">{{ j.completedMeasuredRuns }}/{{ j.totalPlannedMeasuredRuns }}</span>
+                </span>
+                <app-status [status]="j.status" />
+              </button>
+              @if (pollErrors()[j.experimentId]; as pe) {
+                <p class="poll-error small">Status check failed ({{ pe.status || 'network' }}): {{ pe.detail || pe.title }} — retrying.</p>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <!-- ------------------------------------------------------------ Selected result -->
+  @if (selectedJob(); as j) {
+    <section class="panel">
+      <div class="panel-head"><h2><lucide-icon name="bar-chart-3" [size]="15" /> Result · {{ shortId(j.experimentId) }}</h2></div>
+      <div class="panel-body">
+        @switch (j.status) {
+          @case ('COMPLETED') {
+            @if (results.error(); as err) {
+              <app-state-panel mode="error" [error]="err" (retry)="select(j.experimentId)" />
+            } @else if (results.data(); as r) {
+              <app-benchmark-results [results]="r" />
+            } @else {
+              <app-state-panel mode="loading" skeleton="chart" [minHeight]="260" title="Loading results" />
+            }
+          }
+          @case ('FAILED') {
+            <div class="notice bad"><lucide-icon name="x-circle" [size]="15" /><span><strong>Benchmark failed.</strong> {{ j.errorMessage ?? 'No error message was recorded.' }}</span></div>
+          }
+          @case ('INTERRUPTED') {
+            <div class="notice warn"><lucide-icon name="alert-triangle" [size]="15" /><span><strong>Benchmark interrupted.</strong> {{ j.errorMessage ?? 'The run stopped before completion (for example, the server restarted).' }}</span></div>
+          }
+          @default {
+            <div class="waiting" role="status" aria-live="polite">
+              <span class="spinner"></span>
+              <div>
+                <strong>{{ j.status === 'QUEUED' ? 'Waiting in queue' : 'Running' }}</strong>
+                <p class="muted small">{{ j.completedMeasuredRuns }} of {{ j.totalPlannedMeasuredRuns }} measured runs complete. Results load automatically when the run finishes.</p>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </section>
+  }
+</div>

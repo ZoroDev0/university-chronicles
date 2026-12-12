@@ -1,0 +1,19 @@
+{
+ "01.png": "1 · Landing page — CHOPPER, an explainable diabetes risk platform",
+ "02.png": "2 · Six analysis areas, each backed by real results",
+ "03.png": "3 · Trained on 768 real patient records (Pima dataset)",
+ "04.png": "4 · \"What the models say\" — live findings from the comparison",
+ "05.png": "5 · CRM dashboard — selected model, KPIs and system status",
+ "06.png": "6 · Leaderboard and test-set outcomes of the selected model",
+ "07.png": "7 · Enter the eight clinic measurements (Insulin marked \"Not measured\")",
+ "08.png": "8 · Result: probability gauge, threshold and top SHAP drivers",
+ "09.png": "9 · Asking Google Gemini for a plain-language explanation…",
+ "10.png": "10 · AI explanation, healthy habits and when to see a doctor",
+ "11.png": "11 · Safety-filtered guidance — never a diagnosis or medicine advice",
+ "12.png": "12 · Model comparison — six models, ROC curves, selection rule",
+ "13.png": "13 · Explainable AI — SHAP importance and LIME agreement",
+ "14.png": "14 · Dataset explorer — data quality and the 12 mandatory graphs",
+ "15.png": "15 · Research experiments A–D",
+ "16.png": "16 · Model information — versions, hyper-parameters, history",
+ "17.png": "17 · Ctrl + K quick search across every page"
+}

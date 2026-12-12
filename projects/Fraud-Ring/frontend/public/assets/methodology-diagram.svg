@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 210" fill="none">
+  <rect x="0.5" y="0.5" width="679" height="209" rx="6" fill="#0D0F11" stroke="#292D31"/>
+  <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#656A6E">
+    <text x="20" y="24">01 / DIRECTED SOURCE GRAPH G_dir</text>
+    <text x="248" y="24">02 / UNDIRECTED PROJECTION</text>
+    <text x="478" y="24">03 / CANONICAL PARTITION</text>
+  </g>
+  <!-- Panel 1: Directed -->
+  <line x1="62" y1="88" x2="140" y2="66" stroke="#969A9D" stroke-width="1.5"/>
+  <line x1="140" y1="66" x2="152" y2="140" stroke="#60A5FA" stroke-width="1.5"/>
+  <line x1="152" y1="140" x2="62" y2="88" stroke="#F59E0B" stroke-width="1.25" stroke-dasharray="3 3"/>
+  <circle cx="62" cy="88" r="7" fill="#191C1F" stroke="#F3F1EA" stroke-width="1.5"/>
+  <circle cx="140" cy="66" r="7" fill="#191C1F" stroke="#F3F1EA" stroke-width="1.5"/>
+  <circle cx="152" cy="140" r="7" fill="#191C1F" stroke="#60A5FA" stroke-width="1.5"/>
+  <circle cx="188" cy="158" r="5" fill="#111315" stroke="#656A6E" stroke-width="1.5"/>
+  <!-- Arrow divider 1 -->
+  <path d="M 212 108 H 236 M 231 103 L 236 108 L 231 113" stroke="#C8FF2E" stroke-width="1.5"/>
+  <!-- Panel 2: Undirected -->
+  <line x1="286" y1="88" x2="364" y2="66" stroke="#C8FF2E" stroke-width="1.5"/>
+  <line x1="364" y1="66" x2="376" y2="140" stroke="#C8FF2E" stroke-width="1.5"/>
+  <line x1="376" y1="140" x2="286" y2="88" stroke="#C8FF2E" stroke-width="1.5"/>
+  <circle cx="286" cy="88" r="7" fill="#C8FF2E"/>
+  <circle cx="364" cy="66" r="7" fill="#191C1F" stroke="#C8FF2E" stroke-width="1.5"/>
+  <circle cx="376" cy="140" r="7" fill="#191C1F" stroke="#C8FF2E" stroke-width="1.5"/>
+  <circle cx="412" cy="158" r="5" fill="#111315" stroke="#969A9D" stroke-width="1.5"/>
+  <!-- Arrow divider 2 -->
+  <path d="M 438 108 H 462 M 457 103 L 462 108 L 457 113" stroke="#C8FF2E" stroke-width="1.5"/>
+  <!-- Panel 3: Canonical Partition -->
+  <rect x="480" y="50" width="176" height="58" rx="4" fill="#111315" stroke="rgba(200,255,46,0.4)"/>
+  <text x="492" y="72" font-family="IBM Plex Mono, monospace" font-size="11" fill="#C8FF2E">C_1 : |V| = 3</text>
+  <text x="492" y="92" font-family="IBM Plex Mono, monospace" font-size="10" fill="#969A9D">{ v_0, v_1, v_2 }  DFS=BFS=DSU</text>
+  <rect x="480" y="122" width="176" height="48" rx="4" fill="#111315" stroke="#292D31"/>
+  <text x="492" y="142" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F3F1EA">C_2 : |V| = 1</text>
+  <text x="492" y="159" font-family="IBM Plex Mono, monospace" font-size="10" fill="#656A6E">{ v_3 }  ISOLATED SINGLETON</text>
+</svg>

@@ -1,0 +1,248 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="context-line"><span class="label">Investigation</span>@if (state.activeDataset(); as ds) { <span class="mono faint">/ {{ ds.name }} · {{ fmtInt(ds.nodeCount) }} V · {{ fmtInt(ds.edgeCount) }} E</span> }</div>
+      <h1 class="page-title">Algorithm lab</h1>
+      <p class="page-lede">Compute weakly connected components with DFS, BFS or union–find on the persisted graph, verify the partition, and read algorithm time separately from database load and graph construction.</p>
+    </div>
+  </header>
+
+  @if (!state.activeDataset()) {
+    <section class="panel">
+      @if (state.datasetsStatus() === 'loading') {
+        <app-state-panel mode="loading" skeleton="block" [minHeight]="260" />
+      } @else {
+        <app-state-panel mode="empty" icon="flask-conical" title="No active dataset" description="Select a READY dataset in the top bar to run connectivity algorithms." />
+      }
+    </section>
+  } @else {
+    <!-- -------------------------------------------------------------- Run configuration -->
+    <section class="panel">
+      <div class="config">
+        <div class="config-col">
+          <span class="label">Mode</span>
+          <div class="segmented" role="radiogroup" aria-label="Run mode">
+            <button type="button" role="radio" [attr.aria-checked]="mode() === 'single'" [class.active]="mode() === 'single'" (click)="mode.set('single')" [disabled]="running()">Single algorithm</button>
+            <button type="button" role="radio" [attr.aria-checked]="mode() === 'compare'" [class.active]="mode() === 'compare'" (click)="mode.set('compare')" [disabled]="running()">Compare all</button>
+          </div>
+        </div>
+
+        @if (mode() === 'single') {
+          <div class="config-col grow">
+            <span class="label">Algorithm</span>
+            <div class="algo-grid" role="radiogroup" aria-label="Algorithm">
+              @for (a of algorithms; track a.key) {
+                <button type="button" role="radio" class="algo" [attr.aria-checked]="algorithm() === a.key" [class.active]="algorithm() === a.key"
+                  [disabled]="running() || (a.key === 'BASELINE' && !baselineAllowed())" (click)="selectAlgorithm(a.key)">
+                  <span class="algo-key mono"><span class="swatch" [style.background]="'var(--series-' + a.key.toLowerCase() + ')'"></span>{{ a.label }}</span>
+                  <span class="algo-note">{{ a.key === 'BASELINE' && !baselineAllowed() ? 'Disabled above ' + fmtInt(baselineMax) + ' vertices' : a.note }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="config-col options">
+          <span class="label">Options</span>
+          <label class="check"><input type="checkbox" [(ngModel)]="persist" [disabled]="running()" /> <span>Persist results (enables component views)</span></label>
+          @if (mode() === 'single') {
+            <label class="check" [class.disabled]="!traceAllowed()">
+              <input type="checkbox" [ngModel]="trace()" (ngModelChange)="trace.set($event)" [disabled]="!traceAllowed() || running()" />
+              <span>Capture step trace @if (!traceAllowed()) { <span class="faint">— only for |V| ≤ {{ traceMax }}</span> }</span>
+            </label>
+          } @else {
+            <label class="check" [class.disabled]="!baselineAllowed()">
+              <input type="checkbox" [(ngModel)]="includeBaseline" [disabled]="!baselineAllowed() || running()" />
+              <span>Include baseline oracle @if (!baselineAllowed()) { <span class="faint">— only for |V| ≤ {{ fmtInt(baselineMax) }}</span> }</span>
+            </label>
+          }
+        </div>
+
+        <div class="config-col run">
+          @if (running()) {
+            <button type="button" class="btn" (click)="cancel()"><lucide-icon name="x" [size]="14" /> Stop waiting</button>
+          }
+          <button type="button" class="btn btn-primary btn-lg" (click)="run()" [disabled]="running() || state.activeDataset()?.status !== 'READY'">
+            @if (running()) { <span class="spinner"></span> Running… } @else { <lucide-icon name="play" [size]="15" /> {{ mode() === 'single' ? 'Run ' + algorithm() : 'Run comparison' }} }
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------- Single result -->
+    @if (mode() === 'single') {
+      @if (single.error(); as err) {
+        <section class="panel"><app-state-panel mode="error" [error]="err" (retry)="run()" /></section>
+      } @else if (single.loading()) {
+        <section class="panel"><app-state-panel mode="loading" skeleton="block" [minHeight]="320" title="Running algorithm on the persisted graph" /></section>
+      } @else if (single.data(); as r) {
+        <section class="metrics" aria-label="Result">
+          <div class="metric"><span class="label">Components</span><span class="metric-value">{{ fmtInt(r.componentCount) }}</span><span class="metric-note">{{ r.projectionMode }}</span></div>
+          <div class="metric"><span class="label">Largest |C|</span><span class="metric-value">{{ fmtInt(r.largestComponentSize) }}</span><span class="metric-note">{{ fmtInt(r.isolatedVertexCount) }} isolated vertices</span></div>
+          <div class="metric"><span class="label">{{ r.metrics.algorithm }} time</span><span class="metric-value">{{ fmtDuration(r.metrics.executionTimeNs) }}</span><span class="metric-note">single run, includes JIT effects</span></div>
+          <div class="metric"><span class="label">Validation</span>
+            <span class="metric-value" [class.v-ok]="r.validation.valid" [class.v-bad]="!r.validation.valid">{{ r.validation.valid ? 'Valid' : 'Invalid' }}</span>
+            <span class="metric-note">@if (r.experimentId) { experiment <a class="mono" routerLink="/app/components">{{ shortId(r.experimentId) }}</a> } @else { not persisted }</span>
+          </div>
+        </section>
+
+        <div class="split-main-side">
+          <section class="panel">
+            <div class="panel-head"><h2><lucide-icon name="clock" [size]="15" /> Timing anatomy</h2></div>
+            <div class="panel-body stack">
+              <div class="timing-bar" aria-hidden="true">
+                @for (seg of timing(r.dbLoadTimeNs, r.graphBuildTimeNs, r.metrics.executionTimeNs); track seg.label) {
+                  <span [class]="seg.cls" [style.flex-grow]="seg.share" [title]="seg.label"></span>
+                }
+              </div>
+              <dl class="spec timing-spec">
+                @for (seg of timing(r.dbLoadTimeNs, r.graphBuildTimeNs, r.metrics.executionTimeNs); track seg.label) {
+                  <dt><span class="dot" [class]="'dot ' + seg.cls"></span>{{ seg.label }}</dt><dd class="mono">{{ fmtDuration(seg.ns) }}</dd>
+                }
+              </dl>
+              <p class="faint small">Only the algorithm segment is the connectivity computation. Database load and graph construction are reported separately and never folded into algorithm time.</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2><lucide-icon name="cpu" [size]="15" /> Operation counts</h2></div>
+            <div class="panel-body">
+              <dl class="spec">
+                <dt>Vertices / edges</dt><dd class="mono">{{ fmtInt(r.metrics.vertexCount) }} / {{ fmtInt(r.metrics.undirectedEdgeCount) }}</dd>
+                @if (r.metrics.algorithm === 'DSU') {
+                  <dt>find() calls</dt><dd class="mono">{{ fmtInt(r.metrics.dsuFindOps) }}</dd>
+                  <dt>union() calls</dt><dd class="mono">{{ fmtInt(r.metrics.dsuUnionOps) }}</dd>
+                  <dt>Successful unions</dt><dd class="mono">{{ fmtInt(r.metrics.dsuSuccessfulUnions) }}</dd>
+                  <dt>Redundant unions</dt><dd class="mono">{{ fmtInt(r.metrics.dsuRedundantUnions) }}</dd>
+                } @else {
+                  <dt>Visited vertices</dt><dd class="mono">{{ fmtInt(r.metrics.visitedVertices) }}</dd>
+                  <dt>Examined edges</dt><dd class="mono">{{ fmtInt(r.metrics.examinedEdges) }}</dd>
+                  <dt>{{ r.metrics.algorithm === 'BFS' ? 'Queue' : 'Stack' }} operations</dt><dd class="mono">{{ fmtInt(r.metrics.queueOrStackOps) }}</dd>
+                }
+                <dt>Memory</dt><dd class="mono">{{ memory(r.metrics) }} <span class="faint">({{ humanize(r.metrics.memoryMeasurementMethod) }})</span></dd>
+                <dt>Completed</dt><dd class="mono">{{ fmtDateTime(r.completedAt) }}</dd>
+              </dl>
+            </div>
+          </section>
+        </div>
+
+        <div class="split-main-side">
+          <section class="panel">
+            <div class="panel-head"><h2><lucide-icon name="bar-chart-3" [size]="15" /> Component sizes</h2></div>
+            @if (distSpec(); as spec) {
+              <div class="panel-body"><app-chart [spec]="spec" [height]="220" ariaLabel="Number of components by component size" /></div>
+            } @else {
+              <app-state-panel mode="empty" icon="bar-chart-3" title="No distribution returned" />
+            }
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2><lucide-icon name="list-checks" [size]="15" /> Partition validation</h2></div>
+            <div class="panel-body">
+              <ul class="checks">
+                @for (c of checks(r.validation, false); track c.label) { <li [class.ok]="c.ok">{{ c.label }}</li> }
+              </ul>
+              @for (v of r.validation.violations; track $index) { <p class="field-error mono small">{{ v }}</p> }
+            </div>
+          </section>
+        </div>
+
+        @if (r.traceEvents.length) {
+          <section class="panel trace" tabindex="0" (keydown)="onTraceKey($event)" aria-label="Step trace. Use left and right arrow keys to step.">
+            <div class="panel-head">
+              <h2><lucide-icon name="waypoints" [size]="15" /> Step trace</h2>
+              <span class="mono faint">{{ traceIndex() + 1 }} / {{ r.traceEvents.length }}</span>
+              <span class="spacer"></span>
+              <button type="button" class="btn btn-icon btn-sm" aria-label="First step" (click)="setTrace(0)" [disabled]="traceIndex() === 0"><lucide-icon name="skip-back" [size]="14" /></button>
+              <button type="button" class="btn btn-icon btn-sm" aria-label="Previous step" (click)="stepTrace(-1)" [disabled]="traceIndex() === 0"><lucide-icon name="chevron-left" [size]="14" /></button>
+              <button type="button" class="btn btn-icon btn-sm" aria-label="Next step" (click)="stepTrace(1)" [disabled]="traceIndex() >= r.traceEvents.length - 1"><lucide-icon name="chevron-right" [size]="14" /></button>
+              <button type="button" class="btn btn-icon btn-sm" aria-label="Last step" (click)="setTrace(r.traceEvents.length - 1)" [disabled]="traceIndex() >= r.traceEvents.length - 1"><lucide-icon name="skip-forward" [size]="14" /></button>
+            </div>
+            <div class="panel-body stack">
+              <input type="range" class="trace-range" min="0" [max]="r.traceEvents.length - 1" [ngModel]="traceIndex()" (ngModelChange)="setTrace($event)" aria-label="Trace step" />
+              @if (currentTrace(); as ev) {
+                <div class="trace-row">
+                  <span class="badge accent">{{ ev.action }}</span>
+                  <span class="mono">v = {{ ev.primaryExternalId || ev.primaryVertex }}</span>
+                  @if (ev.secondaryVertex >= 0) { <span class="mono">u = {{ ev.secondaryExternalId || ev.secondaryVertex }}</span> }
+                  <span class="mono faint">component/count {{ ev.componentCountOrId }}</span>
+                </div>
+                <div class="struct mono" aria-live="polite">
+                  <span class="label">{{ structureLabel(r.metrics.algorithm) }}</span>
+                  <div class="cells">
+                    @for (x of ev.structureSnapshot; track $index) { <span class="cell"><span class="idx">{{ $index }}</span>{{ x }}</span> } @empty { <span class="faint">empty</span> }
+                  </div>
+                </div>
+              }
+              @if (r.traceTimingNote) { <p class="faint small">{{ r.traceTimingNote }}</p> }
+            </div>
+          </section>
+        }
+
+        <app-epistemic-notice [text]="r.epistemicNotice" />
+      } @else {
+        <section class="panel"><app-state-panel mode="empty" icon="play" title="No run yet" description="Choose an algorithm and run it. Results appear here with timing, operation counts and partition validation." /></section>
+      }
+    } @else {
+      <!-- -------------------------------------------------------------- Comparison -->
+      @if (compare.error(); as err) {
+        <section class="panel"><app-state-panel mode="error" [error]="err" (retry)="run()" /></section>
+      } @else if (compare.loading()) {
+        <section class="panel"><app-state-panel mode="loading" skeleton="block" [minHeight]="320" title="Running all algorithms" /></section>
+      } @else if (compare.data(); as c) {
+        <section class="metrics" aria-label="Comparison summary">
+          <div class="metric"><span class="label">Components</span><span class="metric-value">{{ fmtInt(c.componentCount) }}</span><span class="metric-note">largest {{ fmtInt(c.largestComponentSize) }}</span></div>
+          <div class="metric"><span class="label">Equivalent partitions</span>
+            <span class="metric-value" [class.v-ok]="c.validation.allAlgorithmsEquivalent" [class.v-bad]="!c.validation.allAlgorithmsEquivalent">{{ c.validation.allAlgorithmsEquivalent ? 'Yes' : 'No' }}</span>
+            <span class="metric-note">{{ c.results.length }} algorithms</span>
+          </div>
+          <div class="metric"><span class="label">Database load</span><span class="metric-value">{{ fmtDuration(c.dbLoadTimeNs) }}</span><span class="metric-note">shared, excluded from algorithm time</span></div>
+          <div class="metric"><span class="label">Graph build</span><span class="metric-value">{{ fmtDuration(c.graphBuildTimeNs) }}</span><span class="metric-note">CSR adjacency construction</span></div>
+        </section>
+
+        <div class="split-main-side">
+          <section class="panel">
+            <div class="panel-head"><h2><lucide-icon name="git-compare" [size]="15" /> Algorithm time</h2><span class="faint small">single run — use the Benchmark center for repeated measurements</span></div>
+            @if (timeSpec(); as spec) { <div class="panel-body"><app-chart [spec]="spec" [height]="compareRows().length * 44 + 40" ariaLabel="Execution time per algorithm" /></div> }
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th scope="col">Algorithm</th><th scope="col" class="num">Time</th><th scope="col" class="num">× fastest</th><th scope="col" class="num hide-sm">Visited / finds</th><th scope="col" class="num hide-sm">Edges / unions</th><th scope="col" class="num hide-md">Memory</th><th scope="col" class="num">|C|</th></tr></thead>
+                <tbody>
+                  @for (m of compareRows(); track m.algorithm) {
+                    <tr>
+                      <td><span class="row nowrap"><span class="swatch" [style.background]="'var(--series-' + m.algorithm.toLowerCase() + ')'"></span><span class="mono">{{ m.algorithm }}</span></span></td>
+                      <td class="num">{{ fmtDuration(m.executionTimeNs) }}</td>
+                      <td class="num">{{ m.ratio.toFixed(2) }}</td>
+                      <td class="num hide-sm">{{ fmtInt(m.algorithm === 'DSU' ? m.dsuFindOps : m.visitedVertices) }}</td>
+                      <td class="num hide-sm">{{ fmtInt(m.algorithm === 'DSU' ? m.dsuUnionOps : m.examinedEdges) }}</td>
+                      <td class="num hide-md">{{ memory(m) }}</td>
+                      <td class="num">{{ fmtInt(m.componentCount) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2><lucide-icon name="list-checks" [size]="15" /> Validation</h2></div>
+            <div class="panel-body">
+              <ul class="checks">
+                @for (ch of checks(c.validation, true); track ch.label) { <li [class.ok]="ch.ok">{{ ch.label }}</li> }
+              </ul>
+              @for (v of c.validation.violations; track $index) { <p class="field-error mono small">{{ v }}</p> }
+              <p class="faint small exp">@if (c.experimentId) { Persisted as experiment <a class="mono" routerLink="/app/components">{{ shortId(c.experimentId) }}</a>. } @else { Not persisted. }</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head"><h2><lucide-icon name="bar-chart-3" [size]="15" /> Component sizes</h2></div>
+          @if (distSpec(); as spec) { <div class="panel-body"><app-chart [spec]="spec" [height]="220" ariaLabel="Number of components by component size" /></div> }
+        </section>
+
+        <app-epistemic-notice [text]="c.epistemicNotice" />
+      } @else {
+        <section class="panel"><app-state-panel mode="empty" icon="git-compare" title="No comparison yet" description="Runs DFS, BFS, DSU (and the baseline on small graphs) on the same in-memory graph and checks that every partition is identical." /></section>
+      }
+    }
+  }
+</div>

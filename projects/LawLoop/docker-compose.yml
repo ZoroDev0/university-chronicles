@@ -1,0 +1,64 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: lawloop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lawloop
+      POSTGRES_PASSWORD: lawloop_dev_password
+      POSTGRES_DB: lawloop
+    ports:
+      - "5432:5432"
+    volumes:
+      - lawloop_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lawloop -d lawloop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile.api
+    container_name: lawloop-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://lawloop:lawloop_dev_password@postgres:5432/lawloop
+      # Reads SECRET_KEY / GEMINI_API_KEY from your root .env (never committed).
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      CORS_ORIGINS: http://localhost:3000
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+      STORAGE_PATH: /data/storage
+      MAX_UPLOAD_SIZE: 26214400
+    ports:
+      - "8000:8000"
+    volumes:
+      - lawloop_storage:/data/storage
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile.web
+      args:
+        # Server-side proxy target inside the compose network (not exposed to browsers).
+        API_INTERNAL_URL: http://api:8000
+    container_name: lawloop-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  lawloop_pgdata:
+  lawloop_storage:

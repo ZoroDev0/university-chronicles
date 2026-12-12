@@ -1,0 +1,90 @@
+<section class="hero" (pointermove)="pointer($event)">
+  <canvas #organ class="organ" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <span class="tag">Dashboard</span>
+    @if (compare(); as c) {
+      <h1>Selected model<br /><b>{{ c.selection.selected_display_name }}</b></h1>
+      <p class="lede">Chosen with a validation-only rule; the numbers below come from the untouched test set (n = {{ sel()['n'] }}) at threshold {{ num(sel()['threshold'], 2) }}.</p>
+    } @else {
+      <h1>Diabetes risk<br /><b>intelligence</b></h1>
+      <p class="lede">Loading the latest evaluation results…</p>
+    }
+    <div class="cta">
+      <a routerLink="/predict" class="pill dark">Start prediction <i class="dot"></i></a>
+      <a routerLink="/compare" class="pill">Compare models</a>
+    </div>
+  </div>
+  <aside class="glass" aria-label="System status">
+    <span class="drop" aria-hidden="true"></span>
+    <h3>System status</h3>
+    @if (status(); as s) {
+      <ul class="chips">
+        <li><i [class.up]="s.backend === 'UP'"></i>Backend {{ s.backend }}</li>
+        <li><i [class.up]="s.mlService === 'UP'" data-testid="ml-status-dot"></i><span data-testid="ml-status">ML service {{ s.mlService }}</span></li>
+        <li><i [class.up]="s.database === 'UP'"></i>Database {{ s.database }}</li>
+      </ul>
+      <p class="small muted">{{ s.predictionHistoryEnabled ? s.predictionsStored + ' predictions stored (no raw inputs)' : 'Prediction history disabled' }}</p>
+    } @else {
+      <p class="small muted">Checking services…</p>
+    }
+  </aside>
+</section>
+
+<app-disclaimer />
+@if (loading()) { <app-loading label="Loading evaluation results…" /> }
+<app-error [error]="error()" />
+
+@if (compare(); as c) {
+  <section class="tiles" aria-label="Selected model test metrics">
+    @for (t of tiles; track t.key) {
+      <div class="tile">
+        <span class="t-label">{{ t.label }}</span>
+        <strong>{{ value(t) }}</strong>
+        <span class="t-bar"><i [style.width.%]="bar(t)"></i></span>
+        <span class="t-cap">{{ t.caption }}</span>
+      </div>
+    }
+  </section>
+
+  <div class="grid two">
+    <section class="card">
+      <h2>Model leaderboard</h2>
+      <p class="small muted">Composite of validation-only criteria (CV ROC-AUC, out-of-fold recall, F1, precision, PR-AUC, calibration).</p>
+      <ol class="board">
+        @for (m of leaderboard(); track m.key; let i = $index) {
+          <li [class.sel]="m.selected">
+            <span class="rank">{{ i + 1 }}</span>
+            <span class="who">{{ m.name }} @if (m.selected) { <em>selected</em> }</span>
+            <span class="meter"><i [style.width.%]="m.width"></i></span>
+            <span class="score">{{ num(m.composite, 4) }}</span>
+            <span class="auc">AUC {{ num(m.auc) }}</span>
+          </li>
+        }
+      </ol>
+    </section>
+    <section class="card">
+      <h2>Test-set outcomes — {{ c.selection.selected_display_name }}</h2>
+      <div class="cm">
+        <div class="cm-cell tp"><span>True positive</span><strong>{{ sel()['tp'] }}</strong><small>diabetic, flagged</small></div>
+        <div class="cm-cell fn"><span>False negative</span><strong>{{ sel()['fn'] }}</strong><small>diabetic, missed</small></div>
+        <div class="cm-cell fp"><span>False positive</span><strong>{{ sel()['fp'] }}</strong><small>non-diabetic, flagged</small></div>
+        <div class="cm-cell tn"><span>True negative</span><strong>{{ sel()['tn'] }}</strong><small>non-diabetic, cleared</small></div>
+      </div>
+      <p class="small muted">Missing a diabetic patient (false negative) is the costlier screening error, so the threshold was set on training data to keep recall at or above 85%.</p>
+    </section>
+  </div>
+}
+
+<section class="explore">
+  <h2>Explore CHOPPER</h2>
+  <div class="ex-grid">
+    @for (e of explore; track e.link) {
+      <a class="ex-card" [routerLink]="e.link">
+        <span class="ex-img" [style.background-image]="'url(' + img(e.photo, 600, 480) + ')'"></span>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 12 12" width="10"><path d="M3 9l6-6M4 3h5v5" stroke="currentColor" stroke-width="1.4" fill="none" /></svg></span>
+        <span class="ex-cat">{{ e.cat }}</span>
+        <span class="ex-title">{{ e.title }}</span>
+      </a>
+    }
+  </div>
+</section>
