@@ -1,7 +1,0 @@
-**/node_modules
-**/target
-**/.venv
-frontend/dist
-frontend/.angular
-ml-service/data/raw/cdc
-.git
