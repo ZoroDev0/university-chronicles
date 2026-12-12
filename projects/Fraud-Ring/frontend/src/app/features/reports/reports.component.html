@@ -1,0 +1,128 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="context-line"><span class="label">Outputs</span></div>
+      <h1 class="page-title">Reports & exports</h1>
+      <p class="page-lede">Generate a reproducible, checksummed report from persisted datasets and benchmark results. Each report is stored server-side and can be previewed or downloaded later.</p>
+    </div>
+  </header>
+
+  <div class="split-side-main">
+    <!-- ------------------------------------------------------------ Generate -->
+    <section class="panel">
+      <div class="panel-head"><h2><lucide-icon name="file-text" [size]="15" /> New report</h2></div>
+      <form class="panel-body stack" (ngSubmit)="generate()">
+        <label class="field"><span class="label">Title (optional)</span><input class="input" name="title" maxlength="200" [(ngModel)]="title" placeholder="Generated from type and dataset" /></label>
+        <div class="form-grid two">
+          <label class="field"><span class="label">Report type</span>
+            <select class="select" name="type" [(ngModel)]="reportType">
+              @for (t of types; track t) { <option [value]="t">{{ humanize(t) }}</option> }
+            </select>
+          </label>
+          <label class="field"><span class="label">Format</span>
+            <select class="select" name="format" [(ngModel)]="format">
+              @for (f of formats; track f) { <option [value]="f">{{ f }}</option> }
+            </select>
+          </label>
+        </div>
+        <label class="field"><span class="label">Dataset</span>
+          <select class="select" name="dataset" [(ngModel)]="datasetId" (ngModelChange)="onDataset($event)">
+            <option value="">None — workspace overview only</option>
+            @for (d of state.datasets(); track d.id) { <option [value]="d.id">{{ d.name }}</option> }
+          </select>
+        </label>
+        <label class="field"><span class="label">Benchmark (optional)</span>
+          <select class="select" name="experiment" [(ngModel)]="experimentId" [disabled]="benchmarks.loading()">
+            <option value="">None</option>
+            @for (b of benchmarkOptions(); track b.experimentId) { <option [value]="b.experimentId">{{ shortId(b.experimentId) }} · {{ b.datasetName }} · {{ fmtDateTime(b.completedAt) }}</option> }
+          </select>
+          @if (benchmarks.error()) { <span class="field-error">Benchmarks could not be loaded; you can still generate without one.</span> }
+          @else if (!benchmarks.loading() && benchmarkOptions().length === 0) { <span class="hint">No completed benchmarks for this dataset.</span> }
+          @if (format === 'CSV') { <span class="hint">CSV contains raw benchmark runs when a benchmark is chosen, otherwise a dataset summary.</span> }
+        </label>
+        <app-problem [error]="generateError()" />
+        <div class="row">
+          <span class="spacer"></span>
+          <button type="submit" class="btn btn-primary" [disabled]="generating()">
+            @if (generating()) { <span class="spinner"></span> Generating… } @else { <lucide-icon name="play" [size]="14" /> Generate report }
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ------------------------------------------------------------ List -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2><lucide-icon name="history" [size]="15" /> Generated reports</h2>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="load()" [disabled]="list.loading()"><lucide-icon name="refresh-cw" [size]="13" /> Refresh</button>
+      </div>
+      @if (list.error(); as err) {
+        <app-state-panel mode="error" [error]="err" (retry)="load()" />
+      } @else if (list.initialLoading()) {
+        <app-state-panel mode="loading" skeleton="table" [minHeight]="260" />
+      } @else if (list.data(); as res) {
+        @if (res.data.length === 0) {
+          <app-state-panel mode="empty" icon="file-text" title="No reports yet" description="Generated reports appear here with their checksum." />
+        } @else {
+          <div class="table-wrap" [class.is-refreshing]="list.loading()">
+            <table class="table">
+              <thead><tr><th scope="col">Report</th><th scope="col">Format</th><th scope="col" class="hide-sm">Created</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                @for (r of res.data; track r.id) {
+                  <tr class="clickable" [class.selected]="selectedId() === r.id" (click)="open(r.id)">
+                    <td>
+                      <button type="button" class="cell-link" (click)="$event.stopPropagation(); open(r.id)"><span class="cell-title">{{ r.title }}</span></button>
+                      <span class="cell-sub">{{ humanize(r.reportType) }} · {{ datasetName(r.datasetId) }}</span>
+                    </td>
+                    <td><span class="badge">{{ r.format }}</span></td>
+                    <td class="mono muted hide-sm">{{ fmtDateTime(r.createdAt) }}</td>
+                    <td class="actions" (click)="$event.stopPropagation()">
+                      <button type="button" class="btn btn-ghost btn-icon btn-sm" [attr.aria-label]="'Download ' + r.title" title="Download" (click)="download(r)" [disabled]="downloading() === r.id">
+                        @if (downloading() === r.id) { <span class="spinner"></span> } @else { <lucide-icon name="download" [size]="14" /> }
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-pager [page]="res.page.number" [size]="res.page.size" [total]="res.page.totalElements" [totalPages]="res.page.totalPages" [disabled]="list.loading()" (pageChange)="goToPage($event)" />
+        }
+      }
+    </section>
+  </div>
+
+  <!-- ------------------------------------------------------------ Preview -->
+  @if (selectedId()) {
+    <section class="panel">
+      <div class="panel-head">
+        <h2><lucide-icon name="file-text" [size]="15" /> Preview</h2>
+        <span class="spacer"></span>
+        @if (detail.data(); as d) {
+          <button type="button" class="btn btn-sm" (click)="download(d)" [disabled]="downloading() === d.id"><lucide-icon name="download" [size]="13" /> Download</button>
+        }
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close preview" (click)="close()"><lucide-icon name="x" [size]="14" /></button>
+      </div>
+      @if (detail.error(); as err) {
+        <app-state-panel mode="error" [error]="err" (retry)="open(selectedId()!)" />
+      } @else if (detail.data(); as d) {
+        <div class="panel-body stack">
+          <dl class="spec cols">
+            <dt>Title</dt><dd>{{ d.title }}</dd>
+            <dt>Type</dt><dd>{{ humanize(d.reportType) }}</dd>
+            <dt>Format</dt><dd class="mono">{{ d.format }} · {{ fmtBytes(payloadSize()) }}</dd>
+            <dt>Dataset</dt><dd>{{ datasetName(d.datasetId) }}</dd>
+            @if (d.experimentId) { <dt>Benchmark</dt><dd class="mono">{{ shortId(d.experimentId) }}</dd> }
+            <dt>Created</dt><dd class="mono">{{ fmtDateTime(d.createdAt) }}</dd>
+            <dt>SHA-256</dt><dd class="mono break small">{{ d.checksumSha256 }}</dd>
+          </dl>
+          @if (d.format === 'HTML') { <p class="hint">HTML reports are shown as source here; download to view the rendered document.</p> }
+          <pre class="code-block payload" tabindex="0" aria-label="Report content">{{ d.contentPayload }}</pre>
+        </div>
+      } @else {
+        <app-state-panel mode="loading" skeleton="block" [minHeight]="240" />
+      }
+    </section>
+  }
+</div>

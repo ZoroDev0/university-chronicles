@@ -1,0 +1,253 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="context-line"><span class="label">Workstation overview</span></div>
+      <h1 class="page-title">Overview</h1>
+      <p class="page-lede">Persisted datasets, verified component partitions, benchmark activity and backend health — every figure read live from the API.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn" (click)="refresh()" [disabled]="overview.loading()">
+        @if (overview.loading()) { <span class="spinner"></span> } @else { <lucide-icon name="refresh-cw" [size]="14" /> }
+        Refresh
+      </button>
+      <a routerLink="/app/imports" class="btn"><lucide-icon name="file-up" [size]="14" /> Import data</a>
+      <a routerLink="/app/explorer" class="btn btn-primary"><lucide-icon name="network" [size]="14" /> Open graph explorer</a>
+    </div>
+  </header>
+
+  <!-- Operational metrics -->
+  @if (overview.error(); as err) {
+    <app-state-panel mode="error" [error]="err" (retry)="loadGlobal()" />
+  } @else {
+    <section class="metrics" aria-label="Operational metrics">
+      @let o = overview.data();
+      <div class="metric">
+        <span class="label">Ready datasets</span>
+        @if (o) { <span class="metric-value">{{ fmtInt(o.totalDatasets) }}</span> } @else { <span class="skeleton sk-val"></span> }
+        <span class="metric-note">{{ state.datasetsTotal() }} registered in total</span>
+      </div>
+      <div class="metric">
+        <span class="label">Vertices |V|</span>
+        @if (o) { <span class="metric-value">{{ fmtInt(o.totalVertices) }}</span> } @else { <span class="skeleton sk-val"></span> }
+        <span class="metric-note">{{ o ? fmtInt(o.totalIsolatedVertices) + ' isolated' : '—' }}</span>
+      </div>
+      <div class="metric">
+        <span class="label">Edges |E|</span>
+        @if (o) { <span class="metric-value">{{ fmtInt(o.totalEdges) }}</span> } @else { <span class="skeleton sk-val"></span> }
+        <span class="metric-note">Persisted source records, READY datasets</span>
+      </div>
+      <div class="metric">
+        <span class="label">Verified components</span>
+        @if (o) { <span class="metric-value">{{ fmtInt(o.totalVerifiedComponents) }}</span> } @else { <span class="skeleton sk-val"></span> }
+        <span class="metric-note">Latest completed run per dataset</span>
+      </div>
+      <div class="metric">
+        <span class="label">Largest component</span>
+        @if (o) { <span class="metric-value">{{ o.largestComponentSize ? fmtInt(o.largestComponentSize) : '—' }}</span> } @else { <span class="skeleton sk-val"></span> }
+        <span class="metric-note">max |C| across datasets</span>
+      </div>
+      <div class="metric">
+        <span class="label">Backend</span>
+        <span class="metric-value health-value" [class]="'metric-value health-value hv-' + conn.state()">
+          {{ conn.state() === 'online' ? (conn.healthStatus() ?? 'UP') : conn.state() === 'offline' ? 'OFFLINE' : '…' }}
+        </span>
+        <span class="metric-note">
+          @if (conn.healthComponents()['db']; as db) { Database {{ db }} } @else { Actuator /health }
+        </span>
+      </div>
+    </section>
+  }
+
+  <div class="split-main-side">
+    <!-- Active dataset -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2><lucide-icon name="database" [size]="15" /> Active dataset</h2>
+        @if (state.activeDataset(); as ds) {
+          <div class="row">
+            <span class="badge">{{ humanize(ds.graphProfile) }}</span>
+            <span class="badge">{{ ds.directionality }}</span>
+          </div>
+        }
+      </div>
+      @if (!state.activeDataset()) {
+        <div class="panel-body">
+          <app-state-panel
+            mode="empty"
+            icon="database"
+            title="No dataset selected"
+            description="Generate a synthetic graph or import an edge list to begin. The active dataset drives the explorer, algorithm lab and analytics."
+          >
+            <a routerLink="/app/datasets" class="btn btn-sm">Generate synthetic</a>
+            <a routerLink="/app/imports" class="btn btn-sm btn-primary">Import file</a>
+          </app-state-panel>
+        </div>
+      } @else {
+        @let ds = state.activeDataset()!;
+        <div class="active-grid">
+          <div class="active-facts">
+            <h3 class="ds-name">{{ ds.name }}</h3>
+            <p class="faint mono ds-slug">{{ ds.slug }}</p>
+            <dl class="spec">
+              <dt>Vertices / edges</dt><dd class="mono">{{ fmtInt(ds.nodeCount) }} / {{ fmtInt(ds.edgeCount) }}</dd>
+              <dt>Isolated</dt><dd class="mono">{{ fmtInt(ds.isolatedNodeCount) }}</dd>
+              <dt>Analysis projection</dt><dd>{{ ds.projectionModeForUndirectedAnalysis ? humanize(ds.projectionModeForUndirectedAnalysis) : '—' }}</dd>
+              <dt>Source</dt><dd>{{ ds.originalSource }}</dd>
+            </dl>
+            <div class="quality">
+              <div class="row"><span class="label">Quality score</span><span class="spacer"></span>
+                @if (activeQuality.data(); as q) { <span class="mono">{{ q.qualityScore }} / 100</span> }
+                @else if (activeQuality.error()) { <span class="faint">Unavailable</span> }
+                @else { <span class="skeleton" style="width:60px;height:12px"></span> }
+              </div>
+              <div class="bar-meter"><span [style.width.%]="activeQuality.data()?.qualityScore ?? 0"></span></div>
+              <a routerLink="/app/quality" class="link-more">Quality report <lucide-icon name="arrow-right" [size]="12" /></a>
+            </div>
+          </div>
+          <div class="active-chart">
+            <div class="row chart-head">
+              <span class="label">Component-size distribution</span>
+              <span class="spacer"></span>
+              @if (activeComponents.data(); as ca) {
+                @if (ca.componentCount !== null && ca.componentCount !== undefined) {
+                  <span class="mono faint">{{ fmtInt(ca.componentCount) }} components · largest {{ fmtPercent(ca.largestComponentShare) }}</span>
+                }
+              }
+            </div>
+            @if (activeComponents.initialLoading()) {
+              <app-state-panel mode="loading" skeleton="chart" />
+            } @else if (activeComponents.error(); as err) {
+              <app-state-panel mode="error" [error]="err" (retry)="loadActive(state.activeDatasetId())" />
+            } @else if (distributionSpec(); as spec) {
+              <app-chart [spec]="spec" [height]="220" ariaLabel="Component-size distribution for the active dataset" />
+            } @else {
+              <app-state-panel mode="empty" icon="flask-conical" title="No verified partition yet"
+                description="Run DFS, BFS or DSU with persistence enabled to compute and store this dataset's components.">
+                <a routerLink="/app/algorithm-lab" class="btn btn-sm btn-primary">Open algorithm lab</a>
+              </app-state-panel>
+            }
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Recent activity -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2><lucide-icon name="activity" [size]="15" /> Recent experiments</h2>
+        <a routerLink="/app/benchmarks/history" class="btn btn-ghost btn-sm">History</a>
+      </div>
+      @if (overview.initialLoading()) {
+        <app-state-panel mode="loading" skeleton="table" />
+      } @else if (overview.data(); as o) {
+        @if (o.recentActivity.length === 0) {
+          <div class="panel-body"><app-state-panel mode="empty" icon="activity" title="No experiments yet" description="Algorithm runs, incremental studies and benchmarks appear here once persisted." /></div>
+        } @else {
+          <ul class="activity">
+            @for (a of o.recentActivity; track a.experiment_id) {
+              <li>
+                <div class="act-main">
+                  <span class="act-type">{{ humanize(a.experiment_type) }}</span>
+                  <span class="faint act-ds truncate">{{ a.dataset_name }}</span>
+                </div>
+                <div class="act-side">
+                  <app-status [status]="a.status" />
+                  <span class="mono faint act-time">{{ fmtRelative(a.created_at) }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </section>
+  </div>
+
+  <div class="tri">
+    <!-- Recent datasets -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Recent datasets</h2>
+        <a routerLink="/app/datasets" class="btn btn-ghost btn-sm">All datasets</a>
+      </div>
+      @if (state.datasetsStatus() === 'loading' && !recentDatasets().length) {
+        <app-state-panel mode="loading" skeleton="table" />
+      } @else if (state.datasetsError(); as err) {
+        <div class="panel-body"><app-state-panel mode="error" [error]="err" (retry)="state.refreshDatasets()" /></div>
+      } @else if (!recentDatasets().length) {
+        <div class="panel-body"><app-state-panel mode="empty" icon="database" title="No datasets registered" /></div>
+      } @else {
+        <ul class="list">
+          @for (d of recentDatasets(); track d.id) {
+            <li>
+              <button type="button" class="list-btn" (click)="state.setActiveDatasetId(d.id)" [disabled]="d.status !== 'READY'" [class.is-active]="d.id === state.activeDatasetId()">
+                <span class="truncate">{{ d.name }}</span>
+                <span class="mono faint">{{ fmtInt(d.nodeCount) }} V</span>
+                <app-status [status]="d.status" />
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- Algorithm performance -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Latest benchmark</h2>
+        <a routerLink="/app/benchmarks" class="btn btn-ghost btn-sm">Benchmark center</a>
+      </div>
+      @if (benchmarks.initialLoading() || latestBench.initialLoading()) {
+        <app-state-panel mode="loading" />
+      } @else if (benchmarks.error() || latestBench.error(); as err) {
+        <div class="panel-body"><app-state-panel mode="error" [error]="benchmarks.error() ?? latestBench.error()" (retry)="loadGlobal()" /></div>
+      } @else if (latestBench.data(); as res) {
+        <div class="panel-body">
+          <p class="faint bench-meta">{{ res.datasetName }} · {{ fmtDateTime(res.completedAt) }} · algorithm-only median</p>
+          <ul class="bars" aria-label="Median execution time by algorithm">
+            @for (r of latestBenchRows(); track r.algorithm) {
+              <li>
+                <span class="mono bar-name"><span class="swatch" [style.background]="seriesVar(r.algorithm)"></span>{{ r.algorithm }}</span>
+                <span class="bar-track"><span [style.width.%]="r.share * 100" [style.background]="seriesVar(r.algorithm)"></span></span>
+                <span class="num bar-val">{{ fmtDuration(r.medianTimeNs) }}</span>
+              </li>
+            }
+          </ul>
+          <p class="faint bench-foot">
+            Correctness {{ res.correctnessVerified ? 'verified' : 'not verified' }} · graph load {{ fmtDuration(res.dbLoadTimeNs) }} excluded
+          </p>
+        </div>
+      } @else {
+        <div class="panel-body"><app-state-panel mode="empty" icon="gauge" title="No completed benchmark" description="Queue a warmed-up benchmark to record algorithm-only timings." /></div>
+      }
+    </section>
+
+    <!-- Recent reports -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Recent reports</h2>
+        <a routerLink="/app/reports" class="btn btn-ghost btn-sm">Reports</a>
+      </div>
+      @if (reports.initialLoading()) {
+        <app-state-panel mode="loading" skeleton="table" />
+      } @else if (reports.error(); as err) {
+        <div class="panel-body"><app-state-panel mode="error" [error]="err" (retry)="loadGlobal()" /></div>
+      } @else if (!reports.data()?.data?.length) {
+        <div class="panel-body"><app-state-panel mode="empty" icon="file-text" title="No reports generated" /></div>
+      } @else {
+        <ul class="list">
+          @for (r of reports.data()!.data; track r.id) {
+            <li>
+              <a class="list-btn" routerLink="/app/reports" [queryParams]="{ id: r.id }">
+                <span class="truncate">{{ r.title }}</span>
+                <span class="badge">{{ r.format }}</span>
+                <span class="mono faint">{{ fmtRelative(r.createdAt) }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+
+  <app-epistemic-notice />
+</div>

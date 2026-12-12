@@ -1,0 +1,17 @@
+.center-cta {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 var(--sp-6);
+}
+.context-note {
+  margin: 0;
+}
+.warn-text {
+  color: var(--warn);
+}
+.scaling-table {
+  max-height: 420px;
+}
+.ds {
+  max-width: 240px;
+}
