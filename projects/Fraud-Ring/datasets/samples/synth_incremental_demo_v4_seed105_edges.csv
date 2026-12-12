@@ -1,5 +1,0 @@
-source_id,target_id,relationship_type,weight,step
-A,B,TRANSFER,500.00,1
-B,C,TRANSFER,450.00,2
-A,C,TRANSFER,300.00,3
-C,D,TRANSFER,400.00,4
