@@ -1,0 +1,62 @@
+{
+  "clause_categories": [
+    {
+      "id": "payment",
+      "label": "Payment & Invoicing",
+      "description": "Fees, billing schedules, payment terms, late interest, taxes, and invoicing obligations."
+    },
+    {
+      "id": "termination",
+      "label": "Termination & Suspension",
+      "description": "Termination for convenience, termination for cause, cure periods, and post-termination duties."
+    },
+    {
+      "id": "liability",
+      "label": "Limitation of Liability",
+      "description": "Liability caps, excluded damages, consequential loss waivers, and super-caps."
+    },
+    {
+      "id": "confidentiality",
+      "label": "Confidentiality & NDA",
+      "description": "Definition of confidential information, non-disclosure duties, exceptions, and survival."
+    },
+    {
+      "id": "indemnification",
+      "label": "Indemnification",
+      "description": "Third-party claim defense, IP infringement indemnities, procedures, and exclusions."
+    },
+    {
+      "id": "intellectual_property",
+      "label": "Intellectual Property",
+      "description": "Ownership of background IP, deliverables, license grants, and usage restrictions."
+    },
+    {
+      "id": "dispute_resolution",
+      "label": "Dispute Resolution",
+      "description": "Escalation procedures, mediation, arbitration rules, venue, and injunctive relief."
+    },
+    {
+      "id": "governing_law",
+      "label": "Governing Law & Jurisdiction",
+      "description": "Applicable state or national law, exclusive jurisdiction, and conflict-of-laws exclusions."
+    },
+    {
+      "id": "renewal",
+      "label": "Term & Renewal",
+      "description": "Initial term, auto-renewal windows, non-renewal notice periods, and price uplifts."
+    },
+    {
+      "id": "data_protection",
+      "label": "Data Protection & Privacy",
+      "description": "Personal data processing, GDPR/CCPA duties, security controls, breach notice, and sub-processors."
+    }
+  ],
+  "validation_statuses": [
+    "verified",
+    "partially_verified",
+    "unsupported",
+    "citation_mismatch",
+    "not_found",
+    "human_review_required"
+  ]
+}

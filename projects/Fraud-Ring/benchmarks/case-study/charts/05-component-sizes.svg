@@ -1,0 +1,24 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 500' width='880' height='500' font-family='Inter, Segoe UI, Helvetica, Arial, sans-serif'>
+<title>Three size classes: isolated accounts, small clusters and two giant components</title>
+<rect width='880' height='500' fill='#ffffff'/>
+<text x='78' y='28' font-size='17' font-weight='600' fill='#17181a'>Three size classes: isolated accounts, small clusters and two giant components</text>
+<text x='78' y='48' font-size='12.5' fill='#5b5e66'>scale-200000: number of components of each size (log scale)</text>
+<line x1='78' x2='840' y1='444.0' y2='444.0' stroke='#e6e6e3'/>
+<text x='68' y='448.0' font-size='11.5' fill='#5b5e66' text-anchor='end'>1</text>
+<line x1='78' x2='840' y1='355.5' y2='355.5' stroke='#e6e6e3'/>
+<text x='68' y='359.5' font-size='11.5' fill='#5b5e66' text-anchor='end'>10</text>
+<line x1='78' x2='840' y1='267.0' y2='267.0' stroke='#e6e6e3'/>
+<text x='68' y='271.0' font-size='11.5' fill='#5b5e66' text-anchor='end'>100</text>
+<line x1='78' x2='840' y1='178.5' y2='178.5' stroke='#e6e6e3'/>
+<text x='68' y='182.5' font-size='11.5' fill='#5b5e66' text-anchor='end'>1k</text>
+<line x1='78' x2='840' y1='90.0' y2='90.0' stroke='#e6e6e3'/>
+<text x='68' y='94.0' font-size='11.5' fill='#5b5e66' text-anchor='end'>10k</text>
+<path d='M191.0,444.0 V93.0 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>size 1 DSU: 10000.000 ms</title></path>
+<text x='205.0' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>size 1</text>
+<path d='M445.0,444.0 V128.2 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>size 38 DSU: 4000.000 ms</title></path>
+<text x='459.0' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>size 38</text>
+<path d='M699.0,444.0 V420.4 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>size 19,000 DSU: 2.000 ms</title></path>
+<text x='713.0' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>size 19,000</text>
+<line x1='78' x2='840' y1='444.0' y2='444.0' stroke='#5b5e66'/>
+<text transform='translate(20 267.0) rotate(-90)' font-size='12' fill='#5b5e66' text-anchor='middle'>Components (log scale)</text>
+</svg>

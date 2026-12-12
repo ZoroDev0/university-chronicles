@@ -1,0 +1,300 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="context-line"><span class="label">Data management</span></div>
+      <h1 class="page-title">Datasets</h1>
+      <p class="page-lede">Registry of persisted graphs with their provenance. Generate deterministic synthetic graphs, review records, correct provenance metadata, or remove datasets without active experiments.</p>
+    </div>
+    <div class="page-actions">
+      <a routerLink="/app/imports" class="btn"><lucide-icon name="file-up" [size]="14" /> Import file</a>
+      <button type="button" class="btn btn-primary" (click)="openGenerate()"><lucide-icon name="plus" [size]="14" /> Generate synthetic</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="filters" role="search" aria-label="Filter datasets">
+      <label class="field grow">
+        <span class="label">Search</span>
+        <span class="input-icon">
+          <lucide-icon name="search" [size]="14" />
+          <input class="input" type="search" placeholder="Name, source or publisher" [(ngModel)]="search" (ngModelChange)="onSearch()" aria-label="Search datasets" />
+        </span>
+      </label>
+      <label class="field">
+        <span class="label">Origin</span>
+        <select class="select" [(ngModel)]="origin" (ngModelChange)="onFilter()">
+          <option value="">All origins</option>
+          @for (o of origins; track o) { <option [value]="o">{{ humanize(o) }}</option> }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">Graph profile</span>
+        <select class="select" [(ngModel)]="profile" (ngModelChange)="onFilter()">
+          <option value="">All profiles</option>
+          @for (p of profiles; track p) { <option [value]="p">{{ humanize(p) }}</option> }
+        </select>
+      </label>
+      <label class="field">
+        <span class="label">Status</span>
+        <select class="select" [(ngModel)]="status" (ngModelChange)="onFilter()">
+          <option value="">All statuses</option>
+          @for (s of statuses; track s) { <option [value]="s">{{ humanize(s) }}</option> }
+        </select>
+      </label>
+      @if (hasFilters) {
+        <button type="button" class="btn btn-ghost btn-sm clear" (click)="clearFilters()"><lucide-icon name="x" [size]="13" /> Clear</button>
+      }
+    </div>
+
+    @if (list.error(); as err) {
+      <app-state-panel mode="error" [error]="err" (retry)="load()" />
+    } @else if (list.initialLoading()) {
+      <app-state-panel mode="loading" skeleton="table" [minHeight]="320" title="Loading datasets" />
+    } @else if (list.data(); as res) {
+      @if (res.data.length === 0) {
+        @if (hasFilters) {
+          <app-state-panel mode="empty" icon="search" title="No datasets match these filters" description="Adjust the search text or clear the filters." />
+        } @else {
+          <app-state-panel mode="empty" icon="database" title="No datasets registered" description="Generate a deterministic synthetic graph or import a CSV/TSV/JSON edge list to begin." />
+        }
+      } @else {
+        <div class="table-wrap" [class.is-refreshing]="list.loading()">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col" [attr.aria-sort]="ariaSort('name')">
+                  <button type="button" class="sort-btn" (click)="sortBy('name')">Dataset <ng-container *ngTemplateOutlet="sortIcon; context: { $implicit: 'name' }" /></button>
+                </th>
+                <th scope="col">Origin / profile</th>
+                <th scope="col" class="num" [attr.aria-sort]="ariaSort('nodeCount')">
+                  <button type="button" class="sort-btn" (click)="sortBy('nodeCount')">|V| <ng-container *ngTemplateOutlet="sortIcon; context: { $implicit: 'nodeCount' }" /></button>
+                </th>
+                <th scope="col" class="num" [attr.aria-sort]="ariaSort('edgeCount')">
+                  <button type="button" class="sort-btn" (click)="sortBy('edgeCount')">|E| <ng-container *ngTemplateOutlet="sortIcon; context: { $implicit: 'edgeCount' }" /></button>
+                </th>
+                <th scope="col" class="num hide-md">Isolated</th>
+                <th scope="col" [attr.aria-sort]="ariaSort('status')">
+                  <button type="button" class="sort-btn" (click)="sortBy('status')">Status <ng-container *ngTemplateOutlet="sortIcon; context: { $implicit: 'status' }" /></button>
+                </th>
+                <th scope="col" class="hide-md" [attr.aria-sort]="ariaSort('createdAt')">
+                  <button type="button" class="sort-btn" (click)="sortBy('createdAt')">Created <ng-container *ngTemplateOutlet="sortIcon; context: { $implicit: 'createdAt' }" /></button>
+                </th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of res.data; track d.id) {
+                <tr class="clickable" [class.selected]="d.id === state.activeDatasetId()" (click)="openDetail(d.id)">
+                  <td>
+                    <button type="button" class="cell-link" (click)="$event.stopPropagation(); openDetail(d.id)">
+                      <span class="cell-title">{{ d.name }}</span>
+                    </button>
+                    <span class="cell-sub mono">{{ d.directionality }} · {{ d.originalSource }}</span>
+                  </td>
+                  <td>
+                    <span class="cell-title">{{ humanize(d.originCategory) }}</span>
+                    <span class="cell-sub">{{ humanize(d.graphProfile) }}</span>
+                  </td>
+                  <td class="num">{{ fmtInt(d.nodeCount) }}</td>
+                  <td class="num">{{ fmtInt(d.edgeCount) }}</td>
+                  <td class="num hide-md">{{ fmtInt(d.isolatedNodeCount) }}</td>
+                  <td>
+                    <app-status [status]="d.status" />
+                    @if (d.id === state.activeDatasetId()) { <span class="badge accent active-tag">Active</span> }
+                  </td>
+                  <td class="hide-md mono muted">{{ fmtDateTime(d.createdAt) }}</td>
+                  <td class="actions" (click)="$event.stopPropagation()">
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm" [disabled]="d.status !== 'READY' || d.id === state.activeDatasetId()" (click)="activate(d)" [attr.aria-label]="'Set ' + d.name + ' as active dataset'" title="Set active">
+                      <lucide-icon name="crosshair" [size]="14" />
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm" [disabled]="d.status !== 'READY'" (click)="explore(d)" [attr.aria-label]="'Open ' + d.name + ' in graph explorer'" title="Open in explorer">
+                      <lucide-icon name="network" [size]="14" />
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-icon btn-sm danger-hover" (click)="confirmDelete(d)" [attr.aria-label]="'Delete ' + d.name" title="Delete">
+                      <lucide-icon name="trash-2" [size]="14" />
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <app-pager [page]="res.page.number" [size]="res.page.size" [total]="res.page.totalElements" [totalPages]="res.page.totalPages" [disabled]="list.loading()" (pageChange)="goToPage($event)" />
+      }
+    }
+  </section>
+</div>
+
+<ng-template #sortIcon let-prop>
+  @if (sort() === prop) {
+    <lucide-icon [name]="direction() === 'asc' ? 'arrow-up' : 'arrow-down'" [size]="12" />
+  } @else {
+    <lucide-icon name="arrow-up-down" [size]="12" class="faint" />
+  }
+</ng-template>
+
+<!-- ============================================================ Detail drawer -->
+@if (drawerId()) {
+  <app-dialog variant="drawer" [heading]="detail.data()?.name ?? 'Dataset'" (closed)="closeDetail()">
+    @if (detail.error(); as err) {
+      <app-state-panel mode="error" [error]="err" (retry)="openDetail(drawerId()!)" />
+    } @else if (detail.data(); as d) {
+      <div class="stack">
+        <div class="row wrap">
+          <app-status [status]="d.status" />
+          <span class="badge">{{ humanize(d.originCategory) }}</span>
+          <span class="badge">{{ humanize(d.graphProfile) }}</span>
+          <span class="badge">{{ d.directionality }}</span>
+        </div>
+
+        <div class="drawer-metrics">
+          <div><span class="label">|V|</span><span class="num big">{{ fmtInt(d.nodeCount) }}</span></div>
+          <div><span class="label">|E|</span><span class="num big">{{ fmtInt(d.edgeCount) }}</span></div>
+          <div><span class="label">Isolated</span><span class="num big">{{ fmtInt(d.isolatedNodeCount) }}</span></div>
+          <div><span class="label">Duplicates</span><span class="num big">{{ fmtInt(d.duplicateCount) }}</span></div>
+        </div>
+
+        <h3 class="section-label">Provenance</h3>
+        <dl class="spec">
+          <dt>Original source</dt><dd>{{ d.originalSource }}</dd>
+          @if (d.sourceUrl) { <dt>Source URL</dt><dd class="mono break">{{ d.sourceUrl }}</dd> }
+          <dt>Publisher</dt><dd>{{ d.publisher }}</dd>
+          <dt>Licence</dt><dd>{{ d.licence }}</dd>
+          <dt>Attribution</dt><dd>{{ d.attribution }}</dd>
+          <dt>Transformation</dt><dd>{{ d.transformationDescription }}</dd>
+          <dt>Dataset version</dt><dd class="mono">{{ d.datasetVersion }} · schema v{{ d.schemaVersion }}</dd>
+        </dl>
+
+        <h3 class="section-label">Records</h3>
+        <dl class="spec">
+          <dt>Original records</dt><dd class="mono">{{ fmtInt(d.originalRecordCount) }}</dd>
+          <dt>Imported records</dt><dd class="mono">{{ fmtInt(d.importedRecordCount) }}</dd>
+          <dt>Invalid records</dt><dd class="mono">{{ fmtInt(d.invalidRecordCount) }}</dd>
+          <dt>Missing values</dt><dd class="mono">{{ fmtInt(d.missingValueCount) }}</dd>
+          <dt>Projection</dt><dd class="mono">{{ d.projectionModeForUndirectedAnalysis ?? '—' }}</dd>
+          @if (d.originalFilename) { <dt>File</dt><dd class="mono break">{{ d.originalFilename }} ({{ d.fileFormat ?? '?' }})</dd> }
+          @if (d.fileChecksumSha256) { <dt>SHA-256</dt><dd class="mono break small">{{ d.fileChecksumSha256 }}</dd> }
+          @if (d.generatorSeed !== null && d.generatorSeed !== undefined) {
+            <dt>Generator</dt><dd class="mono">seed {{ d.generatorSeed }} · {{ d.generatorVersion ?? 'n/a' }}</dd>
+          }
+          <dt>Active experiments</dt><dd class="mono">{{ d.activeExperimentCount }}</dd>
+          <dt>Created</dt><dd class="mono">{{ fmtDateTime(d.createdAt) }}</dd>
+          <dt>Updated</dt><dd class="mono">{{ fmtDateTime(d.updatedAt) }}</dd>
+          <dt>ID</dt><dd class="mono break small">{{ d.id }}</dd>
+        </dl>
+
+        @if (d.epistemicNotice) {
+          <div class="notice info"><lucide-icon name="info" [size]="15" /><span>{{ d.epistemicNotice }}</span></div>
+        }
+      </div>
+    } @else {
+      <app-state-panel mode="loading" skeleton="block" [minHeight]="360" title="Loading dataset" />
+    }
+
+    <div dialog-foot class="dialog-foot">
+      @if (detail.data(); as d) {
+        <button type="button" class="btn btn-danger" (click)="confirmDelete(d)"><lucide-icon name="trash-2" [size]="14" /> Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" (click)="openEdit(d)"><lucide-icon name="pencil" [size]="14" /> Edit provenance</button>
+        <a class="btn" routerLink="/app/quality" (click)="state.setActiveDatasetId(d.id)" [class.disabled]="d.status !== 'READY'">Quality</a>
+        <button type="button" class="btn btn-primary" [disabled]="d.status !== 'READY'" (click)="explore(d)"><lucide-icon name="network" [size]="14" /> Explore</button>
+      }
+    </div>
+  </app-dialog>
+}
+
+<!-- ============================================================ Generate -->
+@if (showGenerate()) {
+  <app-dialog heading="Generate synthetic dataset" [wide]="true" [busy]="busy()" (closed)="showGenerate.set(false)">
+    <form id="gen-form" class="stack" (ngSubmit)="submitGenerate()" #gf="ngForm">
+      <p class="muted">Deterministic: the same seed and parameters always produce the same graph. Synthetic data carries no real-world fraud labels.</p>
+      <div class="form-grid">
+        <label class="field span-2">
+          <span class="label">Name</span>
+          <input class="input" name="name" required maxlength="200" [(ngModel)]="gen.name" />
+        </label>
+        <label class="field">
+          <span class="label">Topology</span>
+          <select class="select" name="topology" [(ngModel)]="gen.topology" (ngModelChange)="onTopology()">
+            @for (t of topologies; track t) { <option [value]="t">{{ humanize(t) }}</option> }
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Seed</span>
+          <input class="input mono" type="number" name="seed" required [(ngModel)]="gen.seed" />
+        </label>
+        <label class="field">
+          <span class="label">Vertices |V|</span>
+          <input class="input mono" type="number" name="vertexCount" required min="1" max="200000" [(ngModel)]="gen.vertexCount" (ngModelChange)="onTopology()" />
+        </label>
+        <label class="field">
+          <span class="label">Target edges |E|</span>
+          <input class="input mono" type="number" name="targetEdgeCount" required min="0" [(ngModel)]="gen.targetEdgeCount" />
+        </label>
+        <label class="field">
+          <span class="label">Clusters</span>
+          <input class="input mono" type="number" name="clusterCount" required min="1" [(ngModel)]="gen.clusterCount" />
+        </label>
+        <label class="field">
+          <span class="label">Isolated %</span>
+          <input class="input mono" type="number" name="isolatedPercentage" required min="0" max="100" step="0.5" [(ngModel)]="gen.isolatedPercentage" />
+        </label>
+        <label class="field">
+          <span class="label">Duplicate edge %</span>
+          <input class="input mono" type="number" name="duplicateEdgePercentage" required min="0" max="100" step="0.5" [(ngModel)]="gen.duplicateEdgePercentage" />
+        </label>
+      </div>
+      <app-problem [error]="formError()" />
+    </form>
+    <div dialog-foot class="dialog-foot">
+      <button type="button" class="btn" (click)="showGenerate.set(false)" [disabled]="busy()">Cancel</button>
+      <button type="submit" form="gen-form" class="btn btn-primary" [disabled]="busy() || gf.invalid">
+        @if (busy()) { <span class="spinner"></span> Generating… } @else { <lucide-icon name="play" [size]="14" /> Generate }
+      </button>
+    </div>
+  </app-dialog>
+}
+
+<!-- ============================================================ Edit provenance -->
+@if (editTarget(); as target) {
+  <app-dialog heading="Edit provenance" [wide]="true" [busy]="busy()" (closed)="editTarget.set(null)">
+    <form id="edit-form" class="stack" (ngSubmit)="submitEdit()" #ef="ngForm">
+      <p class="muted">Updates descriptive metadata for <strong>{{ target.name }}</strong>. Graph records are immutable; the schema version increments on save.</p>
+      <div class="form-grid">
+        <label class="field span-2"><span class="label">Name</span><input class="input" name="name" required maxlength="200" [(ngModel)]="edit.name" /></label>
+        <label class="field"><span class="label">Original source</span><input class="input" name="originalSource" required [(ngModel)]="edit.originalSource" /></label>
+        <label class="field"><span class="label">Source URL</span><input class="input" name="sourceUrl" type="url" [(ngModel)]="edit.sourceUrl" /></label>
+        <label class="field"><span class="label">Publisher</span><input class="input" name="publisher" required [(ngModel)]="edit.publisher" /></label>
+        <label class="field"><span class="label">Licence</span><input class="input" name="licence" required [(ngModel)]="edit.licence" /></label>
+        <label class="field span-2"><span class="label">Attribution</span><input class="input" name="attribution" required [(ngModel)]="edit.attribution" /></label>
+        <label class="field span-2"><span class="label">Transformation description</span><textarea class="textarea" name="transformationDescription" rows="3" required [(ngModel)]="edit.transformationDescription"></textarea></label>
+      </div>
+      <app-problem [error]="formError()" />
+    </form>
+    <div dialog-foot class="dialog-foot">
+      <button type="button" class="btn" (click)="editTarget.set(null)" [disabled]="busy()">Cancel</button>
+      <button type="submit" form="edit-form" class="btn btn-primary" [disabled]="busy() || ef.invalid">
+        @if (busy()) { <span class="spinner"></span> Saving… } @else { <lucide-icon name="check" [size]="14" /> Save }
+      </button>
+    </div>
+  </app-dialog>
+}
+
+<!-- ============================================================ Delete -->
+@if (deleteTarget(); as target) {
+  <app-dialog heading="Delete dataset" [busy]="busy()" (closed)="deleteTarget.set(null)">
+    <div class="stack">
+      <p>Permanently delete <strong>{{ target.name }}</strong> with its {{ fmtInt(target.nodeCount) }} vertices, {{ fmtInt(target.edgeCount) }} edges, imports and experiment results?</p>
+      @if (target.activeExperimentCount > 0) {
+        <div class="notice warn"><lucide-icon name="alert-triangle" [size]="15" /><span>{{ target.activeExperimentCount }} experiment(s) are queued or running on this dataset; the server will refuse deletion until they finish.</span></div>
+      }
+      <app-problem [error]="formError()" />
+    </div>
+    <div dialog-foot class="dialog-foot">
+      <button type="button" class="btn" (click)="deleteTarget.set(null)" [disabled]="busy()">Cancel</button>
+      <button type="button" class="btn btn-danger" (click)="executeDelete()" [disabled]="busy()">
+        @if (busy()) { <span class="spinner"></span> Deleting… } @else { <lucide-icon name="trash-2" [size]="14" /> Delete permanently }
+      </button>
+    </div>
+  </app-dialog>
+}

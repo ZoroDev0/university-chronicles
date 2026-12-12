@@ -1,0 +1,123 @@
+@if (!isLanding()) {
+  <div class="layout" [class.collapsed]="collapsed()">
+    <!-- ============ sidebar (desktop) / drawer (tablet & phone) ============ -->
+    @if (drawer()) { <div class="scrim" (click)="drawer.set(false)" aria-hidden="true"></div> }
+    <aside class="sidebar" [class.open]="drawer()" aria-label="Sidebar">
+      <div class="side-head">
+        <a routerLink="/" class="brand" aria-label="CHOPPER home">
+          <span class="logo" aria-hidden="true"></span><span class="brand-text">CHOPPER</span>
+        </a>
+        <button type="button" class="icon-btn close-drawer" aria-label="Close menu" (click)="drawer.set(false)">✕</button>
+      </div>
+
+      <nav class="side-nav" aria-label="Main">
+        @for (g of groups; track g.title) {
+          <p class="side-title">{{ g.title }}</p>
+          @for (n of g.items; track n.path) {
+            <a [routerLink]="n.path" routerLinkActive="active" class="side-link" [attr.title]="collapsed() ? n.label : null">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path [attr.d]="n.icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <span class="side-label">{{ n.label }}</span>
+            </a>
+          }
+        }
+      </nav>
+
+      <div class="side-foot">
+        <div class="status-card" [class.up]="allUp()">
+          <div class="status-head"><i class="dot"></i><span class="side-label">{{ allUp() ? 'All systems operational' : status() ? 'Degraded' : 'Checking…' }}</span></div>
+          @if (status(); as s) {
+            <ul class="side-label">
+              <li><i [class.ok]="s.backend === 'UP'"></i>Backend</li>
+              <li><i [class.ok]="s.mlService === 'UP'"></i>ML service</li>
+              <li><i [class.ok]="s.database === 'UP'"></i>Database</li>
+            </ul>
+          }
+        </div>
+        @if (installable()) {
+          <button type="button" class="side-link as-btn" (click)="install()" [attr.title]="collapsed() ? 'Install app' : null">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="side-label">Install app</span>
+          </button>
+        }
+        <a routerLink="/" class="side-link" [attr.title]="collapsed() ? 'Landing page' : null">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M10 6H5v13h13v-5M14 4h6v6M20 4l-9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span class="side-label">Landing page</span>
+        </a>
+        <button type="button" class="side-link as-btn collapse-btn" (click)="toggleCollapse()" [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path [attr.d]="collapsed() ? 'M10 7l5 5-5 5M4 4v16' : 'M14 7l-5 5 5 5M20 4v16'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span class="side-label">Collapse</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ============ main column ============ -->
+    <div class="main">
+      <header class="header">
+        <button type="button" class="icon-btn burger" aria-label="Open menu" [attr.aria-expanded]="drawer()" (click)="drawer.set(true)">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
+        </button>
+        <div class="crumbs">
+          <span class="crumb-section">{{ current().section }}</span>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <strong class="crumb-page">{{ current().label }}</strong>
+        </div>
+
+        <div class="search" [class.open]="searchOpen()">
+          <button type="button" class="search-trigger" (click)="openSearch()" aria-label="Search pages">
+            <svg viewBox="0 0 24 24" width="16" height="16"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" /></svg>
+            <span class="search-text">Search pages…</span><kbd>Ctrl K</kbd>
+          </button>
+          @if (searchOpen()) {
+            <div class="palette-scrim" (click)="searchOpen.set(false)" aria-hidden="true"></div>
+            <div class="palette" role="dialog" aria-label="Search pages">
+              <input #searchBox type="search" placeholder="Jump to a page…" [value]="query()" (input)="query.set($any($event.target).value)" (keydown.enter)="onSearchEnter()" aria-label="Search pages" />
+              <ul>
+                @for (r of results(); track r.path) {
+                  <li><button type="button" (click)="go(r)">
+                    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path [attr.d]="r.icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    <span><b>{{ r.label }}</b><small>{{ r.hint }}</small></span>
+                  </button></li>
+                } @empty { <li class="none">No matching page</li> }
+              </ul>
+            </div>
+          }
+        </div>
+
+        <div class="header-actions">
+          <span class="sys-pill" [class.up]="allUp()" [attr.title]="status() ? 'Backend ' + status()!.backend + ' · ML ' + status()!.mlService + ' · DB ' + status()!.database : 'Checking services'">
+            <i></i><span class="sys-text">{{ allUp() ? 'Online' : status() ? 'Degraded' : '…' }}</span>
+          </span>
+          <a routerLink="/predict" class="pill dark cta">New prediction <i class="dot"></i></a>
+        </div>
+      </header>
+
+      @if (!online()) {
+        <div class="banner offline" role="status">You're offline — showing the last cached results. Predictions need a connection.</div>
+      }
+      @if (updateReady()) {
+        <div class="banner update" role="status">A new version of CHOPPER is available. <button type="button" (click)="reload()">Reload</button></div>
+      }
+
+      <main class="content">
+        <router-outlet />
+      </main>
+      <footer class="footer">CHOPPER — educational machine-learning project. Not a medical device.</footer>
+    </div>
+
+    <!-- ============ phone bottom navigation ============ -->
+    <nav class="tabbar" aria-label="Quick navigation">
+      @for (n of tabItems; track n.path) {
+        <a [routerLink]="n.path" routerLinkActive="active">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path [attr.d]="n.icon" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <span>{{ n.short }}</span>
+        </a>
+      }
+      <button type="button" (click)="drawer.set(true)" aria-label="More pages">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+        <span>More</span>
+      </button>
+    </nav>
+  </div>
+} @else {
+  <router-outlet />
+}

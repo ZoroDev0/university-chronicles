@@ -1,0 +1,215 @@
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface-1);
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px var(--sp-4);
+    border-right: 1px solid var(--line-faint);
+    min-width: 0;
+  }
+  .num {
+    font-size: var(--fs-lg);
+    color: var(--ink);
+  }
+  .sk-label {
+    width: 50%;
+    height: 10px;
+  }
+  .sk-num {
+    width: 70%;
+    height: 18px;
+  }
+}
+
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--sp-4);
+  align-items: start;
+  @media (max-width: 1180px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.canvas-panel {
+  overflow: hidden;
+}
+
+.toolbar,
+.canvas-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: 10px var(--sp-3);
+}
+.toolbar {
+  border-bottom: 1px solid var(--line);
+}
+.canvas-foot {
+  border-top: 1px solid var(--line);
+}
+
+.field.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  .label {
+    white-space: nowrap;
+  }
+}
+
+.canvas-wrap {
+  position: relative;
+  background: var(--bg-sunken);
+  background-image: radial-gradient(var(--graph-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.canvas-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-sunken);
+  padding: var(--sp-6);
+  > * {
+    width: min(520px, 100%);
+  }
+}
+.canvas-busy {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--surface-1);
+  font-size: var(--fs-xs);
+}
+.canvas-controls {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  .btn {
+    background: var(--surface-1);
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+  @media (max-width: 1180px) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    align-items: start;
+  }
+}
+
+.search-form {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line-faint);
+  border-radius: var(--r-2);
+  max-height: 260px;
+  overflow-y: auto;
+}
+.result {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line-faint);
+  font-size: var(--fs-sm);
+  &:hover {
+    background: var(--surface-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+}
+li:last-child .result {
+  border-bottom: 0;
+}
+
+.sel-id {
+  font-size: var(--fs-md, 14px);
+  overflow-wrap: anywhere;
+}
+
+.link {
+  all: unset;
+  cursor: pointer;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-color: var(--accent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.legend-item {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--line-faint);
+  border-radius: var(--r-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  &:hover {
+    border-color: var(--line-strong);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+  }
+  &.static {
+    cursor: default;
+  }
+}
+.swatch.neutral {
+  background: var(--graph-node);
+  border: 1px solid var(--graph-node-line);
+}

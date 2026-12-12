@@ -1,0 +1,59 @@
+<section class="hero" [class.loading]="loading() || !current()">
+  @if (loading() || !current()) {
+    <div class="skeleton hero-skeleton"></div>
+  } @else {
+    @for (m of movies(); track m.id; let i = $index) {
+      @let img = backdrop(m);
+      <div class="slide" [class.active]="i === index()" [attr.aria-hidden]="i !== index()">
+        @if (img) {
+          <img class="bg" [class.poster-only]="isPosterOnly(m)" [src]="img" [alt]="" (error)="markFailed(img)"
+               [attr.fetchpriority]="i === 0 ? 'high' : null" [attr.loading]="i === 0 ? 'eager' : 'lazy'" />
+          @if (isPosterOnly(m)) {
+            <img class="poster-art" [src]="img" [alt]="m.title + ' poster'" />
+          }
+        } @else {
+          <div class="bg fallback"></div>
+        }
+      </div>
+    }
+    <div class="shade"></div>
+
+    @for (m of currentList(); track m.id) {
+      <div class="content">
+        <span class="eyebrow fade-up">Featured on CINEMORA</span>
+        <h1 class="title fade-up">{{ m.title }}</h1>
+        <div class="meta-line fade-up">
+          <span class="star">★ {{ m.rating }}</span>
+          <span>{{ m.releaseYear }}</span>
+          <span class="dot"></span>
+          <span>{{ m.durationMinutes | runtime }}</span>
+          <span class="badge">{{ m.contentRating }}</span>
+          @if (m.genres.length) { <span class="dot"></span><span>{{ m.genres.join(' · ') }}</span> }
+        </div>
+        <p class="synopsis fade-up">{{ m.description }}</p>
+        <div class="actions fade-up">
+          <button type="button" class="btn btn-light btn-lg" (click)="play()">
+            <app-icon name="play" [filled]="true" /> Play
+          </button>
+          <a class="btn btn-glass btn-lg" [routerLink]="['/movie', m.id]">
+            <app-icon name="info" /> More Info
+          </a>
+          <button type="button" class="icon-btn list" [class.active]="saved()" (click)="toggleList()"
+                  [attr.aria-label]="saved() ? 'Remove from My List' : 'Add to My List'"
+                  [attr.title]="saved() ? 'Remove from My List' : 'Add to My List'">
+            <app-icon [name]="saved() ? 'check' : 'plus'" />
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (movies().length > 1) {
+      <div class="dots" role="tablist">
+        @for (m of movies(); track m.id; let i = $index) {
+          <button type="button" role="tab" [class.active]="i === index()" (click)="go(i)"
+                  [attr.aria-label]="'Show ' + m.title" [attr.aria-selected]="i === index()"></button>
+        }
+      </div>
+    }
+  }
+</section>

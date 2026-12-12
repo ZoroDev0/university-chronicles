@@ -1,0 +1,52 @@
+<a class="card" [routerLink]="['/movie', movie().id]" [attr.aria-label]="movie().title">
+  <div class="poster">
+    @if (movie().posterUrl && !imageFailed()) {
+      <img [src]="movie().posterUrl" [alt]="movie().title + ' poster'" loading="lazy" decoding="async"
+           (error)="imageFailed.set(true)" />
+    } @else {
+      <div class="fallback">
+        <app-icon name="film" [size]="28" />
+        <span>{{ movie().title }}</span>
+      </div>
+    }
+
+    @if (rank()) { <span class="rank">{{ rank() }}</span> }
+    @if (movie().trending && !progress()) { <span class="flag">Trending</span> }
+
+    <div class="overlay">
+      <div class="actions">
+        <button type="button" class="round play" (click)="play($event)" aria-label="Play">
+          <app-icon name="play" [filled]="true" [size]="18" />
+        </button>
+        <button type="button" class="round" [class.on]="saved()" (click)="toggleList($event)"
+                [attr.aria-label]="saved() ? 'Remove from My List' : 'Add to My List'">
+          <app-icon [name]="saved() ? 'check' : 'plus'" [size]="18" />
+        </button>
+        @if (removable()) {
+          <button type="button" class="round" (click)="remove($event)" aria-label="Remove from row">
+            <app-icon name="x" [size]="18" />
+          </button>
+        }
+      </div>
+      <div class="info">
+        <strong>{{ movie().title }}</strong>
+        <div class="meta">
+          <span class="score">★ {{ movie().rating }}</span>
+          <span>{{ year() }}</span>
+          <span>{{ movie().durationMinutes | runtime }}</span>
+          <span class="badge">{{ movie().contentRating }}</span>
+        </div>
+        @if (movie().genres.length) {
+          <div class="genres">{{ movie().genres.slice(0, 3).join(' · ') }}</div>
+        }
+      </div>
+    </div>
+
+    @if (progress() !== null) {
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
+        <span [style.width.%]="progress()"></span>
+      </div>
+    }
+  </div>
+  <div class="caption">{{ movie().title }}</div>
+</a>

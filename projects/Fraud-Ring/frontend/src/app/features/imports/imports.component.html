@@ -1,0 +1,355 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <div class="context-line"><span class="label">Data management</span></div>
+      <h1 class="page-title">Imports</h1>
+      <p class="page-lede">Stream an edge list into the registry: inspect the file, map identifier columns, record provenance, review the validation report and commit. Nothing is persisted as a dataset until commit.</p>
+    </div>
+    <div class="page-actions">
+      @if (step() !== 'upload') {
+        <button type="button" class="btn" (click)="restart()" [disabled]="busy() !== null"><lucide-icon name="rotate-ccw" [size]="14" /> Start over</button>
+      }
+    </div>
+  </header>
+
+  <section class="panel wizard">
+    <ol class="stepper" aria-label="Import progress">
+      @for (s of steps; track s.key; let i = $index) {
+        <li [class.current]="s.key === step()" [class.complete]="i < stepIndex()" [attr.aria-current]="s.key === step() ? 'step' : null">
+          <span class="step-n mono">{{ i < stepIndex() ? '✓' : '0' + (i + 1) }}</span>
+          <span class="step-l">{{ s.label }}</span>
+        </li>
+      }
+    </ol>
+
+    <div class="panel-body">
+      @switch (step()) {
+        <!-- ---------------------------------------------------- 1. Upload -->
+        @case ('upload') {
+          <div class="upload-grid">
+            <label class="dropzone" [class.over]="dragOver()" [class.has-file]="file()" (dragover)="onDragOver($event)" (dragleave)="dragOver.set(false)" (drop)="onDrop($event)">
+              <input type="file" class="sr-only" accept=".csv,.gz,.tsv,.json,.jsonl,.ndjson" (change)="onFileInput($event)" />
+              <lucide-icon name="file-up" [size]="26" [strokeWidth]="1.4" />
+              @if (file(); as f) {
+                <strong class="mono">{{ f.name }}</strong>
+                <span class="muted">{{ fmtBytes(f.size) }} · click or drop to replace</span>
+              } @else {
+                <strong>Drop an edge list here or click to browse</strong>
+                <span class="muted">CSV, CSV.GZ, TSV, JSON array or JSONL · up to 100 MB by default</span>
+              }
+            </label>
+            <div class="stack">
+              <label class="field">
+                <span class="label">Format</span>
+                <select class="select" [(ngModel)]="format">
+                  @for (f of formats; track f) { <option [value]="f">{{ f === '' ? 'Detect from extension' : f.replace('_', '.') }}</option> }
+                </select>
+              </label>
+              <label class="field">
+                <span class="label">Delimiter (CSV only)</span>
+                <input class="input mono" maxlength="1" placeholder="auto (, or tab)" [(ngModel)]="delimiter" />
+              </label>
+              <label class="check"><input type="checkbox" [(ngModel)]="hasHeader" /> <span>First row is a header</span></label>
+            </div>
+          </div>
+          @if (fileError(); as fe) { <div class="notice warn"><lucide-icon name="alert-triangle" [size]="15" /><span>{{ fe }}</span></div> }
+          <app-problem [error]="wizardError()" />
+          <div class="wizard-foot">
+            <span class="muted small">The file is streamed to staging and inspected; no dataset is created yet.</span>
+            <button type="button" class="btn btn-primary" [disabled]="!file() || busy() !== null" (click)="upload()">
+              @if (busy() === 'upload') { <span class="spinner"></span> Uploading… } @else { Upload & inspect <lucide-icon name="arrow-right" [size]="14" /> }
+            </button>
+          </div>
+        }
+
+        <!-- ---------------------------------------------------- 2. Map -->
+        @case ('map') {
+          @if (inspection(); as insp) {
+            <div class="inspect-line mono">
+              <span>{{ insp.originalFilename }}</span><span>{{ insp.detectedFormat }}</span><span>{{ fmtBytes(insp.fileSizeBytes) }}</span>
+              <span>{{ insp.detectedColumns.length }} columns</span><span class="faint" title="SHA-256">{{ insp.fileChecksumSha256.slice(0, 16) }}…</span>
+            </div>
+            @if (insp.sampleRows.length) {
+              <div class="table-wrap sample">
+                <table class="table compact">
+                  <thead><tr>@for (c of insp.detectedColumns; track c) { <th scope="col" [class.mapped]="c === form.sourceColumn || c === form.targetColumn">{{ c }}</th> }</tr></thead>
+                  <tbody>
+                    @for (r of insp.sampleRows.slice(0, 5); track $index) {
+                      <tr>@for (c of insp.detectedColumns; track c) { <td class="mono">{{ r[c] }}</td> }</tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+
+            <form id="map-form" (ngSubmit)="validate()" class="map-form">
+              <fieldset>
+                <legend class="section-label">Column mapping</legend>
+                <div class="form-grid">
+                  <label class="field"><span class="label">Source identifier *</span>
+                    <select class="select" name="sourceColumn" required [(ngModel)]="form.sourceColumn">
+                      <option value="" disabled>Select column</option>
+                      @for (c of insp.detectedColumns; track c) { <option [value]="c">{{ c }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span class="label">Target identifier *</span>
+                    <select class="select" name="targetColumn" required [(ngModel)]="form.targetColumn">
+                      <option value="" disabled>Select column</option>
+                      @for (c of insp.detectedColumns; track c) { <option [value]="c">{{ c }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span class="label">Relationship type</span>
+                    <select class="select" name="relationshipTypeColumn" [(ngModel)]="form.relationshipTypeColumn">
+                      <option value="">— none (use default) —</option>
+                      @for (c of insp.detectedColumns; track c) { <option [value]="c">{{ c }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span class="label">Default relationship</span>
+                    <input class="input mono" name="defaultRelationshipType" [(ngModel)]="form.defaultRelationshipType" />
+                  </label>
+                  <label class="field"><span class="label">Weight</span>
+                    <select class="select" name="weightColumn" [(ngModel)]="form.weightColumn">
+                      <option value="">— none —</option>
+                      @for (c of insp.detectedColumns; track c) { <option [value]="c">{{ c }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span class="label">Event step / time</span>
+                    <select class="select" name="eventStepColumn" [(ngModel)]="form.eventStepColumn">
+                      <option value="">— none —</option>
+                      @for (c of insp.detectedColumns; track c) { <option [value]="c">{{ c }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span class="label">Edge sign</span>
+                    <select class="select" name="edgeSignColumn" [(ngModel)]="form.edgeSignColumn" [disabled]="!!form.deriveSignFromWeight">
+                      <option value="">— none —</option>
+                      @for (c of insp.detectedColumns; track c) { <option [value]="c">{{ c }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span class="label">Node type</span>
+                    <input class="input mono" name="nodeType" [(ngModel)]="form.nodeType" />
+                  </label>
+                </div>
+                @if (form.sourceColumn && form.sourceColumn === form.targetColumn) {
+                  <p class="field-error">Source and target must be different columns.</p>
+                }
+                <label class="check"><input type="checkbox" name="deriveSign" [(ngModel)]="form.deriveSignFromWeight" /> <span>Derive edge sign from weight (positive/negative ratings)</span></label>
+              </fieldset>
+
+              <fieldset>
+                <legend class="section-label">Graph semantics</legend>
+                <div class="form-grid">
+                  <label class="field"><span class="label">Dataset name *</span><input class="input" name="datasetName" required maxlength="160" [(ngModel)]="form.datasetName" /></label>
+                  <label class="field"><span class="label">Graph profile</span>
+                    <select class="select" name="graphProfile" [(ngModel)]="form.graphProfile" (ngModelChange)="onProfileChange()">
+                      @for (p of profiles; track p) { <option [value]="p">{{ humanize(p) }}</option> }
+                    </select>
+                  </label>
+                  <label class="field"><span class="label">Directionality</span>
+                    <div class="segmented" role="radiogroup" aria-label="Directionality">
+                      <button type="button" role="radio" [attr.aria-checked]="form.directionality === 'DIRECTED'" [class.active]="form.directionality === 'DIRECTED'" (click)="form.directionality = 'DIRECTED'">Directed</button>
+                      <button type="button" role="radio" [attr.aria-checked]="form.directionality === 'UNDIRECTED'" [class.active]="form.directionality === 'UNDIRECTED'" (click)="form.directionality = 'UNDIRECTED'">Undirected</button>
+                    </div>
+                  </label>
+                  <label class="field"><span class="label">Origin</span>
+                    <select class="select" name="originCategory" [(ngModel)]="form.originCategory">
+                      @for (o of origins; track o) { <option [value]="o">{{ humanize(o) }}</option> }
+                    </select>
+                  </label>
+                </div>
+                @if (form.directionality === 'DIRECTED') {
+                  <p class="hint">Directed edges are kept as recorded; connectivity analysis uses the undirected projection (weak connectivity).</p>
+                }
+              </fieldset>
+
+              <fieldset>
+                <legend class="section-label">Provenance</legend>
+                <div class="form-grid">
+                  <label class="field"><span class="label">Original source *</span><input class="input" name="originalSource" required maxlength="200" [(ngModel)]="form.originalSource" /></label>
+                  <label class="field"><span class="label">Source URL</span><input class="input" type="url" name="sourceUrl" [(ngModel)]="form.sourceUrl" /></label>
+                  <label class="field"><span class="label">Publisher *</span><input class="input" name="publisher" required maxlength="200" [(ngModel)]="form.publisher" /></label>
+                  <label class="field"><span class="label">Licence *</span><input class="input" name="licence" required maxlength="240" [(ngModel)]="form.licence" /></label>
+                  <label class="field span-2"><span class="label">Attribution *</span><input class="input" name="attribution" required [(ngModel)]="form.attribution" /></label>
+                  <label class="field span-2"><span class="label">Transformation description *</span><textarea class="textarea" rows="2" name="transformationDescription" required [(ngModel)]="form.transformationDescription"></textarea></label>
+                </div>
+              </fieldset>
+            </form>
+            <app-problem [error]="wizardError()" />
+            <div class="wizard-foot">
+              <button type="button" class="btn" (click)="back()" [disabled]="busy() !== null"><lucide-icon name="arrow-left" [size]="14" /> Back</button>
+              <span class="spacer"></span>
+              <button type="submit" form="map-form" class="btn btn-primary" [disabled]="!mappingValid || busy() !== null">
+                @if (busy() === 'validate') { <span class="spinner"></span> Validating… } @else { Validate <lucide-icon name="arrow-right" [size]="14" /> }
+              </button>
+            </div>
+          }
+        }
+
+        <!-- ---------------------------------------------------- 3. Preview -->
+        @case ('preview') {
+          @if (preview(); as p) {
+            <div class="metrics preview-metrics">
+              <div class="metric"><span class="label">Source rows</span><span class="metric-value">{{ fmtInt(p.totalSourceRows) }}</span></div>
+              <div class="metric"><span class="label">Accepted</span><span class="metric-value ok">{{ fmtInt(p.acceptedRows) }}</span></div>
+              <div class="metric"><span class="label">Rejected</span><span class="metric-value" [class.bad]="p.rejectedRows > 0">{{ fmtInt(p.rejectedRows) }}</span></div>
+              <div class="metric"><span class="label">Unique vertices</span><span class="metric-value">{{ fmtInt(p.uniqueNodes) }}</span></div>
+              <div class="metric"><span class="label">Quality estimate</span><span class="metric-value">{{ p.estimatedQualityScore.toFixed(1) }}<span class="unit">/100</span></span><span class="metric-note">0.4·completeness + 0.4·validity + 0.2·uniqueness</span></div>
+            </div>
+            <div class="split">
+              <dl class="spec">
+                <dt>Duplicate directed rows</dt><dd class="mono">{{ fmtInt(p.duplicateDirectedRows) }}</dd>
+                <dt>Collapsed undirected edges</dt><dd class="mono">{{ fmtInt(p.collapsedUndirectedEdges) }}</dd>
+                <dt>Self-loops</dt><dd class="mono">{{ fmtInt(p.selfLoopRows) }}</dd>
+                <dt>Missing identifiers</dt><dd class="mono">{{ fmtInt(p.missingIdentifierRows) }}</dd>
+                <dt>Malformed rows</dt><dd class="mono">{{ fmtInt(p.malformedRows) }}</dd>
+                <dt>Isolated vertices</dt><dd class="mono">{{ fmtInt(p.isolatedNodes) }}</dd>
+                <dt>Projection</dt><dd class="mono">{{ p.projectionMode }}</dd>
+              </dl>
+              <div class="stack">
+                @for (w of p.warnings; track $index) {
+                  <div class="notice warn"><lucide-icon name="alert-triangle" [size]="15" /><span>{{ w }}</span></div>
+                } @empty {
+                  <div class="notice info"><lucide-icon name="check-circle-2" [size]="15" /><span>No validation warnings.</span></div>
+                }
+              </div>
+            </div>
+            @if (p.sampleErrors.length) {
+              <h3 class="section-label">Sample row issues</h3>
+              <div class="table-wrap">
+                <table class="table compact">
+                  <thead><tr><th scope="col" class="num">Row</th><th scope="col">Severity</th><th scope="col">Code</th><th scope="col">Message</th><th scope="col" class="hide-sm">Raw</th></tr></thead>
+                  <tbody>
+                    @for (e of p.sampleErrors; track $index) {
+                      <tr>
+                        <td class="num">{{ e.rowNumber }}</td>
+                        <td><span class="badge" [class.bad]="e.severity === 'ERROR'" [class.warn]="e.severity !== 'ERROR'">{{ e.severity }}</span></td>
+                        <td class="mono">{{ e.errorCode }}</td>
+                        <td>{{ e.message }}</td>
+                        <td class="mono hide-sm truncate raw">{{ e.rawSnippet ?? '' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+            @if (p.acceptedRows === 0) {
+              <div class="notice bad"><lucide-icon name="x-circle" [size]="15" /><span>No rows were accepted. Go back and check the column mapping, header and delimiter.</span></div>
+            }
+            <app-problem [error]="wizardError()" />
+            <div class="wizard-foot">
+              <button type="button" class="btn" (click)="back()" [disabled]="busy() !== null"><lucide-icon name="arrow-left" [size]="14" /> Adjust mapping</button>
+              <span class="spacer"></span>
+              <button type="button" class="btn btn-primary" [disabled]="p.acceptedRows === 0 || busy() !== null" (click)="commit()">
+                @if (busy() === 'commit') { <span class="spinner"></span> Committing… } @else { <lucide-icon name="check" [size]="14" /> Commit {{ fmtInt(p.acceptedRows) }} rows }
+              </button>
+            </div>
+          }
+        }
+
+        <!-- ---------------------------------------------------- 4. Done -->
+        @case ('done') {
+          @if (committed(); as c) {
+            <div class="done">
+              <lucide-icon name="check-circle-2" [size]="28" [strokeWidth]="1.4" class="done-icon" />
+              <div class="stack">
+                <h2 class="done-title">Dataset committed</h2>
+                <p class="muted">{{ fmtInt(c.acceptedRows) }} rows accepted, {{ fmtInt(c.rejectedRows) }} rejected, {{ fmtInt(c.duplicateRows) }} duplicates. The dataset is now active.</p>
+                <div class="row">
+                  <a routerLink="/app/explorer" class="btn btn-primary"><lucide-icon name="network" [size]="14" /> Open in explorer</a>
+                  <a routerLink="/app/quality" class="btn">Quality report</a>
+                  <a routerLink="/app/algorithm-lab" class="btn">Run connectivity</a>
+                  <button type="button" class="btn btn-ghost" (click)="restart()">Import another file</button>
+                </div>
+              </div>
+            </div>
+          }
+        }
+      }
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- History -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2><lucide-icon name="history" [size]="15" /> Import history</h2>
+      <span class="muted small">{{ state.activeDataset()?.name ?? 'No active dataset' }}</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="loadHistory()" [disabled]="history.loading() || !state.activeDatasetId()">
+        <lucide-icon name="refresh-cw" [size]="13" /> Refresh
+      </button>
+    </div>
+    @if (!state.activeDatasetId()) {
+      <app-state-panel mode="empty" icon="database" title="No active dataset" description="Select a dataset in the top bar to see its import history." />
+    } @else if (history.error(); as err) {
+      <app-state-panel mode="error" [error]="err" (retry)="loadHistory()" />
+    } @else if (history.initialLoading()) {
+      <app-state-panel mode="loading" skeleton="table" [minHeight]="160" />
+    } @else if (history.data(); as rows) {
+      @if (rows.length === 0) {
+        <app-state-panel mode="empty" icon="file-up" title="No file imports" description="This dataset was generated or seeded, not imported from a file." />
+      } @else {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th scope="col">Import</th><th scope="col">Stage</th><th scope="col" class="num">Accepted</th><th scope="col" class="num">Rejected</th><th scope="col" class="num hide-sm">Duplicates</th><th scope="col" class="num hide-sm">Size</th><th scope="col" class="hide-sm">Started</th><th scope="col"><span class="sr-only">Errors</span></th></tr>
+            </thead>
+            <tbody>
+              @for (r of rows; track r.importId) {
+                <tr [class.selected]="errorsFor() === r.importId">
+                  <td class="mono">{{ shortId(r.importId) }}</td>
+                  <td><app-status [status]="r.stage" /></td>
+                  <td class="num">{{ fmtInt(r.acceptedRows) }}</td>
+                  <td class="num">{{ fmtInt(r.rejectedRows) }}</td>
+                  <td class="num hide-sm">{{ fmtInt(r.duplicateRows) }}</td>
+                  <td class="num hide-sm">{{ fmtBytes(r.fileSizeBytes) }}</td>
+                  <td class="mono muted hide-sm">{{ fmtDateTime(r.startedAt) }}</td>
+                  <td class="actions">
+                    <button type="button" class="btn btn-sm" (click)="errorsFor() === r.importId ? closeErrors() : openErrors(r.importId)" [attr.aria-expanded]="errorsFor() === r.importId">
+                      <lucide-icon name="list-checks" [size]="13" /> Row issues
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    @if (errorsFor()) {
+      <div class="errors-block">
+        <div class="panel-head sub">
+          <h3 class="section-label">Row issues · {{ shortId(errorsFor()!) }}</h3>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close row issues" (click)="closeErrors()"><lucide-icon name="x" [size]="14" /></button>
+        </div>
+        @if (errors.error(); as err) {
+          <app-state-panel mode="error" [error]="err" (retry)="openErrors(errorsFor()!)" />
+        } @else if (errors.initialLoading()) {
+          <app-state-panel mode="loading" skeleton="table" [minHeight]="120" />
+        } @else if (errors.data(); as ep) {
+          @if (ep.data.length === 0) {
+            <app-state-panel mode="empty" icon="check-circle-2" title="No row issues recorded" />
+          } @else {
+            <div class="table-wrap" [class.is-refreshing]="errors.loading()">
+              <table class="table compact">
+                <thead><tr><th scope="col" class="num">Row</th><th scope="col">Severity</th><th scope="col">Code</th><th scope="col">Message</th><th scope="col" class="hide-sm">Raw</th></tr></thead>
+                <tbody>
+                  @for (e of ep.data; track $index) {
+                    <tr>
+                      <td class="num">{{ e.rowNumber }}</td>
+                      <td><span class="badge" [class.bad]="e.severity === 'ERROR'" [class.warn]="e.severity !== 'ERROR'">{{ e.severity }}</span></td>
+                      <td class="mono">{{ e.errorCode }}</td>
+                      <td>{{ e.message }}</td>
+                      <td class="mono hide-sm truncate raw">{{ e.rawSnippet ?? '' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <app-pager [page]="ep.page.number" [size]="ep.page.size" [total]="ep.page.totalElements" [totalPages]="ep.page.totalPages" [disabled]="errors.loading()" (pageChange)="openErrors(errorsFor()!, $event)" />
+          }
+        }
+      </div>
+    }
+  </section>
+</div>

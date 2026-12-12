@@ -1,0 +1,75 @@
+# CHOPPER — full stack: PostgreSQL + Python ML service + Spring Boot backend + Angular (nginx)
+#   docker compose up --build
+#   UI:            http://localhost:8081
+#   Backend API:   http://localhost:8080/swagger-ui.html
+#   ML service:    http://localhost:8000/docs
+name: chopper
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: chopper
+      POSTGRES_USER: ${DB_USERNAME:-chopper}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-chopper}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-chopper} -d chopper"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ml-service:
+    build: ./ml-service
+    image: chopper/ml-service:1.0.0
+    environment:
+      MPLBACKEND: Agg
+    ports:
+      - "8000:8000"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: chopper/backend:1.0.0
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/chopper
+      DB_USERNAME: ${DB_USERNAME:-chopper}
+      DB_PASSWORD: ${DB_PASSWORD:-chopper}
+      ML_SERVICE_URL: http://ml-service:8000
+      # Docker Desktop resolves Google APIs to IPv6 first but does not route IPv6 -> force IPv4 for outbound calls.
+      JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me}
+      PREDICTION_HISTORY_ENABLED: ${PREDICTION_HISTORY_ENABLED:-true}
+      PREDICTION_STORE_INPUTS: ${PREDICTION_STORE_INPUTS:-false}
+      # Optional AI explanation (none | gemini | grok). Put keys in a local .env file — never commit them.
+      AI_PROVIDER: ${AI_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite,gemini-3.6-flash,gemini-3.5-flash}
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      GROK_MODEL: ${GROK_MODEL:-grok-4-fast}
+      AI_TIMEOUT: ${AI_TIMEOUT:-30s}
+      AI_REQUESTS_PER_MINUTE: ${AI_REQUESTS_PER_MINUTE:-10}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ml-service:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    image: chopper/frontend:1.0.0
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+
+volumes:
+  pgdata:

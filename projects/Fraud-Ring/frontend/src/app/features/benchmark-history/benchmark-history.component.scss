@@ -1,0 +1,22 @@
+.compare-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding: 10px var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  &.active {
+    background: var(--accent-wash);
+    color: var(--ink);
+  }
+}
+.check.bare {
+  gap: 0;
+}
+.ds {
+  max-width: 260px;
+}
+.end {
+  justify-content: flex-end;
+}

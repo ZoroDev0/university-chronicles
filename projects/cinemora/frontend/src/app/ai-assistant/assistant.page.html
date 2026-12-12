@@ -1,0 +1,117 @@
+<div class="assistant">
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <button type="button" class="btn btn-primary new" (click)="newChat()"><app-icon name="plus" /> New conversation</button>
+    <h3>History</h3>
+    @if (sessions().length === 0) {
+      <p class="muted empty">Your conversations will appear here.</p>
+    }
+    <ul>
+      @for (s of sessions(); track s.id) {
+        <li>
+          <button type="button" class="session" [class.active]="s.id === activeSession()" (click)="openSession(s.id)">
+            <app-icon name="message" [size]="16" />
+            <span class="t">{{ s.title }}</span>
+            <span class="when">{{ s.updatedAt | timeAgo }}</span>
+          </button>
+          <button type="button" class="del" (click)="deleteSession(s, $event)" aria-label="Delete conversation"><app-icon name="trash" [size]="15" /></button>
+        </li>
+      }
+    </ul>
+  </aside>
+  @if (sidebarOpen()) { <div class="scrim" (click)="sidebarOpen.set(false)"></div> }
+
+  <section class="chat">
+    <header class="chat-head">
+      <button type="button" class="icon-btn hamburger" (click)="sidebarOpen.set(true)" aria-label="Conversations"><app-icon name="menu" [size]="18" /></button>
+      <div class="ai-avatar"><app-icon name="sparkles" [size]="22" /></div>
+      <div class="titles">
+        <h1>CINEMORA AI Assistant</h1>
+        <span class="muted">Answers are grounded in the CINEMORA catalogue via retrieval-augmented generation.</span>
+      </div>
+      @if (status(); as s) {
+        @if (s.llmEnabled) {
+          <span class="badge badge-ai" [title]="'Embeddings: ' + s.embeddingModel">LLM: {{ s.llmModel }}</span>
+        } @else {
+          <span class="badge badge-demo" title="No AI_API_KEY configured on the server. Answers come from local semantic search and are not written by a language model.">DEMO MODE · no LLM key</span>
+        }
+      }
+    </header>
+
+    <div class="scroller" #scroller>
+      @if (loadingSession()) {
+        <div class="center muted">Loading conversation…</div>
+      } @else if (messages().length === 0) {
+        <div class="welcome fade-up">
+          <div class="orb"><app-icon name="sparkles" [size]="40" /></div>
+          <h2>What are you in the mood for?</h2>
+          <p class="muted">Describe a feeling, a theme, a runtime or a film you loved. I only recommend titles that exist in the CINEMORA catalogue.</p>
+          <div class="suggestions">
+            @for (s of suggestions; track s) {
+              <button type="button" class="suggestion" (click)="send(s)" [disabled]="sending()">{{ s }}</button>
+            }
+          </div>
+        </div>
+      } @else {
+        @for (m of messages(); track m.id) {
+          <div class="msg" [class.user]="m.role === 'USER'" [class.bot]="m.role === 'ASSISTANT'">
+            @if (m.role === 'ASSISTANT') { <div class="avatar"><app-icon name="sparkles" [size]="16" /></div> }
+            <div class="bubble-wrap">
+              @if (m.pending) {
+                <div class="bubble typing"><span></span><span></span><span></span><em>Searching the catalogue…</em></div>
+              } @else {
+                @if (m.role === 'ASSISTANT' && m.mode) {
+                  <span class="mode" [class.demo]="m.mode !== 'LLM'">{{ modeLabel(m.mode) }}</span>
+                }
+                <div class="bubble">{{ m.content }}</div>
+
+                @if (m.references.length) {
+                  <div class="refs">
+                    @for (r of m.references; track r.id) {
+                      <a class="ref" [routerLink]="['/movie', r.id]">
+                        @if (r.posterUrl) { <img [src]="r.posterUrl" [alt]="r.title" loading="lazy" /> }
+                        <span class="ref-text">
+                          <strong>{{ r.title }}</strong>
+                          <small>{{ r.releaseYear }} · {{ r.durationMinutes | runtime }} · ★ {{ r.rating }}</small>
+                          <small class="g">{{ r.genres.slice(0, 2).join(' · ') }}</small>
+                        </span>
+                      </a>
+                    }
+                  </div>
+                }
+
+                @if (m.trace; as t) {
+                  <button type="button" class="trace-toggle" (click)="toggleTrace(m.id)">
+                    <app-icon name="layers" [size]="14" /> How this answer was grounded
+                    <app-icon name="chevron-down" [size]="14" [class.flip]="openTrace() === m.id" />
+                  </button>
+                  @if (openTrace() === m.id) {
+                    <div class="trace">
+                      <div><span class="k">Embedding</span> {{ t.embeddingModel }} {{ t.semanticEmbedding ? '(neural)' : '(local lexical fallback)' }}</div>
+                      <div><span class="k">Generator</span> {{ t.llmModel === 'none' ? 'none: templated demo answer' : t.llmModel }}</div>
+                      @if (t.constraints.length) { <div><span class="k">Filters</span> {{ t.constraints.join('; ') }}</div> }
+                      <div class="k">Retrieved candidates</div>
+                      @if (t.candidates.length === 0) { <div class="muted">No catalogue movie passed the relevance threshold.</div> }
+                      <ol>
+                        @for (c of t.candidates; track c.movieId) {
+                          <li><span>{{ c.title }}</span><span class="score">{{ c.score.toFixed(3) }}</span></li>
+                        }
+                      </ol>
+                    </div>
+                  }
+                }
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <form class="composer" (submit)="$event.preventDefault(); send()">
+      <textarea #input rows="1" placeholder="Ask for a recommendation… e.g. “a mind-bending thriller from the 2010s”" [ngModel]="draft()"
+                (ngModelChange)="draft.set($event)" name="message" (keydown)="onKeydown($event)" maxlength="1000"
+                aria-label="Message the AI assistant"></textarea>
+      <button type="submit" class="send" [disabled]="!draft().trim() || sending()" aria-label="Send"><app-icon name="send" [size]="20" /></button>
+    </form>
+    <p class="disclaimer">Recommendations are limited to the CINEMORA catalogue. Press Enter to send, Shift+Enter for a new line.</p>
+  </section>
+</div>

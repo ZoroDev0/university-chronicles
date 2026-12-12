@@ -1,0 +1,207 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: block;
+  outline: none;
+}
+
+.poster {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease), filter 0.35s;
+  }
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-weight: 600;
+  background: radial-gradient(circle at 30% 20%, rgba(225, 29, 46, 0.35), transparent 60%),
+    linear-gradient(160deg, #24242a, #111114);
+}
+
+.rank {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: 1px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+}
+
+.flag {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  padding: 3px 8px 3px 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 3px 0 0 3px;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 12px;
+  background: linear-gradient(180deg, transparent 30%, rgba(5, 5, 7, 0.75) 62%, rgba(5, 5, 7, 0.97));
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.round {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(20, 20, 24, 0.7);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.18s var(--ease), border-color 0.18s, background 0.18s;
+
+  &:hover {
+    transform: scale(1.08);
+    border-color: #fff;
+  }
+  &.play {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+  }
+  &.on {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+}
+
+.info {
+  strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+
+  .score {
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .badge {
+    padding: 0 5px;
+    font-size: 0.66rem;
+  }
+}
+
+.genres {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.progress {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  z-index: 2;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+}
+
+.caption {
+  display: none;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card:hover .poster,
+.card:focus-visible .poster {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+  z-index: 3;
+}
+
+.card:hover img,
+.card:focus-visible img {
+  transform: scale(1.05);
+}
+
+.card:hover .overlay,
+.card:focus-visible .overlay,
+.card:focus-within .overlay {
+  opacity: 1;
+  transform: none;
+}
+
+.card:hover .progress {
+  opacity: 0;
+}
+
+/* Touch devices: no hover, so show the title under the poster instead. */
+@media (hover: none) {
+  .caption {
+    display: block;
+  }
+}

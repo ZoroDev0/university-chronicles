@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+# libpq for psycopg; curl for container health checks.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY apps/api/requirements.txt ./requirements.txt
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
+COPY apps/api/ ./
+
+# Mount a persistent volume here (Railway: attach a Volume at /data).
+RUN mkdir -p /data/storage
+ENV STORAGE_PATH=/data/storage
+
+EXPOSE 8000
+
+# Apply migrations explicitly, then start. (The app also checks on startup;
+# LAWLOOP_AUTO_MIGRATE=false skips that second check.)
+CMD ["sh", "-c", "alembic upgrade head && LAWLOOP_AUTO_MIGRATE=false uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

@@ -1,0 +1,47 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 880 500' width='880' height='500' font-family='Inter, Segoe UI, Helvetica, Arial, sans-serif'>
+<title>DSU wins on clustered and isolated inputs, ties on trees, and loses on dense graphs</title>
+<rect width='880' height='500' fill='#ffffff'/>
+<text x='78' y='28' font-size='17' font-weight='600' fill='#17181a'>DSU wins on clustered and isolated inputs, ties on trees, and loses on dense graphs</text>
+<text x='78' y='48' font-size='12.5' fill='#5b5e66'>|V| = 20,000 (dense: |V| = 2,000, 25% of all pairs) · median ms, log scale</text>
+<rect x='78' y='58' width='10' height='10' rx='2' fill='#257de0'/><text x='93' y='67' font-size='12' fill='#17181a'>DFS</text>
+<rect x='148' y='58' width='10' height='10' rx='2' fill='#f47230'/><text x='163' y='67' font-size='12' fill='#17181a'>BFS</text>
+<rect x='218' y='58' width='10' height='10' rx='2' fill='#00b894'/><text x='233' y='67' font-size='12' fill='#17181a'>DSU</text>
+<line x1='78' x2='840' y1='444.0' y2='444.0' stroke='#e6e6e3'/>
+<text x='68' y='448.0' font-size='11.5' fill='#5b5e66' text-anchor='end'>0.01</text>
+<line x1='78' x2='840' y1='326.0' y2='326.0' stroke='#e6e6e3'/>
+<text x='68' y='330.0' font-size='11.5' fill='#5b5e66' text-anchor='end'>0.1</text>
+<line x1='78' x2='840' y1='208.0' y2='208.0' stroke='#e6e6e3'/>
+<text x='68' y='212.0' font-size='11.5' fill='#5b5e66' text-anchor='end'>1</text>
+<line x1='78' x2='840' y1='90.0' y2='90.0' stroke='#e6e6e3'/>
+<text x='68' y='94.0' font-size='11.5' fill='#5b5e66' text-anchor='end'>10</text>
+<path d='M90.4,444.0 V316.4 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#257de0'><title>Long chain DFS: 0.128 ms</title></path>
+<path d='M118.4,444.0 V322.8 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#f47230'><title>Long chain BFS: 0.113 ms</title></path>
+<path d='M146.4,444.0 V321.1 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>Long chain DSU: 0.117 ms</title></path>
+<text x='132.4' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>Long chain</text>
+<path d='M199.3,444.0 V316.2 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#257de0'><title>Star DFS: 0.128 ms</title></path>
+<path d='M227.3,444.0 V327.1 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#f47230'><title>Star BFS: 0.104 ms</title></path>
+<path d='M255.3,444.0 V324.8 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>Star DSU: 0.108 ms</title></path>
+<text x='241.3' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>Star</text>
+<path d='M308.1,444.0 V239.0 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#257de0'><title>One large comp. DFS: 0.579 ms</title></path>
+<path d='M336.1,444.0 V247.0 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#f47230'><title>One large comp. BFS: 0.495 ms</title></path>
+<path d='M364.1,444.0 V299.5 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>One large comp. DSU: 0.178 ms</title></path>
+<text x='350.1' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>One large comp.</text>
+<path d='M417.0,444.0 V249.3 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#257de0'><title>Many clusters DFS: 0.473 ms</title></path>
+<path d='M445.0,444.0 V255.1 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#f47230'><title>Many clusters BFS: 0.423 ms</title></path>
+<path d='M473.0,444.0 V290.4 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>Many clusters DSU: 0.212 ms</title></path>
+<text x='459.0' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>Many clusters</text>
+<path d='M525.9,444.0 V243.0 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#257de0'><title>Sparse random DFS: 0.535 ms</title></path>
+<path d='M553.9,444.0 V251.0 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#f47230'><title>Sparse random BFS: 0.459 ms</title></path>
+<path d='M581.9,444.0 V244.2 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>Sparse random DSU: 0.523 ms</title></path>
+<text x='567.9' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>Sparse random</text>
+<path d='M634.7,444.0 V329.4 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#257de0'><title>All isolated DFS: 0.099 ms</title></path>
+<path d='M662.7,444.0 V335.4 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#f47230'><title>All isolated BFS: 0.088 ms</title></path>
+<path d='M690.7,444.0 V389.2 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>All isolated DSU: 0.031 ms</title></path>
+<text x='676.7' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>All isolated</text>
+<path d='M743.6,444.0 V240.9 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#257de0'><title>Dense (25%) DFS: 0.558 ms</title></path>
+<path d='M771.6,444.0 V246.4 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#f47230'><title>Dense (25%) BFS: 0.501 ms</title></path>
+<path d='M799.6,444.0 V188.7 q0,-3 3,-3 h20.0 q3,0 3,3 V444.0 Z' fill='#00b894'><title>Dense (25%) DSU: 1.544 ms</title></path>
+<text x='785.6' y='462.0' font-size='11.5' fill='#17181a' text-anchor='middle'>Dense (25%)</text>
+<line x1='78' x2='840' y1='444.0' y2='444.0' stroke='#5b5e66'/>
+<text transform='translate(20 267.0) rotate(-90)' font-size='12' fill='#5b5e66' text-anchor='middle'>Median time, ms (log scale)</text>
+</svg>

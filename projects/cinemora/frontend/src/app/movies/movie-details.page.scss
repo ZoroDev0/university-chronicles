@@ -1,0 +1,261 @@
+.hero {
+  position: relative;
+  min-height: min(88vh, 820px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bg,
+.bg-skel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 0;
+}
+
+.bg.poster-only {
+  filter: blur(30px) brightness(0.5) saturate(1.2);
+  transform: scale(1.25);
+}
+
+.bg.fallback {
+  background: radial-gradient(ellipse at 70% 30%, rgba(225, 29, 46, 0.4), transparent 60%), linear-gradient(120deg, #1b1b20, #08080a);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 8, 10, 0.95) 0%, rgba(8, 8, 10, 0.7) 45%, rgba(8, 8, 10, 0.2) 100%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(8, 8, 10, 0) 45%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 40px;
+  align-items: flex-end;
+  width: 100%;
+  padding: calc(var(--nav-h) + 40px) var(--gutter) 56px;
+}
+
+.skeleton-hero .content {
+  display: block;
+  max-width: 720px;
+}
+
+.poster {
+  flex: none;
+  width: clamp(180px, 20vw, 280px);
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+  border: 1px solid var(--border);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.poster-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #24242a, #111114);
+  color: var(--text-dim);
+}
+
+.info {
+  max-width: 760px;
+
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin: 10px 0 14px;
+  }
+}
+
+.flags {
+  display: flex;
+  gap: 8px;
+}
+
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+
+  .tag {
+    transition: border-color 0.15s, color 0.15s;
+    &:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+  }
+}
+
+.synopsis {
+  font-size: 1.06rem;
+  line-height: 1.65;
+  color: rgba(245, 245, 246, 0.85);
+  margin: 0 0 22px;
+}
+
+.resume {
+  max-width: 360px;
+  margin-bottom: 20px;
+
+  .bar {
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+    margin-bottom: 6px;
+
+    span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+  }
+  small {
+    color: var(--text-muted);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  .saved {
+    border-color: var(--accent);
+    color: #fff;
+    background: var(--accent-soft);
+  }
+}
+
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+
+  .label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .small {
+    font-size: 0.82rem;
+  }
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+
+  button {
+    background: none;
+    border: 0;
+    padding: 3px;
+    cursor: pointer;
+    color: var(--text-dim);
+    transition: transform 0.15s var(--ease), color 0.15s;
+
+    &.on {
+      color: var(--gold);
+    }
+    &:hover {
+      transform: scale(1.15);
+    }
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: 36px;
+  padding: 10px var(--gutter) 40px;
+  align-items: start;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: calc(var(--nav-h) + 20px);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .k {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+  .v {
+    color: var(--text);
+    font-size: 0.93rem;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.similar {
+  h2 {
+    font-size: 1.5rem;
+    margin: 0;
+  }
+  .sub {
+    margin: 4px 0 20px;
+    font-size: 0.88rem;
+  }
+}
+
+.ph {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .poster {
+    width: 150px;
+  }
+  .details {
+    grid-template-columns: 1fr;
+  }
+  .facts {
+    position: static;
+  }
+}
