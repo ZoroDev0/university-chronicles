@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: fraud-ring-api
+  datasource:
+    # Local-development defaults; automatically consumes Railway PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD
+    # or explicit SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD overrides.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:fraud_ring}}
+    username: ${SPRING_DATASOURCE_USERNAME:${PGUSER:postgres}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${PGPASSWORD:postgres}}
+  servlet:
+    multipart:
+      max-file-size: ${FRAUDRING_MAX_UPLOAD_SIZE:100MB}
+      max-request-size: ${FRAUDRING_MAX_REQUEST_SIZE:105MB}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 5000
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+      # Actuator endpoints are not covered by the MVC CorsRegistry; mirror the API origins
+      # so a frontend served from another origin can read /actuator/health.
+      cors:
+        allowed-origins: ${FRAUDRING_CORS_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
+        allowed-methods: GET
+  endpoint:
+    health:
+      show-details: never
+      # Component statuses (db, diskSpace) are reported without sensitive details so the
+      # workstation can show real database connectivity instead of inferring it.
+      show-components: always
+
+server:
+  port: ${PORT:8080}
+
+fraudring:
+  environment-target: ${FRAUDRING_ENV_TARGET:LOCAL}
+  cors:
+    allowed-origins: ${FRAUDRING_CORS_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
+  ingestion:
+    staging-dir: ${FRAUDRING_STAGING_DIR:${java.io.tmpdir}/fraud-ring-staging}
+    max-stored-errors: 5000
+    jdbc-batch-size: 5000
+  explorer:
+    default-max-nodes: 250
+    hard-max-nodes: 1500
+    default-max-edges: 500
+    hard-max-edges: 3000
+  benchmark:
+    max-queued-jobs: ${FRAUDRING_BENCHMARK_QUEUE_CAPACITY:4}
+    max-repetitions: 50
+    max-warmup-iterations: 10

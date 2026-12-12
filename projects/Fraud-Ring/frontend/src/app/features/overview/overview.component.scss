@@ -1,0 +1,205 @@
+.sk-val {
+  display: block;
+  width: 70%;
+  height: 26px;
+}
+
+.health-value {
+  font-size: 18px !important;
+  padding-top: 4px;
+}
+.hv-online {
+  color: var(--ok);
+}
+.hv-offline {
+  color: var(--bad);
+}
+
+.active-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.active-facts {
+  padding: var(--sp-4);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  @media (max-width: 760px) {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+.ds-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.ds-slug {
+  font-size: var(--fs-2xs);
+  margin-top: -6px;
+}
+.quality {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+.link-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  &:hover {
+    color: var(--accent);
+  }
+}
+.active-chart {
+  padding: var(--sp-4);
+  min-width: 0;
+}
+.chart-head {
+  margin-bottom: 8px;
+  font-size: var(--fs-xs);
+}
+
+.activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 10px var(--sp-4);
+    border-bottom: 1px solid var(--line-faint);
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+.act-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.act-type {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+.act-ds {
+  font-size: var(--fs-xs);
+}
+.act-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.act-time {
+  font-size: var(--fs-2xs);
+}
+
+.tri {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+.list-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  text-align: left;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  .mono {
+    font-size: var(--fs-2xs);
+  }
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  &.is-active {
+    box-shadow: inset 2px 0 0 var(--accent);
+    background: var(--accent-wash);
+  }
+}
+
+.bench-meta {
+  font-size: var(--fs-xs);
+  margin-bottom: 12px;
+}
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  li {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr) 76px;
+    gap: 10px;
+    align-items: center;
+  }
+}
+.bar-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+}
+.bar-track {
+  height: 6px;
+  background: var(--surface-3);
+  border-radius: 3px;
+  overflow: hidden;
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+  }
+}
+.bar-val {
+  font-size: var(--fs-xs);
+}
+.bench-foot {
+  font-size: var(--fs-2xs);
+  margin-top: 14px;
+}
+
+// Six KPI tiles: keep rows full (6 → 3 → 2) instead of auto-fit leaving an orphan tile.
+.metrics {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  @media (max-width: 1360px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
