@@ -1,0 +1,209 @@
+/* BinBot Profile & Settings Modals + Toast notifications */
+
+.bb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: 'Inter', system-ui, sans-serif;
+  pointer-events: auto;
+}
+
+.bb-modal-backdrop[hidden] {
+  display: none;
+}
+
+.bb-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  color: #0b0f19;
+  color-scheme: light;
+}
+
+.bb-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background: linear-gradient(135deg, rgba(47, 91, 234, 0.08), rgba(14, 165, 233, 0.04));
+}
+
+.bb-modal__title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.bb-modal__sub {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.bb-modal__close {
+  border: none;
+  background: rgba(15, 23, 42, 0.07);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #334155;
+}
+
+.bb-modal__body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bb-field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+}
+
+.bb-field input,
+.bb-field select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(15, 23, 42, 0.24);
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: inherit;
+  color: #0b0f19;
+  background: #ffffff;
+}
+
+.bb-field option {
+  color: #0b0f19;
+  background: #ffffff;
+}
+
+.bb-field input::placeholder {
+  color: #64748b;
+}
+
+.bb-field input:focus,
+.bb-field select:focus {
+  outline: 2px solid rgba(47, 91, 234, 0.35);
+  border-color: #2f5bea;
+  background: #ffffff;
+}
+
+.bb-profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.bb-profile-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.bb-speed-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.bb-speed-btn {
+  padding: 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+}
+
+.bb-speed-btn.is-active {
+  background: #2f5bea;
+  color: #ffffff;
+  border-color: #2f5bea;
+}
+
+.bb-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bb-modal__foot .bb-btn {
+  padding: 9px 16px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(15, 23, 42, 0.22);
+  background: #ffffff;
+  color: #0b0f19;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bb-modal__foot .bb-btn--primary {
+  background: #2f5bea;
+  color: #ffffff;
+  border-color: #2f5bea;
+}
+
+.bb-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bb-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
