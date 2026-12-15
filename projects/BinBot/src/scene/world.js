@@ -213,42 +213,54 @@ export function createWorld(app) {
     const tx = -nz
     const tz = nx
 
-    // Open concrete loading corridor cleanly parallel to the dock facade at 20.5 m out
-    // (past parked truck cabs) and returning along the clear side flank!
-    const farOut = 21.0
-    const midOut = 18.0
-    const flank = (L.building?.width ?? 26) * 0.42 + 4.5
+    // Open concrete loading corridors around EVERY warehouse (WH-01..WH-05):
+    // 4 active BinBot AMRs + 4 busy Human Pickers per hub (40 active 3D actors pan-India!)
+    const farOut = 21.5
+    const midOut = 18.2
+    const innerOut = 15.0
+    const flankR = (L.building?.width ?? 26) * 0.42 + 4.8
+    const flankL = (L.building?.width ?? 26) * 0.42 + 4.8
 
-    // Two clean, non-overlapping BinBot loading/unloading polylines per site
+    // 4 distinct non-overlapping BinBot loading/unloading corridors per warehouse
     const botPaths = [
       buildPolyline([
-        { x: ax + nx * 3.0 + tx * flank, z: az + nz * 3.0 + tz * flank },       // Dock side handoff
-        { x: ax + nx * farOut + tx * flank, z: az + nz * farOut + tz * flank }, // Outer corner
-        { x: ax + nx * farOut + tx * 2.0, z: az + nz * farOut + tz * 2.0 },     // Human Picker station 1
+        { x: ax + nx * 2.8 + tx * flankR, z: az + nz * 2.8 + tz * flankR },
+        { x: ax + nx * farOut + tx * flankR, z: az + nz * farOut + tz * flankR },
+        { x: ax + nx * farOut + tx * 3.0, z: az + nz * farOut + tz * 3.0 },
       ]),
       buildPolyline([
-        { x: ax + nx * 3.0 - tx * flank, z: az + nz * 3.0 - tz * flank },       // Opposite dock flank
-        { x: ax + nx * midOut - tx * flank, z: az + nz * midOut - tz * flank }, // Outer corner
-        { x: ax + nx * midOut - tx * 3.5, z: az + nz * midOut - tz * 3.5 },     // Human Picker station 2
+        { x: ax + nx * 2.8 - tx * flankL, z: az + nz * 2.8 - tz * flankL },
+        { x: ax + nx * midOut - tx * flankL, z: az + nz * midOut - tz * flankL },
+        { x: ax + nx * midOut - tx * 3.0, z: az + nz * midOut - tz * 3.0 },
+      ]),
+      buildPolyline([
+        { x: ax + nx * 4.5 + tx * (flankR + 3.2), z: az + nz * 4.5 + tz * (flankR + 3.2) },
+        { x: ax + nx * (farOut + 3.0) + tx * (flankR + 3.2), z: az + nz * (farOut + 3.0) + tz * (flankR + 3.2) },
+        { x: ax + nx * (farOut + 3.0) - tx * 1.5, z: az + nz * (farOut + 3.0) - tz * 1.5 },
+      ]),
+      buildPolyline([
+        { x: ax + nx * 4.5 - tx * (flankL + 3.2), z: az + nz * 4.5 - tz * (flankL + 3.2) },
+        { x: ax + nx * innerOut - tx * (flankL + 3.2), z: az + nz * innerOut - tz * (flankL + 3.2) },
+        { x: ax + nx * innerOut - tx * 8.5, z: az + nz * innerOut - tz * 8.5 },
       ]),
     ]
 
     botPaths.forEach((poly, i) => {
-      const botMesh = createBinBotRobot({ carryingPod: false })
+      const botMesh = createBinBotRobot({ carryingPod: i % 2 === 0 })
       botMesh.scale.setScalar(ACTOR_SCALE)
       floorActors.add(botMesh)
-      const startS = i === 0 ? 0 : poly.len * 0.55
-      const p0 = samplePolyline(poly, startS, false)
+      const startS = (poly.len * ((i * 0.27) % 0.9))
+      const p0 = samplePolyline(poly, startS, i % 2 === 1)
       robotActors.push({
         siteId,
         mesh: botMesh,
         poly,
         s: startS,
-        dir: 1,            // 1 = Dock -> Pick Station (carrying pod), -1 = Pick -> Dock (empty)
-        phase: i === 0 ? 'LIFTING' : 'MOVING',
-        timer: 1.5,
-        maxSpeed: 3.2 + i * 0.3,
-        curSpeed: 0,
+        dir: i % 2 === 0 ? 1 : -1,
+        phase: 'MOVING',
+        timer: 0,
+        maxSpeed: 4.2 + (i % 3) * 0.35, // Brisk active AMR speed!
+        curSpeed: 3.0,
         heading: p0.heading,
         x: p0.x,
         z: p0.z,
@@ -256,36 +268,45 @@ export function createWorld(app) {
       })
     })
 
-    // Two Human Pickers walking smoothly along clear perpendicular walkways at the pick stations
-    // (crossing the outer robot lane so you see real 400 mm Safety Halts with zero jitter!)
+    // 4 hard-working Human Pickers per warehouse actively shuttling picked parcels
+    // across the pick stations & walkways (fast 0.55s handoffs, zero laziness!)
     const humanPaths = [
       buildPolyline([
-        { x: ax + nx * (farOut + 3.2) + tx * 6.5, z: az + nz * (farOut + 3.2) + tz * 6.5 },
-        { x: ax + nx * (farOut - 2.6) + tx * 6.5, z: az + nz * (farOut - 2.6) + tz * 6.5 },
+        { x: ax + nx * (farOut + 4.2) + tx * 7.5, z: az + nz * (farOut + 4.2) + tz * 7.5 },
+        { x: ax + nx * (farOut - 2.2) + tx * 7.5, z: az + nz * (farOut - 2.2) + tz * 7.5 },
       ]),
       buildPolyline([
-        { x: ax + nx * (midOut + 3.0) - tx * 6.0, z: az + nz * (midOut + 3.0) - tz * 6.0 },
-        { x: ax + nx * (midOut - 2.5) - tx * 6.0, z: az + nz * (midOut - 2.5) - tz * 6.0 },
+        { x: ax + nx * (midOut + 3.4) - tx * 6.5, z: az + nz * (midOut + 3.4) - tz * 6.5 },
+        { x: ax + nx * (midOut - 2.4) - tx * 6.5, z: az + nz * (midOut - 2.4) - tz * 6.5 },
+      ]),
+      buildPolyline([
+        { x: ax + nx * (farOut + 3.6) + tx * 1.5, z: az + nz * (farOut + 3.6) + tz * 1.5 },
+        { x: ax + nx * (farOut + 3.6) + tx * 11.5, z: az + nz * (farOut + 3.6) + tz * 11.5 },
+      ]),
+      buildPolyline([
+        { x: ax + nx * (innerOut + 1.2) - tx * 11.0, z: az + nz * (innerOut + 1.2) - tz * 11.0 },
+        { x: ax + nx * (innerOut + 1.2) - tx * 3.5, z: az + nz * (innerOut + 1.2) - tz * 3.5 },
       ]),
     ]
 
     humanPaths.forEach((poly, i) => {
-      const humMesh = createHumanPicker({ vestTone: i === 0 ? 'yellow' : 'orange' })
+      const humMesh = createHumanPicker({ vestTone: i % 2 === 0 ? 'yellow' : 'orange' })
       humMesh.scale.setScalar(ACTOR_SCALE)
       floorActors.add(humMesh)
-      const p0 = samplePolyline(poly, i * 2.0, false)
+      const startS = (poly.len * ((i * 0.31) % 0.85))
+      const p0 = samplePolyline(poly, startS, i % 2 === 1)
       humanActors.push({
         siteId,
         mesh: humMesh,
         poly,
-        s: i * 2.0,
-        dir: 1,
+        s: startS,
+        dir: i % 2 === 0 ? 1 : -1,
         phase: 'WALKING',
         timer: 0,
-        maxSpeed: 1.55,
-        curSpeed: 0,
+        maxSpeed: 2.25 + (i % 2) * 0.25, // Brisk active picker walking pace!
+        curSpeed: 1.8,
         heading: p0.heading,
-        walkPhase: i * 1.7,
+        walkPhase: i * 1.4,
         x: p0.x,
         z: p0.z,
       })
@@ -411,11 +432,11 @@ export function createWorld(app) {
         if (h.s >= h.poly.len) {
           h.s = h.poly.len
           h.phase = 'PAUSED'
-          h.timer = 1.4
+          h.timer = 0.55
         } else if (h.s <= 0) {
           h.s = 0
           h.phase = 'PAUSED'
-          h.timer = 1.4
+          h.timer = 0.55
         }
       }
 
@@ -438,7 +459,7 @@ export function createWorld(app) {
       if (r.phase === 'LIFTING' || r.phase === 'DELIVERING') {
         r.timer -= dt
         r.curSpeed = 0
-        const progress = Math.max(0, Math.min(1, 1 - r.timer / 1.6))
+        const progress = Math.max(0, Math.min(1, 1 - r.timer / 0.75))
         if (r.phase === 'LIFTING') r.mesh.userData.setPodState?.(true, progress)
         else r.mesh.userData.setPodState?.(progress < 0.85, 1 - progress)
         r.mesh.userData.setSafetyState?.(false)
@@ -482,13 +503,13 @@ export function createWorld(app) {
         if (r.s >= r.poly.len) {
           r.s = r.poly.len
           r.phase = 'DELIVERING'
-          r.timer = 1.6
+          r.timer = 0.75
           r.halted = false
           r.mesh.userData.setSafetyState?.(false)
         } else if (r.s <= 0) {
           r.s = 0
           r.phase = 'LIFTING'
-          r.timer = 1.6
+          r.timer = 0.75
           r.halted = false
           r.mesh.userData.setSafetyState?.(false)
         }
