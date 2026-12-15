@@ -131,7 +131,7 @@ export function createWorld(app) {
     entities.add(tag(vol, 'dock', d.id))
   }
 
-  // ── 3D Human Pickers & BinBot Shelf-Moving Robots (live 400 mm safety crossing demo) ───────
+  // ── 3D Human Pickers & BinBot Shelf-Moving Robots (truck-safe loading/unloading loop) ───────
   const floorActors = new THREE.Group()
   floorActors.name = 'binbot_floor_actors'
   root.add(floorActors)
@@ -140,68 +140,96 @@ export function createWorld(app) {
   const robotActors = []
   const ACTOR_SCALE = FORKLIFT_SCALE * 0.92
 
+  // Helper: check if point (x, z) is inside any live truck's oriented bounding box or too close to a forklift
+  function isBlockedByVehicle(siteId, x, z, pad = 1.6) {
+    for (const t of db.list('truck')) {
+      if (t.siteId !== siteId || !t.position) continue
+      const dx = x - t.position.x
+      const dz = z - t.position.z
+      if (dx * dx + dz * dz > 160) continue // fast reject (> 12.6 m)
+      const h = t.heading ?? 0
+      const ch = Math.cos(h), sh = Math.sin(h)
+      // Transform into truck local frame (truck faces +Z along heading)
+      const localX = dx * ch - dz * sh
+      const localZ = dx * sh + dz * ch
+      const halfW = 1.25 * VEHICLE_SCALE + pad
+      const halfL = 5.25 * VEHICLE_SCALE + pad
+      if (Math.abs(localX) < halfW && Math.abs(localZ) < halfL) return true
+    }
+    for (const f of db.list('forklift')) {
+      if (f.siteId !== siteId || !f.position) continue
+      if (Math.hypot(x - f.position.x, z - f.position.z) < 2.6) return true
+    }
+    return false
+  }
+
   for (const siteId of SITE_IDS) {
     const L = siteLayout(siteId)
-    const anchorIds = Object.keys(L.dockAnchors ?? {})
-    if (!anchorIds.length) continue
+    const slotList = Object.values(L.slots ?? {})
+    const dockIds = Object.keys(L.dockAnchors ?? {})
+    if (!slotList.length || !dockIds.length) continue
 
-    let ax = 0, az = 0, nx = 0, nz = 0
-    for (const id of anchorIds) {
-      ax += L.dockAnchors[id].x
-      az += L.dockAnchors[id].z
-      nx += L.dockNormals[id].x
-      nz += L.dockNormals[id].z
-    }
-    ax /= anchorIds.length
-    az /= anchorIds.length
-    const nLen = Math.hypot(nx, nz) || 1
-    nx /= nLen
-    nz /= nLen
-    const tx = -nz
-    const tz = nx
+    // Pick safe loading/unloading pairs: each BinBot shuttles between a real staging slot
+    // and the clear dock apron right beside the warehouse door (never inside truck bays)
+    const count = Math.min(3, slotList.length, dockIds.length)
+    for (let i = 0; i < count; i++) {
+      const slot = slotList[i]
+      const dId = dockIds[i % dockIds.length]
+      const anchor = L.dockAnchors[dId]
+      const norm = L.dockNormals[dId]
+      const tx = -norm.z, tz = norm.x
 
-    const cx = ax + nx * 11.5
-    const cz = az + nz * 11.5
+      // Dock pickup/drop apron: 2.2 m out from door (between door and truck rear, clear of truck body)
+      const dockPt = {
+        x: anchor.x + norm.x * 2.2 + tx * (i === 1 ? -1.4 : 1.4),
+        z: anchor.z + norm.z * 2.2 + tz * (i === 1 ? -1.4 : 1.4),
+      }
+      // Staging pick station: offset 2.0 m beside the real pallet slot
+      const pickPt = {
+        x: slot.x + tx * 1.8,
+        z: slot.z + tz * 1.8,
+      }
 
-    // 3 Human Pickers walking along the pedestrian walkway (high-vis vests + hard hats)
-    for (let i = 0; i < 3; i++) {
-      const mesh = createHumanPicker({ vestTone: i % 2 === 0 ? 'yellow' : 'orange' })
-      mesh.scale.setScalar(ACTOR_SCALE)
-      floorActors.add(mesh)
-      const laneOffset = (i - 1) * 3.4
-      humanActors.push({
-        siteId,
-        mesh,
-        originX: cx + nx * laneOffset,
-        originZ: cz + nz * laneOffset,
-        dirX: tx,
-        dirZ: tz,
-        span: 13 + i * 2.5,
-        speed: 1.55 + i * 0.22,
-        phase: i * 2.1,
-        posX: cx,
-        posZ: cz,
-      })
-    }
-
-    // 3 BinBot Shelf-Moving Robots crossing perpendicular to the human walkway
-    for (let i = 0; i < 3; i++) {
-      const mesh = createBinBotRobot({ carryingPod: true })
-      mesh.scale.setScalar(ACTOR_SCALE)
-      floorActors.add(mesh)
-      const laneOffset = (i - 1) * 6.5
+      // BinBot Robot: shuttles empty -> dockPt (lift pod) -> pickPt (deliver to human) -> repeat
+      const botMesh = createBinBotRobot({ carryingPod: false })
+      botMesh.scale.setScalar(ACTOR_SCALE)
+      floorActors.add(botMesh)
       robotActors.push({
         siteId,
-        mesh,
-        originX: cx + tx * laneOffset,
-        originZ: cz + tz * laneOffset,
-        dirX: nx,
-        dirZ: nz,
-        span: 8.5,
-        speed: 2.35 + i * 0.18,
-        t: i * 1.9,
-        dir: i % 2 === 0 ? 1 : -1,
+        mesh: botMesh,
+        x: pickPt.x,
+        z: pickPt.z,
+        heading: 0,
+        dockPt,
+        pickPt,
+        phase: i % 2 === 0 ? 'TO_DOCK' : 'TO_PICK', // 'TO_DOCK' | 'LIFTING' | 'TO_PICK' | 'DELIVERING'
+        timer: 0,
+        speed: 2.4 + i * 0.15,
         halted: false,
+      })
+
+      // Human Picker: works between the staging pallet slot and the robot delivery point,
+      // picking parcels off the robot pod and staging them (never crossing truck bays!)
+      const humMesh = createHumanPicker({ vestTone: i % 2 === 0 ? 'yellow' : 'orange' })
+      humMesh.scale.setScalar(ACTOR_SCALE)
+      floorActors.add(humMesh)
+      const shelfPt = {
+        x: slot.x - tx * 1.6,
+        z: slot.z - tz * 1.6,
+      }
+      humanActors.push({
+        siteId,
+        mesh: humMesh,
+        x: shelfPt.x,
+        z: shelfPt.z,
+        heading: 0,
+        pickPt,
+        shelfPt,
+        phase: 'TO_ROBOT', // 'TO_ROBOT' | 'PICKING' | 'TO_SHELF' | 'STOWING'
+        timer: i * 0.9,
+        walkPhase: i * 1.7,
+        speed: 1.45 + i * 0.12,
+        waiting: false,
       })
     }
   }
@@ -307,47 +335,116 @@ export function createWorld(app) {
       } else if (led) led.material.emissiveIntensity = 1.4
     }
 
-    // Animate 3D Human Pickers along walkways
+    // Animate 3D Human Pickers: shuttle picked parcels between BinBot drop-off & staging slots
+    // Strictly avoid walking through trucks or forklifts!
     for (const h of humanActors) {
-      h.phase += dt * h.speed
-      const s = Math.sin(h.phase * 0.45)
-      const travel = s * h.span
-      const forward = Math.cos(h.phase * 0.45) >= 0 ? 1 : -1
-      h.posX = h.originX + h.dirX * travel
-      h.posZ = h.originZ + h.dirZ * travel
-      h.mesh.position.set(h.posX, 0, h.posZ)
-      h.mesh.rotation.y = Math.atan2(h.dirX * forward, h.dirZ * forward)
-      h.mesh.userData.animateWalk?.(h.phase * 4.2)
+      let moving = false
+      if (h.phase === 'PICKING' || h.phase === 'STOWING') {
+        h.timer -= dt
+        h.mesh.userData.setCarrying?.(h.phase === 'PICKING')
+        if (h.timer <= 0) {
+          h.phase = h.phase === 'PICKING' ? 'TO_SHELF' : 'TO_ROBOT'
+        }
+      } else {
+        const target = h.phase === 'TO_ROBOT' ? h.pickPt : h.shelfPt
+        const dx = target.x - h.x
+        const dz = target.z - h.z
+        const dist = Math.hypot(dx, dz)
+        h.mesh.userData.setCarrying?.(h.phase === 'TO_SHELF')
+        if (dist < 0.6) {
+          h.phase = h.phase === 'TO_ROBOT' ? 'PICKING' : 'STOWING'
+          h.timer = 1.6
+        } else {
+          const step = Math.min(dist, dt * h.speed)
+          const nx = h.x + (dx / dist) * step
+          const nz = h.z + (dz / dist) * step
+          // Lookahead 1.5 m to NEVER step into a truck or forklift
+          const lookX = h.x + (dx / dist) * 1.6
+          const lookZ = h.z + (dz / dist) * 1.6
+          if (!isBlockedByVehicle(h.siteId, lookX, lookZ, 1.8)) {
+            h.x = nx
+            h.z = nz
+            h.heading = Math.atan2(dx, dz)
+            h.walkPhase += dt * h.speed * 4.5
+            moving = true
+          }
+        }
+      }
+      h.mesh.position.set(h.x, 0, h.z)
+      h.mesh.rotation.y = h.heading
+      h.mesh.userData.animateWalk?.(h.walkPhase, moving)
     }
 
-    // Animate 3D BinBot Robots with live 400 mm human-crossing safety halt
+    // Animate 3D BinBot Robots: active loading/unloading loop (Dock <-> Human Picker)
+    // Strictly halts (RED 400 mm safety halo) if a human, truck, or forklift is in front!
     for (const r of robotActors) {
       r.mesh.userData.spinLidar?.(dt)
-      const px = r.originX + r.dirX * r.t
-      const pz = r.originZ + r.dirZ * r.t
 
-      let humanNear = false
-      for (const h of humanActors) {
-        if (h.siteId !== r.siteId) continue
-        if (Math.hypot(h.posX - px, h.posZ - pz) < 4.6) {
-          humanNear = true
-          break
+      if (r.phase === 'LIFTING' || r.phase === 'DELIVERING') {
+        r.timer -= dt
+        const progress = Math.max(0, Math.min(1, 1 - r.timer / 1.8))
+        if (r.phase === 'LIFTING') {
+          r.mesh.userData.setPodState?.(true, progress)
+        } else {
+          r.mesh.userData.setPodState?.(progress < 0.85, 1 - progress)
+        }
+        r.mesh.userData.setSafetyState?.(false)
+        if (r.timer <= 0) {
+          r.phase = r.phase === 'LIFTING' ? 'TO_PICK' : 'TO_DOCK'
+        }
+      } else {
+        const target = r.phase === 'TO_DOCK' ? r.dockPt : r.pickPt
+        const carrying = r.phase === 'TO_PICK'
+        r.mesh.userData.setPodState?.(carrying, carrying ? 1 : 0)
+
+        const dx = target.x - r.x
+        const dz = target.z - r.z
+        const dist = Math.hypot(dx, dz)
+
+        if (dist < 0.7) {
+          r.phase = r.phase === 'TO_DOCK' ? 'LIFTING' : 'DELIVERING'
+          r.timer = 1.8
+          r.halted = false
+          r.mesh.userData.setSafetyState?.(false)
+        } else {
+          const dirX = dx / dist
+          const dirZ = dz / dist
+          const lookX = r.x + dirX * 2.2
+          const lookZ = r.z + dirZ * 2.2
+
+          // Check 1: Human Picker within 400 mm scaled safety detection zone ahead
+          let safetyHalt = false
+          for (const h of humanActors) {
+            if (h.siteId !== r.siteId) continue
+            const hDist = Math.hypot(h.x - r.x, h.z - r.z)
+            const dot = (h.x - r.x) * dirX + (h.z - r.z) * dirZ
+            if (hDist < 3.6 && dot > -0.3) {
+              safetyHalt = true
+              break
+            }
+          }
+
+          // Check 2: Truck or Forklift blocking path (never drive through trucks!)
+          if (!safetyHalt && isBlockedByVehicle(r.siteId, lookX, lookZ, 1.9)) {
+            safetyHalt = true
+          }
+
+          if (safetyHalt !== r.halted) {
+            r.halted = safetyHalt
+            r.mesh.userData.setSafetyState?.(r.halted)
+          }
+
+          if (!r.halted) {
+            const step = Math.min(dist, dt * r.speed)
+            r.x += dirX * step
+            r.z += dirZ * step
+            r.heading = Math.atan2(dx, dz)
+          }
         }
       }
 
-      if (humanNear !== r.halted) {
-        r.halted = humanNear
-        r.mesh.userData.setSafetyState?.(r.halted)
-      }
-
-      if (!r.halted) {
-        r.t += dt * r.speed * r.dir
-        if (r.t > r.span) { r.t = r.span; r.dir = -1 }
-        else if (r.t < -r.span) { r.t = -r.span; r.dir = 1 }
-      }
-
-      r.mesh.position.set(r.originX + r.dirX * r.t, 0, r.originZ + r.dirZ * r.t)
-      r.mesh.rotation.y = Math.atan2(r.dirX * r.dir, r.dirZ * r.dir)
+      r.mesh.position.set(r.x, 0, r.z)
+      r.mesh.rotation.y = r.heading
     }
 
     env.update(dt, elapsed)

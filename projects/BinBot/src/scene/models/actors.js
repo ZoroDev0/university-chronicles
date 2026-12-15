@@ -97,7 +97,7 @@ export function createHumanPicker({ vestTone = 'yellow' } = {}) {
   raMesh.position.y = -0.24
   rightArm.add(raMesh)
 
-  // Small carried pick box in front of hands
+  // Small carried pick box in front of hands (visible when carrying picked parcel)
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.28), MAT.parcel)
   box.position.set(0, 1.12, 0.28)
   box.castShadow = true
@@ -112,12 +112,24 @@ export function createHumanPicker({ vestTone = 'yellow' } = {}) {
 
   g.add(leftLeg, rightLeg, torso, stripe1, stripe2, head, helmet, brim, leftArm, rightArm, box, ring)
 
-  g.userData.animateWalk = (phase) => {
+  g.userData.setCarrying = (carrying) => {
+    box.visible = !!carrying
+  }
+
+  g.userData.animateWalk = (phase, moving = true) => {
+    if (!moving) {
+      leftLeg.rotation.x = 0
+      rightLeg.rotation.x = 0
+      leftArm.rotation.x = box.visible ? -0.55 : -0.1
+      rightArm.rotation.x = box.visible ? -0.55 : -0.1
+      torso.position.y = 1.18
+      return
+    }
     const s = Math.sin(phase)
     leftLeg.rotation.x = s * 0.48
     rightLeg.rotation.x = -s * 0.48
-    leftArm.rotation.x = -0.45 - s * 0.14
-    rightArm.rotation.x = -0.45 + s * 0.14
+    leftArm.rotation.x = (box.visible ? -0.55 : 0) - s * (box.visible ? 0.1 : 0.35)
+    rightArm.rotation.x = (box.visible ? -0.55 : 0) + s * (box.visible ? 0.1 : 0.35)
     torso.position.y = 1.18 + Math.abs(s) * 0.035
   }
 
@@ -178,32 +190,35 @@ export function createBinBotRobot({ carryingPod = true } = {}) {
   g.add(base, bumper, frontLed, lidar, halo)
 
   // Carried E-Commerce Shelf Pod (tall rack with 3 shelves of colorful bins)
-  if (carryingPod) {
-    const pod = new THREE.Group()
-    pod.position.y = 0.46
-    const postGeo = new THREE.BoxGeometry(0.06, 1.55, 0.06)
-    for (const [px, pz] of [[-0.48, -0.48], [0.48, -0.48], [-0.48, 0.48], [0.48, 0.48]]) {
-      const post = new THREE.Mesh(postGeo, MAT.podFrame)
-      post.position.set(px, 0.78, pz)
-      post.castShadow = true
-      pod.add(post)
+  const pod = new THREE.Group()
+  pod.position.y = 0.46
+  const postGeo = new THREE.BoxGeometry(0.06, 1.55, 0.06)
+  for (const [px, pz] of [[-0.48, -0.48], [0.48, -0.48], [-0.48, 0.48], [0.48, 0.48]]) {
+    const post = new THREE.Mesh(postGeo, MAT.podFrame)
+    post.position.set(px, 0.78, pz)
+    post.castShadow = true
+    pod.add(post)
+  }
+  const shelfGeo = new THREE.BoxGeometry(1.02, 0.05, 1.02)
+  const binMats = [MAT.binBlue, MAT.binCyan, MAT.binAmber, MAT.parcel]
+  for (let lvl = 0; lvl < 3; lvl++) {
+    const y = 0.12 + lvl * 0.52
+    const shelf = new THREE.Mesh(shelfGeo, MAT.podShelf)
+    shelf.position.y = y
+    pod.add(shelf)
+    for (let b = 0; b < 2; b++) {
+      const bin = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.32, 0.78), binMats[(lvl + b) % binMats.length])
+      bin.position.set(b === 0 ? -0.23 : 0.23, y + 0.19, 0)
+      bin.castShadow = true
+      pod.add(bin)
     }
-    const shelfGeo = new THREE.BoxGeometry(1.02, 0.05, 1.02)
-    const binMats = [MAT.binBlue, MAT.binCyan, MAT.binAmber, MAT.parcel]
-    for (let lvl = 0; lvl < 3; lvl++) {
-      const y = 0.12 + lvl * 0.52
-      const shelf = new THREE.Mesh(shelfGeo, MAT.podShelf)
-      shelf.position.y = y
-      pod.add(shelf)
-      // Two tote bins per shelf
-      for (let b = 0; b < 2; b++) {
-        const bin = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.32, 0.78), binMats[(lvl + b) % binMats.length])
-        bin.position.set(b === 0 ? -0.23 : 0.23, y + 0.19, 0)
-        bin.castShadow = true
-        pod.add(bin)
-      }
-    }
-    g.add(pod)
+  }
+  pod.visible = !!carryingPod
+  g.add(pod)
+
+  g.userData.setPodState = (visible, liftOffset = 0) => {
+    pod.visible = !!visible
+    pod.position.y = 0.44 + liftOffset * 0.22
   }
 
   g.userData.setSafetyState = (halted) => {
