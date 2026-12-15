@@ -17,7 +17,8 @@ Three.js · Vite 8 · Vanilla JS (ESM) · Node Test Runner · Embedded COCOMO (3
 <p align="center">
   <a href="#visual-walkthrough--indian-hubs"><b>▶ Walkthrough</b></a> ·
   <a href="docs/case-study-22/BinBot_Case_Study_22_Report.docx"><b>📄 Full Report (Word)</b></a> ·
-  <a href="#sepm-deliverables-6-standalone-word-reports"><b>📁 6 Standalone Docs</b></a> ·
+  <a href="docs/case-study-22/pdf/00_BinBot_Complete_Case_Study_22_Report.pdf"><b>📕 Full Report (PDF)</b></a> ·
+  <a href="#sepm-deliverables-6-standalone-word--pdf-reports"><b>📁 6 Standalone Docs</b></a> ·
   <a href="#uml--engineering-diagrams"><b>📊 UML & Diagrams</b></a> ·
   <a href="#quick-start-windows-powershell"><b>🚀 Quick Start</b></a>
 </p>
@@ -131,16 +132,16 @@ Deploying **120 autonomous shelf-moving robots** alongside **200 human pickers**
 
 ---
 
-## SEPM Deliverables (6 Standalone Word Reports)
+## SEPM Deliverables (6 Standalone Word & PDF Reports)
 
-| # | Deliverable | Standalone Word (`.docx`) | Markdown Source | Linked Code Module |
-|---|---|---|---|---|
-| 1 | **Estimation Report** | [01_BinBot_Estimation_Report.docx](docs/case-study-22/docx/01_BinBot_Estimation_Report.docx) | [01-estimation-report.md](docs/case-study-22/01-estimation-report.md) | [`src/core/cocomo.js`](src/core/cocomo.js) |
-| 2 | **SRS** | [02_BinBot_SRS.docx](docs/case-study-22/docx/02_BinBot_SRS.docx) | [02-srs.md](docs/case-study-22/02-srs.md) | [`src/core/safetyMonitor.js`](src/core/safetyMonitor.js) |
-| 3 | **Design Pack (UML & Locking)** | [03_BinBot_Design_Pack.docx](docs/case-study-22/docx/03_BinBot_Design_Pack.docx) | [03-design-pack.md](docs/case-study-22/03-design-pack.md) | [`src/core/aisleLockManager.js`](src/core/aisleLockManager.js) |
-| 4 | **Test Design & QA** | [04_BinBot_Test_Design.docx](docs/case-study-22/docx/04_BinBot_Test_Design.docx) | [04-test-design.md](docs/case-study-22/04-test-design.md) | [`src/core/robotStateMachine.js`](src/core/robotStateMachine.js) |
-| 5 | **Risk Register & RMMM** | [05_BinBot_Risk_Register.docx](docs/case-study-22/docx/05_BinBot_Risk_Register.docx) | [05-risk-register.md](docs/case-study-22/05-risk-register.md) | [`src/core/fleetCoordinator.js`](src/core/fleetCoordinator.js) |
-| 6 | **Commissioning Plan** | [06_BinBot_Commissioning_Plan.docx](docs/case-study-22/docx/06_BinBot_Commissioning_Plan.docx) | [06-commissioning-plan.md](docs/case-study-22/06-commissioning-plan.md) | [`src/ui/components/binbotPanel.js`](src/ui/components/binbotPanel.js) |
+| # | Deliverable | Word (`.docx`) | PDF (`.pdf`) | Markdown | Linked Code |
+|---|---|---|---|---|---|
+| 1 | **Estimation Report** | [01_Estimation.docx](docs/case-study-22/docx/01_BinBot_Estimation_Report.docx) | [01_Estimation.pdf](docs/case-study-22/pdf/01_BinBot_Estimation_Report.pdf) | [01-estimation-report.md](docs/case-study-22/01-estimation-report.md) | [`cocomo.js`](src/core/cocomo.js) |
+| 2 | **SRS** | [02_SRS.docx](docs/case-study-22/docx/02_BinBot_SRS.docx) | [02_SRS.pdf](docs/case-study-22/pdf/02_BinBot_SRS.pdf) | [02-srs.md](docs/case-study-22/02-srs.md) | [`safetyMonitor.js`](src/core/safetyMonitor.js) |
+| 3 | **Design Pack (UML)** | [03_Design_Pack.docx](docs/case-study-22/docx/03_BinBot_Design_Pack.docx) | [03_Design_Pack.pdf](docs/case-study-22/pdf/03_BinBot_Design_Pack.pdf) | [03-design-pack.md](docs/case-study-22/03-design-pack.md) | [`aisleLockManager.js`](src/core/aisleLockManager.js) |
+| 4 | **Test Design & QA** | [04_Test_Design.docx](docs/case-study-22/docx/04_BinBot_Test_Design.docx) | [04_Test_Design.pdf](docs/case-study-22/pdf/04_BinBot_Test_Design.pdf) | [04-test-design.md](docs/case-study-22/04-test-design.md) | [`robotStateMachine.js`](src/core/robotStateMachine.js) |
+| 5 | **Risk Register** | [05_Risk_Register.docx](docs/case-study-22/docx/05_BinBot_Risk_Register.docx) | [05_Risk_Register.pdf](docs/case-study-22/pdf/05_BinBot_Risk_Register.pdf) | [05-risk-register.md](docs/case-study-22/05-risk-register.md) | [`fleetCoordinator.js`](src/core/fleetCoordinator.js) |
+| 6 | **Commissioning Plan** | [06_Commissioning.docx](docs/case-study-22/docx/06_BinBot_Commissioning_Plan.docx) | [06_Commissioning.pdf](docs/case-study-22/pdf/06_BinBot_Commissioning_Plan.pdf) | [06-commissioning-plan.md](docs/case-study-22/06-commissioning-plan.md) | [`binbotPanel.js`](src/ui/components/binbotPanel.js) |
 
 ---
 
