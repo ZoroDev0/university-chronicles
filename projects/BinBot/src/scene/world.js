@@ -14,6 +14,7 @@ import { createTruck } from './models/truck.js'
 import { createForklift } from './models/forklift.js'
 import { createPallet } from './models/pallet.js'
 import { createCharger, createMapPin, createGlowDisc } from './models/props.js'
+import { createHumanPicker, createBinBotRobot } from './models/actors.js'
 
 // Flat pick slab over the bay: trucks / forklifts standing in the bay still win the raycast.
 const DOCK_VOLUME = { width: BAY.w, height: 0.8 }
@@ -130,6 +131,81 @@ export function createWorld(app) {
     entities.add(tag(vol, 'dock', d.id))
   }
 
+  // ── 3D Human Pickers & BinBot Shelf-Moving Robots (live 400 mm safety crossing demo) ───────
+  const floorActors = new THREE.Group()
+  floorActors.name = 'binbot_floor_actors'
+  root.add(floorActors)
+
+  const humanActors = []
+  const robotActors = []
+  const ACTOR_SCALE = FORKLIFT_SCALE * 0.92
+
+  for (const siteId of SITE_IDS) {
+    const L = siteLayout(siteId)
+    const anchorIds = Object.keys(L.dockAnchors ?? {})
+    if (!anchorIds.length) continue
+
+    let ax = 0, az = 0, nx = 0, nz = 0
+    for (const id of anchorIds) {
+      ax += L.dockAnchors[id].x
+      az += L.dockAnchors[id].z
+      nx += L.dockNormals[id].x
+      nz += L.dockNormals[id].z
+    }
+    ax /= anchorIds.length
+    az /= anchorIds.length
+    const nLen = Math.hypot(nx, nz) || 1
+    nx /= nLen
+    nz /= nLen
+    const tx = -nz
+    const tz = nx
+
+    const cx = ax + nx * 11.5
+    const cz = az + nz * 11.5
+
+    // 3 Human Pickers walking along the pedestrian walkway (high-vis vests + hard hats)
+    for (let i = 0; i < 3; i++) {
+      const mesh = createHumanPicker({ vestTone: i % 2 === 0 ? 'yellow' : 'orange' })
+      mesh.scale.setScalar(ACTOR_SCALE)
+      floorActors.add(mesh)
+      const laneOffset = (i - 1) * 3.4
+      humanActors.push({
+        siteId,
+        mesh,
+        originX: cx + nx * laneOffset,
+        originZ: cz + nz * laneOffset,
+        dirX: tx,
+        dirZ: tz,
+        span: 13 + i * 2.5,
+        speed: 1.55 + i * 0.22,
+        phase: i * 2.1,
+        posX: cx,
+        posZ: cz,
+      })
+    }
+
+    // 3 BinBot Shelf-Moving Robots crossing perpendicular to the human walkway
+    for (let i = 0; i < 3; i++) {
+      const mesh = createBinBotRobot({ carryingPod: true })
+      mesh.scale.setScalar(ACTOR_SCALE)
+      floorActors.add(mesh)
+      const laneOffset = (i - 1) * 6.5
+      robotActors.push({
+        siteId,
+        mesh,
+        originX: cx + tx * laneOffset,
+        originZ: cz + tz * laneOffset,
+        dirX: nx,
+        dirZ: nz,
+        span: 8.5,
+        speed: 2.35 + i * 0.18,
+        t: i * 1.9,
+        dir: i % 2 === 0 ? 1 : -1,
+        halted: false,
+      })
+    }
+  }
+
   // ── per-frame sync ──────────────────────────────────────────────────────────────────────────
   const last = new Map()   // entity id → last synced {x, z}
 
@@ -229,6 +305,49 @@ export function createWorld(app) {
         glow.material.opacity = 0.28 + 0.3 * pulse
         if (led) led.material.emissiveIntensity = 0.9 + 1.2 * pulse
       } else if (led) led.material.emissiveIntensity = 1.4
+    }
+
+    // Animate 3D Human Pickers along walkways
+    for (const h of humanActors) {
+      h.phase += dt * h.speed
+      const s = Math.sin(h.phase * 0.45)
+      const travel = s * h.span
+      const forward = Math.cos(h.phase * 0.45) >= 0 ? 1 : -1
+      h.posX = h.originX + h.dirX * travel
+      h.posZ = h.originZ + h.dirZ * travel
+      h.mesh.position.set(h.posX, 0, h.posZ)
+      h.mesh.rotation.y = Math.atan2(h.dirX * forward, h.dirZ * forward)
+      h.mesh.userData.animateWalk?.(h.phase * 4.2)
+    }
+
+    // Animate 3D BinBot Robots with live 400 mm human-crossing safety halt
+    for (const r of robotActors) {
+      r.mesh.userData.spinLidar?.(dt)
+      const px = r.originX + r.dirX * r.t
+      const pz = r.originZ + r.dirZ * r.t
+
+      let humanNear = false
+      for (const h of humanActors) {
+        if (h.siteId !== r.siteId) continue
+        if (Math.hypot(h.posX - px, h.posZ - pz) < 4.6) {
+          humanNear = true
+          break
+        }
+      }
+
+      if (humanNear !== r.halted) {
+        r.halted = humanNear
+        r.mesh.userData.setSafetyState?.(r.halted)
+      }
+
+      if (!r.halted) {
+        r.t += dt * r.speed * r.dir
+        if (r.t > r.span) { r.t = r.span; r.dir = -1 }
+        else if (r.t < -r.span) { r.t = -r.span; r.dir = 1 }
+      }
+
+      r.mesh.position.set(r.originX + r.dirX * r.t, 0, r.originZ + r.dirZ * r.t)
+      r.mesh.rotation.y = Math.atan2(r.dirX * r.dir, r.dirZ * r.dir)
     }
 
     env.update(dt, elapsed)
