@@ -13,16 +13,16 @@ export function mountBinBotPanel(root, fleet) {
   const cocomoData = compareBinBotCocomo(38)
 
   root.innerHTML = `
-    <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px;">
+    <div style="display:flex; justify-content:flex-start; align-items:center; gap:8px;">
+      <button class="bb-fab" type="button" id="bb-toggle">
+        <span class="bb-fab__dot" id="bb-fab-dot"></span>
+        <span>BinBot · CS-22</span>
+      </button>
       <div class="bb-legend" title="3D Floor Actor Legend">
         <span><i class="bb-ldot bb-ldot--human"></i>Human Picker</span>
         <span><i class="bb-ldot bb-ldot--bot"></i>BinBot AMR</span>
         <span><i class="bb-ldot bb-ldot--halt"></i>400mm Halt</span>
       </div>
-      <button class="bb-fab" type="button" id="bb-toggle">
-        <span class="bb-fab__dot" id="bb-fab-dot"></span>
-        <span>BinBot · CS-22</span>
-      </button>
     </div>
     <div class="bb-drawer" id="bb-drawer" hidden>
       <div class="bb-head">

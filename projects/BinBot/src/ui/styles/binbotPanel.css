@@ -2,8 +2,8 @@
 
 #wt-binbot {
   position: fixed;
-  top: 76px;
-  right: 20px;
+  top: 158px;
+  left: 20px;
   z-index: 45;
   pointer-events: none;
   font-family: 'Inter', system-ui, sans-serif;
