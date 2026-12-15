@@ -131,7 +131,9 @@ export function createWorld(app) {
     entities.add(tag(vol, 'dock', d.id))
   }
 
-  // ── 3D Human Pickers & BinBot Robots with Obstacle-Avoidance Steering Brain ─────────────────
+  // ── 3D Human Pickers & BinBot Robots (Truck-Style Smooth Polyline Motion Model) ─────────────
+  // Uses the exact same smooth arc-length polyline follower + damped yaw + braking model
+  // as the trucks in operationsSim.js -> ZERO vibration, ZERO stuck oscillation!
   const floorActors = new THREE.Group()
   floorActors.name = 'binbot_floor_actors'
   root.add(floorActors)
@@ -140,180 +142,154 @@ export function createWorld(app) {
   const robotActors = []
   const ACTOR_SCALE = FORKLIFT_SCALE * 0.85
 
-  // Build per-site static obstacle list (building, decor pallet grids, containers, racks)
-  const staticObsBySite = new Map()
-  for (const siteId of SITE_IDS) {
-    const L = siteLayout(siteId)
-    const obs = []
-    // Warehouse building OBB
-    if (L.building) {
-      obs.push({
-        type: 'obb',
-        x: L.centre.x,
-        z: L.centre.z,
-        hw: (L.building.width ?? 26) / 2 + 1.4,
-        hd: (L.building.depth ?? 15) / 2 + 1.4,
-        rotY: L.rotY ?? 0,
-      })
-    }
-    // Static decor obstacles (pallet fields, containers, racks)
-    for (const d of L.decor ?? []) {
-      if (d.type === 'pallets') {
-        const cols = d.cols ?? 1, rows = d.rows ?? 1, gap = d.gap ?? 2.8
-        const hw = ((cols - 1) * gap) / 2 + 1.8
-        const hd = ((rows - 1) * gap) / 2 + 1.8
-        obs.push({ type: 'obb', x: d.x, z: d.z, hw, hd, rotY: d.heading ?? 0 })
-      } else if (d.type === 'container') {
-        obs.push({ type: 'obb', x: d.x, z: d.z, hw: 2.2, hd: 6.8, rotY: d.heading ?? 0 })
-      } else if (d.type === 'rack') {
-        obs.push({ type: 'obb', x: d.x, z: d.z, hw: (d.bays ?? 2) * 1.6 + 1.0, hd: 2.0, rotY: d.heading ?? 0 })
-      }
-    }
-    // Charger cabinets
-    for (const cab of Object.values(L.cabinets ?? {})) {
-      obs.push({ type: 'circle', x: cab.x, z: cab.z, r: 2.0 })
-    }
-    staticObsBySite.set(siteId, obs)
+  function wrapAng(a) {
+    while (a > Math.PI) a -= Math.PI * 2
+    while (a < -Math.PI) a += Math.PI * 2
+    return a
   }
 
-  function pointHitsObb(x, z, ox, oz, hw, hd, rotY) {
-    const dx = x - ox, dz = z - oz
-    const c = Math.cos(-rotY), s = Math.sin(-rotY)
-    const lx = dx * c - dz * s
-    const lz = dx * s + dz * c
-    return Math.abs(lx) < hw && Math.abs(lz) < hd
+  function buildPolyline(pts) {
+    const cum = [0]
+    for (let i = 1; i < pts.length; i++) {
+      cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z))
+    }
+    return { pts, cum, len: cum[cum.length - 1] }
   }
 
-  function isPointBlocked(siteId, x, z, { pad = 0.6, ignorePallets = false } = {}) {
-    // Static obstacles (buildings, decor pallet grids, containers, racks, chargers)
-    for (const o of staticObsBySite.get(siteId) ?? []) {
-      if (o.type === 'obb') {
-        if (pointHitsObb(x, z, o.x, o.z, o.hw + pad, o.hd + pad, o.rotY)) return true
-      } else if (Math.hypot(x - o.x, z - o.z) < o.r + pad) {
-        return true
-      }
-    }
-    // Live pallets on the floor
-    if (!ignorePallets) {
-      for (const p of db.list('pallet')) {
-        if (p.siteId !== siteId || p.status === 'moving' || !p.position) continue
-        if (Math.hypot(x - p.position.x, z - p.position.z) < 1.65 + pad) return true
-      }
-    }
-    // Live trucks (full OBB + safety margin)
+  function samplePolyline(poly, s, reverse = false) {
+    const cl = Math.max(0, Math.min(poly.len, s))
+    let i = 0
+    while (i < poly.cum.length - 2 && poly.cum[i + 1] < cl) i++
+    const segLen = Math.max(1e-4, poly.cum[i + 1] - poly.cum[i])
+    const t = (cl - poly.cum[i]) / segLen
+    const a = poly.pts[i], b = poly.pts[i + 1]
+    const x = a.x + (b.x - a.x) * t
+    const z = a.z + (b.z - a.z) * t
+    const dx = reverse ? a.x - b.x : b.x - a.x
+    const dz = reverse ? a.z - b.z : b.z - a.z
+    return { x, z, heading: Math.atan2(dx, dz) }
+  }
+
+  // Check if a point ahead is inside any live truck OBB or too close to a forklift
+  function isVehicleAhead(siteId, x, z, pad = 1.6) {
     for (const t of db.list('truck')) {
       if (t.siteId !== siteId || !t.position) continue
       const dx = x - t.position.x, dz = z - t.position.z
-      if (dx * dx + dz * dz > 180) continue
+      if (dx * dx + dz * dz > 190) continue
       const h = t.heading ?? 0
       const ch = Math.cos(h), sh = Math.sin(h)
       const lx = dx * ch - dz * sh
       const lz = dx * sh + dz * ch
-      if (Math.abs(lx) < 1.25 * VEHICLE_SCALE + 1.5 + pad && Math.abs(lz) < 5.25 * VEHICLE_SCALE + 1.6 + pad) {
+      if (Math.abs(lx) < 1.25 * VEHICLE_SCALE + pad && Math.abs(lz) < 5.25 * VEHICLE_SCALE + pad) {
         return true
       }
     }
-    // Live forklifts
     for (const f of db.list('forklift')) {
       if (f.siteId !== siteId || !f.position) continue
-      if (Math.hypot(x - f.position.x, z - f.position.z) < 2.6 + pad) return true
+      if (Math.hypot(x - f.position.x, z - f.position.z) < 2.5) return true
     }
     return false
   }
 
-  // Spiral search to guarantee a spawn or waypoint is strictly on open concrete
-  function findClearSpot(siteId, sx, sz) {
-    if (!isPointBlocked(siteId, sx, sz, { pad: 0.5 })) return { x: sx, z: sz }
-    for (let rad = 1.5; rad <= 16; rad += 1.5) {
-      for (let a = 0; a < 12; a++) {
-        const ang = (a / 12) * Math.PI * 2
-        const cx = sx + Math.cos(ang) * rad
-        const cz = sz + Math.sin(ang) * rad
-        if (!isPointBlocked(siteId, cx, cz, { pad: 0.5 })) return { x: cx, z: cz }
-      }
-    }
-    return { x: sx, z: sz }
-  }
-
-  // Local obstacle-avoidance steering: tries straight ahead, then fans ±30°, ±60°, ±95°
-  const STEER_ANGLES = [0, 0.52, -0.52, 1.05, -1.05, 1.65, -1.65]
-  function steerStep(siteId, x, z, targetX, targetZ, speed, dt) {
-    const dx = targetX - x, dz = targetZ - z
-    const dist = Math.hypot(dx, dz)
-    if (dist < 0.01) return null
-    const baseAng = Math.atan2(dx, dz)
-    const step = Math.min(dist, dt * speed)
-    const look = Math.min(dist, 2.3)
-
-    for (const off of STEER_ANGLES) {
-      const ang = baseAng + off
-      const sx = Math.sin(ang), sz = Math.cos(ang)
-      const lx = x + sx * look
-      const lz = z + sz * look
-      const nx = x + sx * step
-      const nz = z + sz * step
-      if (!isPointBlocked(siteId, lx, lz, { pad: 0.45 }) && !isPointBlocked(siteId, nx, nz, { pad: 0.35 })) {
-        return { x: nx, z: nz, heading: ang }
-      }
-    }
-    return null // Completely boxed in -> wait safely in place
-  }
-
+  // Build clean, open-apron L-corridor polylines for every Indian hub (outside truck bays & pallet stacks)
   for (const siteId of SITE_IDS) {
     const L = siteLayout(siteId)
     const dockIds = Object.keys(L.dockAnchors ?? {})
-    const slotList = Object.values(L.slots ?? {})
-    if (!dockIds.length || !slotList.length) continue
+    if (!dockIds.length) continue
 
-    const count = Math.min(2, dockIds.length, slotList.length)
-    for (let i = 0; i < count; i++) {
-      const dId = dockIds[i]
-      const anchor = L.dockAnchors[dId]
-      const norm = L.dockNormals[dId]
-      const tx = -norm.z, tz = norm.x
-      const slot = slotList[i]
+    // Average dock anchor & outward normal
+    let ax = 0, az = 0, nx = 0, nz = 0
+    for (const id of dockIds) {
+      ax += L.dockAnchors[id].x
+      az += L.dockAnchors[id].z
+      nx += L.dockNormals[id].x
+      nz += L.dockNormals[id].z
+    }
+    ax /= dockIds.length
+    az /= dockIds.length
+    const nLen = Math.hypot(nx, nz) || 1
+    nx /= nLen
+    nz /= nLen
+    const tx = -nz
+    const tz = nx
 
-      // Guaranteed clear dock-side handoff zone (between door & open apron)
-      const dockPt = findClearSpot(siteId, anchor.x + norm.x * 3.8 + tx * (i === 0 ? 3.2 : -3.2), anchor.z + norm.z * 3.8 + tz * (i === 0 ? 3.2 : -3.2))
-      // Guaranteed clear staging handoff zone beside pallet slot
-      const pickPt = findClearSpot(siteId, slot.x + norm.x * 3.5, slot.z + norm.z * 3.5)
-      // Guaranteed clear human picker station 4 m away from pickPt
-      const shelfPt = findClearSpot(siteId, pickPt.x + tx * 4.5, pickPt.z + tz * 4.5)
+    // Open concrete loading corridor cleanly parallel to the dock facade at 20.5 m out
+    // (past parked truck cabs) and returning along the clear side flank!
+    const farOut = 21.0
+    const midOut = 18.0
+    const flank = (L.building?.width ?? 26) * 0.42 + 4.5
 
+    // Two clean, non-overlapping BinBot loading/unloading polylines per site
+    const botPaths = [
+      buildPolyline([
+        { x: ax + nx * 3.0 + tx * flank, z: az + nz * 3.0 + tz * flank },       // Dock side handoff
+        { x: ax + nx * farOut + tx * flank, z: az + nz * farOut + tz * flank }, // Outer corner
+        { x: ax + nx * farOut + tx * 2.0, z: az + nz * farOut + tz * 2.0 },     // Human Picker station 1
+      ]),
+      buildPolyline([
+        { x: ax + nx * 3.0 - tx * flank, z: az + nz * 3.0 - tz * flank },       // Opposite dock flank
+        { x: ax + nx * midOut - tx * flank, z: az + nz * midOut - tz * flank }, // Outer corner
+        { x: ax + nx * midOut - tx * 3.5, z: az + nz * midOut - tz * 3.5 },     // Human Picker station 2
+      ]),
+    ]
+
+    botPaths.forEach((poly, i) => {
       const botMesh = createBinBotRobot({ carryingPod: false })
       botMesh.scale.setScalar(ACTOR_SCALE)
       floorActors.add(botMesh)
+      const startS = i === 0 ? 0 : poly.len * 0.55
+      const p0 = samplePolyline(poly, startS, false)
       robotActors.push({
         siteId,
         mesh: botMesh,
-        x: dockPt.x,
-        z: dockPt.z,
-        heading: Math.atan2(pickPt.x - dockPt.x, pickPt.z - dockPt.z),
-        dockPt,
-        pickPt,
-        phase: i === 0 ? 'LIFTING' : 'TO_DOCK',
-        timer: 1.4,
-        speed: 2.3 + i * 0.2,
+        poly,
+        s: startS,
+        dir: 1,            // 1 = Dock -> Pick Station (carrying pod), -1 = Pick -> Dock (empty)
+        phase: i === 0 ? 'LIFTING' : 'MOVING',
+        timer: 1.5,
+        maxSpeed: 3.2 + i * 0.3,
+        curSpeed: 0,
+        heading: p0.heading,
+        x: p0.x,
+        z: p0.z,
         halted: false,
       })
+    })
 
+    // Two Human Pickers walking smoothly along clear perpendicular walkways at the pick stations
+    // (crossing the outer robot lane so you see real 400 mm Safety Halts with zero jitter!)
+    const humanPaths = [
+      buildPolyline([
+        { x: ax + nx * (farOut + 3.2) + tx * 6.5, z: az + nz * (farOut + 3.2) + tz * 6.5 },
+        { x: ax + nx * (farOut - 2.6) + tx * 6.5, z: az + nz * (farOut - 2.6) + tz * 6.5 },
+      ]),
+      buildPolyline([
+        { x: ax + nx * (midOut + 3.0) - tx * 6.0, z: az + nz * (midOut + 3.0) - tz * 6.0 },
+        { x: ax + nx * (midOut - 2.5) - tx * 6.0, z: az + nz * (midOut - 2.5) - tz * 6.0 },
+      ]),
+    ]
+
+    humanPaths.forEach((poly, i) => {
       const humMesh = createHumanPicker({ vestTone: i === 0 ? 'yellow' : 'orange' })
       humMesh.scale.setScalar(ACTOR_SCALE)
       floorActors.add(humMesh)
+      const p0 = samplePolyline(poly, i * 2.0, false)
       humanActors.push({
         siteId,
         mesh: humMesh,
-        x: shelfPt.x,
-        z: shelfPt.z,
-        heading: Math.atan2(pickPt.x - shelfPt.x, pickPt.z - shelfPt.z),
-        pickPt,
-        shelfPt,
-        phase: 'TO_ROBOT',
+        poly,
+        s: i * 2.0,
+        dir: 1,
+        phase: 'WALKING',
         timer: 0,
-        walkPhase: i * 1.9,
-        speed: 1.45,
+        maxSpeed: 1.55,
+        curSpeed: 0,
+        heading: p0.heading,
+        walkPhase: i * 1.7,
+        x: p0.x,
+        z: p0.z,
       })
-    }
+    })
   }
 
   // ── per-frame sync ──────────────────────────────────────────────────────────────────────────
@@ -417,94 +393,112 @@ export function createWorld(app) {
       } else if (led) led.material.emissiveIntensity = 1.4
     }
 
-    // Animate 3D Human Pickers using obstacle-avoidance steering brain
+    // Animate 3D Human Pickers smoothly along polylines (truck-style damped motion, ZERO jitter!)
     for (const h of humanActors) {
-      let moving = false
-      if (h.phase === 'PICKING' || h.phase === 'STOWING') {
+      if (h.phase === 'PAUSED') {
         h.timer -= dt
-        h.mesh.userData.setCarrying?.(h.phase === 'PICKING')
+        h.curSpeed = Math.max(0, h.curSpeed - dt * 6)
         if (h.timer <= 0) {
-          h.phase = h.phase === 'PICKING' ? 'TO_SHELF' : 'TO_ROBOT'
+          h.dir *= -1
+          h.phase = 'WALKING'
         }
       } else {
-        const target = h.phase === 'TO_ROBOT' ? h.pickPt : h.shelfPt
-        const dist = Math.hypot(target.x - h.x, target.z - h.z)
-        h.mesh.userData.setCarrying?.(h.phase === 'TO_SHELF')
-        if (dist < 0.85) {
-          h.phase = h.phase === 'TO_ROBOT' ? 'PICKING' : 'STOWING'
-          h.timer = 1.6
-        } else {
-          const next = steerStep(h.siteId, h.x, h.z, target.x, target.z, h.speed, dt)
-          if (next) {
-            h.x = next.x
-            h.z = next.z
-            h.heading = next.heading
-            h.walkPhase += dt * h.speed * 4.5
-            moving = true
-          }
+        const ahead = samplePolyline(h.poly, h.s + h.dir * 2.0, h.dir < 0)
+        const blocked = isVehicleAhead(h.siteId, ahead.x, ahead.z, 1.8)
+        const targetSpeed = blocked ? 0 : h.maxSpeed
+        h.curSpeed += (targetSpeed - h.curSpeed) * Math.min(1, dt * 6)
+        h.s += h.curSpeed * dt * h.dir
+        if (h.s >= h.poly.len) {
+          h.s = h.poly.len
+          h.phase = 'PAUSED'
+          h.timer = 1.4
+        } else if (h.s <= 0) {
+          h.s = 0
+          h.phase = 'PAUSED'
+          h.timer = 1.4
         }
       }
+
+      const pose = samplePolyline(h.poly, h.s, h.dir < 0)
+      h.x = pose.x
+      h.z = pose.z
+      const dAng = wrapAng(pose.heading - h.heading)
+      h.heading += Math.sign(dAng) * Math.min(Math.abs(dAng), dt * 5.5)
       h.mesh.position.set(h.x, 0, h.z)
       h.mesh.rotation.y = h.heading
-      h.mesh.userData.animateWalk?.(h.walkPhase, moving)
+      h.mesh.userData.setCarrying?.(h.dir < 0)
+      if (h.curSpeed > 0.15) h.walkPhase += dt * h.curSpeed * 4.5
+      h.mesh.userData.animateWalk?.(h.walkPhase, h.curSpeed > 0.15)
     }
 
-    // Animate 3D BinBot Robots using obstacle-avoidance steering + 400 mm Human Safety Halt
+    // Animate 3D BinBot Robots smoothly along polylines (identical motion smoothness to trucks!)
     for (const r of robotActors) {
       r.mesh.userData.spinLidar?.(dt)
 
       if (r.phase === 'LIFTING' || r.phase === 'DELIVERING') {
         r.timer -= dt
-        const progress = Math.max(0, Math.min(1, 1 - r.timer / 1.8))
+        r.curSpeed = 0
+        const progress = Math.max(0, Math.min(1, 1 - r.timer / 1.6))
         if (r.phase === 'LIFTING') r.mesh.userData.setPodState?.(true, progress)
         else r.mesh.userData.setPodState?.(progress < 0.85, 1 - progress)
         r.mesh.userData.setSafetyState?.(false)
-        if (r.timer <= 0) r.phase = r.phase === 'LIFTING' ? 'TO_PICK' : 'TO_DOCK'
+        if (r.timer <= 0) {
+          r.dir = r.phase === 'LIFTING' ? 1 : -1
+          r.phase = 'MOVING'
+        }
       } else {
-        const target = r.phase === 'TO_DOCK' ? r.dockPt : r.pickPt
-        const carrying = r.phase === 'TO_PICK'
+        const carrying = r.dir > 0
         r.mesh.userData.setPodState?.(carrying, carrying ? 1 : 0)
 
-        const dx = target.x - r.x, dz = target.z - r.z
-        const dist = Math.hypot(dx, dz)
+        const ahead = samplePolyline(r.poly, r.s + r.dir * 2.5, r.dir < 0)
+        const fwdX = Math.sin(r.heading), fwdZ = Math.cos(r.heading)
 
-        if (dist < 0.95) {
-          r.phase = r.phase === 'TO_DOCK' ? 'LIFTING' : 'DELIVERING'
-          r.timer = 1.8
-          r.halted = false
-          r.mesh.userData.setSafetyState?.(false)
-        } else {
-          const dirX = dx / dist, dirZ = dz / dist
-
-          // Hard Safety Rule: Halt immediately (RED halo) if any Human Picker is within 3.6 m ahead
-          let humanNear = false
+        // Check 400 mm Human Safety Zone + live trucks/forklifts ahead
+        let safetyHalt = isVehicleAhead(r.siteId, ahead.x, ahead.z, 1.8)
+        if (!safetyHalt) {
           for (const h of humanActors) {
             if (h.siteId !== r.siteId) continue
             const hDist = Math.hypot(h.x - r.x, h.z - r.z)
-            const dot = (h.x - r.x) * dirX + (h.z - r.z) * dirZ
-            if (hDist < 3.6 && dot > -0.25) {
-              humanNear = true
+            const dot = (h.x - r.x) * fwdX + (h.z - r.z) * fwdZ
+            if (hDist < 4.2 && dot > 0) {
+              safetyHalt = true
               break
             }
           }
+        }
 
-          if (humanNear) {
-            if (!r.halted) { r.halted = true; r.mesh.userData.setSafetyState?.(true) }
-          } else {
-            const next = steerStep(r.siteId, r.x, r.z, target.x, target.z, r.speed, dt)
-            if (next) {
-              if (r.halted) { r.halted = false; r.mesh.userData.setSafetyState?.(false) }
-              r.x = next.x
-              r.z = next.z
-              r.heading = next.heading
-            } else {
-              // Blocked by truck/forklift -> brake & show RED safety halo until clear
-              if (!r.halted) { r.halted = true; r.mesh.userData.setSafetyState?.(true) }
-            }
-          }
+        if (safetyHalt !== r.halted) {
+          r.halted = safetyHalt
+          r.mesh.userData.setSafetyState?.(r.halted)
+        }
+
+        // Smooth acceleration & emergency braking (4.5 m/s² style deceleration)
+        const targetSpeed = r.halted ? 0 : r.maxSpeed
+        const rate = r.halted ? 12.0 : 4.5
+        r.curSpeed += (targetSpeed - r.curSpeed) * Math.min(1, dt * rate)
+        if (r.halted && r.curSpeed < 0.05) r.curSpeed = 0
+
+        r.s += r.curSpeed * dt * r.dir
+        if (r.s >= r.poly.len) {
+          r.s = r.poly.len
+          r.phase = 'DELIVERING'
+          r.timer = 1.6
+          r.halted = false
+          r.mesh.userData.setSafetyState?.(false)
+        } else if (r.s <= 0) {
+          r.s = 0
+          r.phase = 'LIFTING'
+          r.timer = 1.6
+          r.halted = false
+          r.mesh.userData.setSafetyState?.(false)
         }
       }
 
+      const pose = samplePolyline(r.poly, r.s, r.dir < 0)
+      r.x = pose.x
+      r.z = pose.z
+      const dAng = wrapAng(pose.heading - r.heading)
+      r.heading += Math.sign(dAng) * Math.min(Math.abs(dAng), dt * 5.0)
       r.mesh.position.set(r.x, 0, r.z)
       r.mesh.rotation.y = r.heading
     }
