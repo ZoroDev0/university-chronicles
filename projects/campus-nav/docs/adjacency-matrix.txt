@@ -1,0 +1,17 @@
+CAMPUS NAV - Adjacency Matrix (7 x 7)
+Graph Type: Undirected, Unweighted
+Vertices: 7 | Edges: 8
+
+    0 1 2 3 4 5 6
+0 | 0 1 1 0 0 0 0   (Main Gate)
+1 | 1 0 0 1 1 0 0   (Administration Office)
+2 | 1 0 0 0 0 1 0   (Central Library)
+3 | 0 1 0 0 0 1 0   (Canteen)
+4 | 0 1 0 0 0 0 1   (Computer Laboratory)
+5 | 0 0 1 1 0 0 1   (Academic Block)
+6 | 0 0 0 0 1 1 0   (Auditorium)
+
+Properties:
+- Symmetric: Matrix[i][j] == Matrix[j][i]
+- Zero diagonal: Matrix[i][i] == 0 (no self-loops)
+- Space Complexity: O(V^2)

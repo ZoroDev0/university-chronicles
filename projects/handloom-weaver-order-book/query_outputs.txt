@@ -1,0 +1,601 @@
+========================================================================
+QUERY 1: Primary Business Query 1 — Yarn Issued and Fabric Received Per Weaver
+Business Question: How much yarn was issued and how much fabric was received
+                   for each weaver enrolled in the cooperative?
+SQL Concepts: CTEs (Common Table Expressions), LEFT JOIN, Pre-aggregation,
+              COALESCE, GROUP BY, Prevention of Cartesian Product
+Design Rationale: Aggregating yarn_issues and fabric_receipts in isolated CTEs
+                  before joining prevents Cartesian fanout (double-counting sums)
+                  caused by independent 1-to-many child relationships.
+========================================================================
+ member_code |     weaver_name      | membership_status | total_yarn_issued_kg | total_fabric_received_m 
+-------------+----------------------+-------------------+----------------------+-------------------------
+ MBR-001     | Arjun Meher          | ACTIVE            |               108.50 |                  375.00
+ MBR-003     | Padmanabh Das        | ACTIVE            |                64.50 |                  303.00
+ MBR-007     | Gaddam Narayana      | ACTIVE            |                52.50 |                  262.00
+ MBR-005     | Venkat Ramanaiah     | ACTIVE            |                55.50 |                  250.00
+ MBR-002     | Laxmi Priya Meher    | ACTIVE            |                83.50 |                  245.00
+ MBR-015     | Subhas Basak         | ACTIVE            |                73.00 |                  220.00
+ MBR-010     | Anand Ansari         | ACTIVE            |                53.00 |                  210.00
+ MBR-012     | Muthukumar Swami     | ACTIVE            |                59.00 |                  178.00
+ MBR-008     | Ramesh Devangan      | ACTIVE            |                48.50 |                  170.00
+ MBR-016     | Balaram Sarkar       | ACTIVE            |                20.00 |                  140.00
+ MBR-018     | Mahadev Shettar      | ACTIVE            |                44.00 |                  135.00
+ MBR-004     | Kalyani Sahoo        | ACTIVE            |                30.00 |                  100.00
+ MBR-006     | Saraswathi Chikka    | ACTIVE            |                23.50 |                   95.00
+ MBR-009     | Munna Lal Koli       | ACTIVE            |                17.00 |                   90.00
+ MBR-014     | Shanmugam Pillai     | ACTIVE            |                38.00 |                   90.00
+ MBR-023     | Dhaneshwar Kalita    | ACTIVE            |                18.00 |                   85.00
+ MBR-011     | Tahir Hussain        | ACTIVE            |                24.50 |                   80.00
+ MBR-013     | Devaki Ammal         | ACTIVE            |                25.00 |                   70.00
+ MBR-024     | Dipali Boro          | ACTIVE            |                16.00 |                   70.00
+ MBR-019     | Gangavva Pattar      | ACTIVE            |                21.00 |                   65.00
+ MBR-017     | Pranab Debnath       | ACTIVE            |                13.50 |                   45.00
+ MBR-021     | Rukmini Bai Kasat    | ACTIVE            |                15.00 |                   30.00
+ MBR-022     | Eknath Shinde-Patil  | ACTIVE            |                12.00 |                   25.00
+ MBR-020     | Chandrappa Somappa   | ACTIVE            |                 0.00 |                    0.00
+ MBR-025     | Jitendra Vankar      | ACTIVE            |                 0.00 |                    0.00
+ MBR-026     | Meghji Premji Vankar | ACTIVE            |                 0.00 |                    0.00
+ MBR-027     | Bhimji Shamji Vankar | ACTIVE            |                 0.00 |                    0.00
+ MBR-028     | Dinesh Ansari        | ACTIVE            |                 0.00 |                    0.00
+ MBR-029     | Kavita Rathore       | ACTIVE            |                 0.00 |                    0.00
+ MBR-030     | Kishore Salvi        | ACTIVE            |                 0.00 |                    0.00
+ MBR-031     | Gopal Chandra Nath   | INACTIVE          |                 0.00 |                    0.00
+ MBR-032     | Nageshwar Rao        | INACTIVE          |                 0.00 |                    0.00
+ MBR-033     | Bhupen Swargiary     | INACTIVE          |                 0.00 |                    0.00
+ MBR-034     | Maheshwar Sahu       | SUSPENDED         |                 0.00 |                    0.00
+ MBR-035     | Zameer Ahmed         | SUSPENDED         |                 0.00 |                    0.00
+(35 rows)
+
+
+========================================================================
+QUERY 2: Primary Business Query 2 — Orders Past Their Due Date
+Business Question: Which orders are currently past their contract due date,
+                   and how many days are they overdue?
+SQL Concepts: Date Arithmetic (CURRENT_DATE - due_date), Filtering (WHERE),
+              INNER JOIN, Sorting (ORDER BY DESC)
+Design Rationale: Evaluates delivery SLA compliance by excluding completed and
+                  cancelled orders, prioritising most critically delayed orders.
+========================================================================
+ order_number |              customer_name              | order_date |  due_date  | order_status | days_overdue | total_amount 
+--------------+-----------------------------------------+------------+------------+--------------+--------------+--------------
+ ORD-2026-011 | Fabindia Overseas Pvt Ltd               | 2026-08-08 | 2026-09-12 | IN_PROGRESS  |           20 |    165000.00
+ ORD-2026-012 | TRIFED (Ministry of Tribal Affairs)     | 2026-08-13 | 2026-09-17 | IN_PROGRESS  |           15 |    210000.00
+ ORD-2026-013 | Dastkar Crafts Society                  | 2026-08-18 | 2026-09-22 | IN_PROGRESS  |           10 |     94000.00
+ ORD-2026-014 | Jaypore (Aditya Birla Fashion & Retail) | 2026-08-23 | 2026-09-25 | IN_PROGRESS  |            7 |    178000.00
+ ORD-2026-015 | Reliance Trends Swadesh Handloom        | 2026-08-25 | 2026-09-27 | IN_PROGRESS  |            5 |    310000.00
+ ORD-2026-016 | Mother Earth Retail Pvt Ltd             | 2026-08-28 | 2026-09-30 | IN_PROGRESS  |            2 |    125000.00
+(6 rows)
+
+
+========================================================================
+QUERY 3: Primary Business Query 3 — Pending Payment Per Member
+Business Question: How much payment is earned, disbursed, and pending for each weaver?
+SQL Concepts: Dual CTE Pre-aggregation, Mathematical subtraction, COALESCE,
+              HAVING / WHERE filtering for pending liabilities
+Design Rationale: In our cooperative accounting model, weavers earn conversion wages
+                  based on approved yardage produced (target metered wage). Payments
+                  track disbursed funds. The pending balance is calculated cleanly
+                  without Cartesian multiplication.
+========================================================================
+ member_code |     weaver_name      | bank_account_no | total_earned_inr | total_paid_inr | pending_balance_inr 
+-------------+----------------------+-----------------+------------------+----------------+---------------------
+ MBR-018     | Mahadev Shettar      | CNRB0001122334  |         29700.00 |           0.00 |            29700.00
+ MBR-015     | Subhas Basak         | UBIN0543210987  |         48400.00 |       24000.00 |            24400.00
+ MBR-014     | Shanmugam Pillai     | IOBA0001029386  |         19800.00 |           0.00 |            19800.00
+ MBR-001     | Arjun Meher          | SBIN00014238910 |         79200.00 |       63500.00 |            15700.00
+ MBR-019     | Gangavva Pattar      | CNRB0001122335  |         14300.00 |           0.00 |            14300.00
+ MBR-017     | Pranab Debnath       | UBIN0543210989  |          9900.00 |           0.00 |             9900.00
+ MBR-016     | Balaram Sarkar       | UBIN0543210988  |         30800.00 |       21000.00 |             9800.00
+ MBR-021     | Rukmini Bai Kasat    | MAHB0000312456  |          6600.00 |           0.00 |             6600.00
+ MBR-022     | Eknath Shinde-Patil  | MAHB0000312457  |          5500.00 |           0.00 |             5500.00
+ MBR-008     | Ramesh Devangan      | CBIN02819003310 |         37400.00 |       33000.00 |             4400.00
+ MBR-004     | Kalyani Sahoo        | PUNB01928001246 |         22000.00 |       20000.00 |             2000.00
+ MBR-020     | Chandrappa Somappa   | CNRB0001122336  |             0.00 |           0.00 |                0.00
+ MBR-025     | Jitendra Vankar      | BKID0001928374  |             0.00 |           0.00 |                0.00
+ MBR-026     | Meghji Premji Vankar | BKID0001928375  |             0.00 |           0.00 |                0.00
+ MBR-027     | Bhimji Shamji Vankar | BKID0001928376  |             0.00 |           0.00 |                0.00
+ MBR-028     | Dinesh Ansari        | BARB0KOTAJH12   |             0.00 |           0.00 |                0.00
+ MBR-029     | Kavita Rathore       | BARB0KOTAJH13   |             0.00 |           0.00 |                0.00
+ MBR-030     | Kishore Salvi        | BKID0001928377  |             0.00 |           0.00 |                0.00
+ MBR-007     | Gaddam Narayana      | ANDB00004128903 |         57640.00 |       58000.00 |             -360.00
+ MBR-002     | Laxmi Priya Meher    | SBIN00014238911 |         53900.00 |       54400.00 |             -500.00
+ MBR-009     | Munna Lal Koli       | CBIN02819003311 |         19800.00 |       27000.00 |            -7200.00
+ MBR-010     | Anand Ansari         | BARB0VARANA451  |         46200.00 |       55000.00 |            -8800.00
+ MBR-011     | Tahir Hussain        | BARB0VARANA452  |         17600.00 |       28000.00 |           -10400.00
+ MBR-006     | Saraswathi Chikka    | ANDB00004128902 |         20900.00 |       31500.00 |           -10600.00
+ MBR-005     | Venkat Ramanaiah     | ANDB00004128901 |         55000.00 |       66000.00 |           -11000.00
+ MBR-024     | Dipali Boro          | SBIN0007812346  |         15400.00 |       28000.00 |           -12600.00
+ MBR-023     | Dhaneshwar Kalita    | SBIN0007812345  |         18700.00 |       32000.00 |           -13300.00
+ MBR-013     | Devaki Ammal         | IOBA0001029385  |         15400.00 |       38000.00 |           -22600.00
+ MBR-003     | Padmanabh Das        | PUNB01928001245 |         66660.00 |       91500.00 |           -24840.00
+ MBR-012     | Muthukumar Swami     | IOBA0001029384  |         39160.00 |       76000.00 |           -36840.00
+(30 rows)
+
+
+========================================================================
+QUERY 4: Primary Business Query 4 — Weavers With No Allocation This Month
+Business Question: Which active weavers received no work allocation during
+                   the current calendar month?
+SQL Concepts: NOT EXISTS, Correlated Subquery, Date Truncation (DATE_TRUNC)
+Design Rationale: The cooperative secretary uses this query at monthly planning
+                  meetings to identify underutilized artisans and distribute work
+                  equitably. NOT EXISTS performs efficiently with an anti-semi-join.
+========================================================================
+ member_id | member_code |     weaver_name      |     phone      | status | join_date  
+-----------+-------------+----------------------+----------------+--------+------------
+         1 | MBR-001     | Arjun Meher          | +91-9845012301 | ACTIVE | 2023-06-20
+         2 | MBR-002     | Laxmi Priya Meher    | +91-9845012302 | ACTIVE | 2023-08-09
+         3 | MBR-003     | Padmanabh Das        | +91-9845012303 | ACTIVE | 2024-01-26
+         4 | MBR-004     | Kalyani Sahoo        | +91-9845012304 | ACTIVE | 2024-04-15
+         5 | MBR-005     | Venkat Ramanaiah     | +91-9440192305 | ACTIVE | 2024-06-04
+         6 | MBR-006     | Saraswathi Chikka    | +91-9440192306 | ACTIVE | 2024-07-04
+         7 | MBR-007     | Gaddam Narayana      | +91-9440192307 | ACTIVE | 2024-09-02
+         8 | MBR-008     | Ramesh Devangan      | +91-9755012308 | ACTIVE | 2024-10-02
+         9 | MBR-009     | Munna Lal Koli       | +91-9755012309 | ACTIVE | 2024-11-01
+        10 | MBR-010     | Anand Ansari         | +91-9415012310 | ACTIVE | 2024-12-21
+        11 | MBR-011     | Tahir Hussain        | +91-9415012311 | ACTIVE | 2025-01-20
+        12 | MBR-012     | Muthukumar Swami     | +91-9443012312 | ACTIVE | 2025-02-09
+        13 | MBR-013     | Devaki Ammal         | +91-9443012313 | ACTIVE | 2025-03-01
+        14 | MBR-014     | Shanmugam Pillai     | +91-9443012314 | ACTIVE | 2025-03-31
+        15 | MBR-015     | Subhas Basak         | +91-9831012315 | ACTIVE | 2025-04-30
+        16 | MBR-016     | Balaram Sarkar       | +91-9831012316 | ACTIVE | 2025-05-20
+        17 | MBR-017     | Pranab Debnath       | +91-9831012317 | ACTIVE | 2025-06-19
+        18 | MBR-018     | Mahadev Shettar      | +91-9844012318 | ACTIVE | 2025-07-19
+        19 | MBR-019     | Gangavva Pattar      | +91-9844012319 | ACTIVE | 2025-08-18
+        20 | MBR-020     | Chandrappa Somappa   | +91-9844012320 | ACTIVE | 2025-09-17
+        21 | MBR-021     | Rukmini Bai Kasat    | +91-9822012321 | ACTIVE | 2025-10-17
+        22 | MBR-022     | Eknath Shinde-Patil  | +91-9822012322 | ACTIVE | 2025-11-16
+        23 | MBR-023     | Dhaneshwar Kalita    | +91-9435012323 | ACTIVE | 2025-12-06
+        24 | MBR-024     | Dipali Boro          | +91-9435012324 | ACTIVE | 2025-12-26
+        25 | MBR-025     | Jitendra Vankar      | +91-9879012325 | ACTIVE | 2026-01-25
+        26 | MBR-026     | Meghji Premji Vankar | +91-9879012326 | ACTIVE | 2026-02-24
+        27 | MBR-027     | Bhimji Shamji Vankar | +91-9879012327 | ACTIVE | 2026-03-16
+        28 | MBR-028     | Dinesh Ansari        | +91-9415012328 | ACTIVE | 2026-04-05
+        29 | MBR-029     | Kavita Rathore       | +91-9415012329 | ACTIVE | 2026-04-25
+        30 | MBR-030     | Kishore Salvi        | +91-9879012330 | ACTIVE | 2026-05-15
+(30 rows)
+
+
+========================================================================
+QUERY 5: Primary Business Query 5 — Fabric Metres Produced per Kilogram of Yarn by Order
+Business Question: How many metres of fabric were produced per kilogram of yarn, by order?
+SQL Concepts: CTEs, Safe Division with NULLIF, ROUND, INNER JOIN
+Design Rationale: Measuring metres/kg assesses loom efficiency and material wastage.
+                  NULLIF prevents fatal division-by-zero errors when yarn issues are 0.
+========================================================================
+ order_number |              customer_name               | yarn_issued_kg | fabric_received_m | metres_per_kg 
+--------------+------------------------------------------+----------------+-------------------+---------------
+ ORD-2026-010 | Khadi and Village Industries Commission  |          43.00 |            300.00 |          6.98
+ ORD-2026-003 | Boyanika (Odisha State Co-op Society)    |          17.50 |            100.00 |          5.71
+ ORD-2026-007 | Raw Mango Luxury Handlooms               |          50.50 |            270.00 |          5.35
+ ORD-2026-005 | Anokhi Heritage Textiles                 |          37.50 |            200.00 |          5.33
+ ORD-2026-002 | Central Cottage Industries Corp of India |          41.00 |            205.00 |          5.00
+ ORD-2026-008 | APCO (Andhra Pradesh Weavers Co-op)      |          52.50 |            262.00 |          4.99
+ ORD-2026-006 | Good Earth Design Studio                 |          60.00 |            278.00 |          4.63
+ ORD-2026-009 | Antaran Artisan Craft (Tata Trusts)      |          34.00 |            155.00 |          4.56
+ ORD-2026-001 | Fabindia Overseas Pvt Ltd                |          90.50 |            410.00 |          4.53
+ ORD-2026-004 | Co-optex (Tamil Nadu Handloom Weavers)   |          56.00 |            248.00 |          4.43
+ ORD-2026-013 | Dastkar Crafts Society                   |          29.50 |            105.00 |          3.56
+ ORD-2026-011 | Fabindia Overseas Pvt Ltd                |          65.00 |            200.00 |          3.08
+ ORD-2026-017 | Central Cottage Industries Corp of India |          28.50 |             75.00 |          2.63
+ ORD-2026-012 | TRIFED (Ministry of Tribal Affairs)      |          71.00 |            185.00 |          2.61
+ ORD-2026-016 | Mother Earth Retail Pvt Ltd              |          38.00 |             90.00 |          2.37
+ ORD-2026-015 | Reliance Trends Swadesh Handloom         |          36.50 |             85.00 |          2.33
+ ORD-2026-020 | Anokhi Heritage Textiles                 |          28.00 |             60.00 |          2.14
+ ORD-2026-014 | Jaypore (Aditya Birla Fashion & Retail)  |          27.00 |             55.00 |          2.04
+ ORD-2026-018 | Boyanika (Odisha State Co-op Society)    |          47.50 |             50.00 |          1.05
+ ORD-2026-019 | Co-optex (Tamil Nadu Handloom Weavers)   |          28.00 |              0.00 |          0.00
+ ORD-2026-021 | Good Earth Design Studio                 |          34.00 |              0.00 |          0.00
+(21 rows)
+
+
+========================================================================
+QUERY 6: Total Order Revenue and Line Item Count Per Customer
+Business Question: What is the total volume and value of orders per customer?
+SQL Concepts: Multiple Table INNER JOIN, Aggregation (COUNT, SUM, AVG), GROUP BY
+========================================================================
+ customer_code |              customer_name               | total_orders_placed | total_fabric_lines | total_order_value_inr | average_order_value_inr 
+---------------+------------------------------------------+---------------------+--------------------+-----------------------+-------------------------
+ CUST-005      | Co-optex (Tamil Nadu Handloom Weavers)   |                   2 |                  4 |            1200000.00 |               300000.00
+ CUST-009      | Raw Mango Luxury Handlooms               |                   2 |                  4 |            1080000.00 |               270000.00
+ CUST-002      | Central Cottage Industries Corp of India |                   2 |                  4 |             810000.00 |               202500.00
+ CUST-008      | Good Earth Design Studio                 |                   2 |                  4 |             810000.00 |               202500.00
+ CUST-001      | Fabindia Overseas Pvt Ltd                |                   3 |                  5 |             786000.00 |               157200.00
+ CUST-016      | Reliance Trends Swadesh Handloom         |                   1 |                  2 |             620000.00 |               310000.00
+ CUST-015      | Jaypore (Aditya Birla Fashion & Retail)  |                   2 |                  3 |             496000.00 |               165333.33
+ CUST-003      | TRIFED (Ministry of Tribal Affairs)      |                   1 |                  2 |             420000.00 |               210000.00
+ CUST-007      | Anokhi Heritage Textiles                 |                   2 |                  3 |             402000.00 |               134000.00
+ CUST-004      | Boyanika (Odisha State Co-op Society)    |                   2 |                  3 |             358000.00 |               119333.33
+ CUST-012      | Sasha Association for Fair Trade         |                   2 |                  2 |             145000.00 |                72500.00
+ CUST-013      | Antaran Artisan Craft (Tata Trusts)      |                   1 |                  1 |             135000.00 |               135000.00
+ CUST-017      | Mother Earth Retail Pvt Ltd              |                   1 |                  1 |             125000.00 |               125000.00
+ CUST-010      | Hantex (Kerala Apex Co-op Society)       |                   1 |                  1 |             105000.00 |               105000.00
+ CUST-006      | Dastkar Crafts Society                   |                   1 |                  1 |              94000.00 |                94000.00
+ CUST-011      | APCO (Andhra Pradesh Weavers Co-op)      |                   1 |                  1 |              89000.00 |                89000.00
+ CUST-014      | Khadi and Village Industries Commission  |                   1 |                  1 |              76000.00 |                76000.00
+ CUST-018      | Sarvodaya Ashram Handloom Trust          |                   1 |                  1 |              72000.00 |                72000.00
+(18 rows)
+
+
+========================================================================
+QUERY 7: High-Volume Raw Yarn Consumption by Yarn Variety
+Business Question: Which raw yarn types have the highest consumption and total cost?
+SQL Concepts: Aggregation (SUM, COUNT), Arithmetic multiplication, GROUP BY
+========================================================================
+  yarn_code  |             yarn_name              | cost_per_kg | issue_vouchers_count | total_quantity_issued_kg | total_material_value_inr 
+-------------+------------------------------------+-------------+----------------------+--------------------------+--------------------------
+ YRN-SLK-MUL | 20/22D Mulberry Raw Silk           |     4800.00 |                   21 |                   266.50 |               1279200.00
+ YRN-SLK-TUS | Tussar Wild Silk Reeled 35D        |     3900.00 |                    5 |                   112.00 |                436800.00
+ YRN-ZRI-GLD | Pure Metallic Zari Thread 24K Gilt |     8500.00 |                    8 |                    24.00 |                204000.00
+ YRN-SLK-ERI | Eri Spun Silk Mill-Spun 2/60Nm     |     2600.00 |                    3 |                    53.00 |                137800.00
+ YRN-COT-60  | 2/60s Combed Organic Cotton        |      380.00 |                   11 |                   240.50 |                 91390.00
+ YRN-LIN-BEL | 40 Lea Natural Belgian Linen       |     1400.00 |                    1 |                    38.00 |                 53200.00
+ YRN-COT-100 | 2/100s Superfine Cotton            |      650.00 |                    4 |                    72.50 |                 47125.00
+ YRN-COT-80  | 2/80s Giza Mercerized Cotton       |      520.00 |                    4 |                    75.00 |                 39000.00
+ YRN-BAM-COT | 40s Bamboo-Cotton Blended Yarn     |      450.00 |                    1 |                    34.00 |                 15300.00
+(9 rows)
+
+
+========================================================================
+QUERY 8: Weaver Production Capacity Ranking with HAVING Filter
+Business Question: Which master weavers have been allocated more than 200 metres?
+SQL Concepts: GROUP BY, HAVING clause with Aggregate condition, SUM, COUNT
+========================================================================
+ member_code |    weaver_name    | active_allocations_count | total_allocated_metres 
+-------------+-------------------+--------------------------+------------------------
+ MBR-001     | Arjun Meher       |                        4 |                 490.00
+ MBR-015     | Subhas Basak      |                        3 |                 440.00
+ MBR-002     | Laxmi Priya Meher |                        4 |                 390.00
+ MBR-003     | Padmanabh Das     |                        3 |                 305.00
+ MBR-005     | Venkat Ramanaiah  |                        3 |                 290.00
+ MBR-008     | Ramesh Devangan   |                        2 |                 260.00
+ MBR-012     | Muthukumar Swami  |                        3 |                 260.00
+ MBR-007     | Gaddam Narayana   |                        2 |                 250.00
+ MBR-010     | Anand Ansari      |                        3 |                 240.00
+ MBR-018     | Mahadev Shettar   |                        2 |                 220.00
+(10 rows)
+
+
+========================================================================
+QUERY 9: Order Status Tracking with Dynamic Operational Health Flags
+Business Question: Categorise every active contract into health brackets.
+SQL Concepts: CASE Expression, Date functions, Conditional logic
+========================================================================
+ order_number |              customer_name               | order_date |  due_date  |   status    | operational_health_flag 
+--------------+------------------------------------------+------------+------------+-------------+-------------------------
+ ORD-2026-001 | Fabindia Overseas Pvt Ltd                | 2026-07-04 | 2026-08-23 | COMPLETED   | FULFILLED
+ ORD-2026-002 | Central Cottage Industries Corp of India | 2026-07-09 | 2026-08-28 | COMPLETED   | FULFILLED
+ ORD-2026-003 | Boyanika (Odisha State Co-op Society)    | 2026-07-14 | 2026-09-02 | COMPLETED   | FULFILLED
+ ORD-2026-004 | Co-optex (Tamil Nadu Handloom Weavers)   | 2026-07-19 | 2026-09-07 | COMPLETED   | FULFILLED
+ ORD-2026-005 | Anokhi Heritage Textiles                 | 2026-07-24 | 2026-09-12 | COMPLETED   | FULFILLED
+ ORD-2026-011 | Fabindia Overseas Pvt Ltd                | 2026-08-08 | 2026-09-12 | IN_PROGRESS | OVERDUE (CRITICAL)
+ ORD-2026-006 | Good Earth Design Studio                 | 2026-07-29 | 2026-09-17 | COMPLETED   | FULFILLED
+ ORD-2026-012 | TRIFED (Ministry of Tribal Affairs)      | 2026-08-13 | 2026-09-17 | IN_PROGRESS | OVERDUE (CRITICAL)
+ ORD-2026-028 | Sasha Association for Fair Trade         | 2026-08-23 | 2026-09-22 | CANCELLED   | VOID
+ ORD-2026-007 | Raw Mango Luxury Handlooms               | 2026-08-03 | 2026-09-22 | COMPLETED   | FULFILLED
+ ORD-2026-013 | Dastkar Crafts Society                   | 2026-08-18 | 2026-09-22 | IN_PROGRESS | OVERDUE (CRITICAL)
+ ORD-2026-008 | APCO (Andhra Pradesh Weavers Co-op)      | 2026-08-05 | 2026-09-24 | COMPLETED   | FULFILLED
+ ORD-2026-014 | Jaypore (Aditya Birla Fashion & Retail)  | 2026-08-23 | 2026-09-25 | IN_PROGRESS | OVERDUE (CRITICAL)
+ ORD-2026-009 | Antaran Artisan Craft (Tata Trusts)      | 2026-08-08 | 2026-09-27 | COMPLETED   | FULFILLED
+ ORD-2026-015 | Reliance Trends Swadesh Handloom         | 2026-08-25 | 2026-09-27 | IN_PROGRESS | OVERDUE (CRITICAL)
+ ORD-2026-010 | Khadi and Village Industries Commission  | 2026-08-13 | 2026-09-30 | COMPLETED   | FULFILLED
+ ORD-2026-016 | Mother Earth Retail Pvt Ltd              | 2026-08-28 | 2026-09-30 | IN_PROGRESS | OVERDUE (CRITICAL)
+ ORD-2026-017 | Central Cottage Industries Corp of India | 2026-09-07 | 2026-10-17 | IN_PROGRESS | DUE SOON (ATTENTION)
+ ORD-2026-018 | Boyanika (Odisha State Co-op Society)    | 2026-09-10 | 2026-10-20 | IN_PROGRESS | ON TRACK
+ ORD-2026-019 | Co-optex (Tamil Nadu Handloom Weavers)   | 2026-09-12 | 2026-10-22 | IN_PROGRESS | ON TRACK
+ ORD-2026-020 | Anokhi Heritage Textiles                 | 2026-09-14 | 2026-10-27 | IN_PROGRESS | ON TRACK
+ ORD-2026-021 | Good Earth Design Studio                 | 2026-09-17 | 2026-11-01 | IN_PROGRESS | ON TRACK
+ ORD-2026-022 | Hantex (Kerala Apex Co-op Society)       | 2026-09-20 | 2026-11-06 | IN_PROGRESS | ON TRACK
+ ORD-2026-023 | Sasha Association for Fair Trade         | 2026-09-22 | 2026-11-11 | IN_PROGRESS | ON TRACK
+ ORD-2026-024 | Sarvodaya Ashram Handloom Trust          | 2026-09-24 | 2026-11-16 | IN_PROGRESS | ON TRACK
+ ORD-2026-025 | Fabindia Overseas Pvt Ltd                | 2026-09-29 | 2026-11-21 | PLACED      | ON TRACK
+ ORD-2026-026 | Raw Mango Luxury Handlooms               | 2026-09-30 | 2026-11-26 | PLACED      | ON TRACK
+ ORD-2026-027 | Jaypore (Aditya Birla Fashion & Retail)  | 2026-10-01 | 2026-12-01 | PLACED      | ON TRACK
+(28 rows)
+
+
+========================================================================
+QUERY 10: Inspection Quality Analysis: Defect Rate and Acceptance Ratio by Weaver
+Business Question: What is the quality acceptance vs rejection percentage for each weaver?
+SQL Concepts: CASE inside SUM (conditional aggregation), Division, Percentage formatting
+========================================================================
+ member_code |     weaver_name     | total_inspection_batches | accepted_metres | partial_metres | rejected_metres | acceptance_rate_pct 
+-------------+---------------------+--------------------------+-----------------+----------------+-----------------+---------------------
+ MBR-017     | Pranab Debnath      |                        1 |            0.00 |          45.00 |            0.00 |                 0.0
+ MBR-018     | Mahadev Shettar     |                        4 |          110.00 |          25.00 |            0.00 |                81.5
+ MBR-001     | Arjun Meher         |                        7 |          360.00 |           0.00 |           15.00 |                96.0
+ MBR-021     | Rukmini Bai Kasat   |                        1 |           30.00 |           0.00 |            0.00 |               100.0
+ MBR-003     | Padmanabh Das       |                        3 |          303.00 |           0.00 |            0.00 |               100.0
+ MBR-022     | Eknath Shinde-Patil |                        1 |           25.00 |           0.00 |            0.00 |               100.0
+ MBR-010     | Anand Ansari        |                        6 |          210.00 |           0.00 |            0.00 |               100.0
+ MBR-011     | Tahir Hussain       |                        2 |           80.00 |           0.00 |            0.00 |               100.0
+ MBR-002     | Laxmi Priya Meher   |                        3 |          245.00 |           0.00 |            0.00 |               100.0
+ MBR-019     | Gangavva Pattar     |                        2 |           65.00 |           0.00 |            0.00 |               100.0
+ MBR-008     | Ramesh Devangan     |                        2 |          170.00 |           0.00 |            0.00 |               100.0
+ MBR-007     | Gaddam Narayana     |                        3 |          262.00 |           0.00 |            0.00 |               100.0
+ MBR-013     | Devaki Ammal        |                        1 |           70.00 |           0.00 |            0.00 |               100.0
+ MBR-014     | Shanmugam Pillai    |                        1 |           90.00 |           0.00 |            0.00 |               100.0
+ MBR-012     | Muthukumar Swami    |                        4 |          178.00 |           0.00 |            0.00 |               100.0
+ MBR-016     | Balaram Sarkar      |                        1 |          140.00 |           0.00 |            0.00 |               100.0
+ MBR-023     | Dhaneshwar Kalita   |                        2 |           85.00 |           0.00 |            0.00 |               100.0
+ MBR-015     | Subhas Basak        |                        2 |          220.00 |           0.00 |            0.00 |               100.0
+ MBR-024     | Dipali Boro         |                        1 |           70.00 |           0.00 |            0.00 |               100.0
+ MBR-004     | Kalyani Sahoo       |                        2 |          100.00 |           0.00 |            0.00 |               100.0
+ MBR-006     | Saraswathi Chikka   |                        2 |           95.00 |           0.00 |            0.00 |               100.0
+ MBR-005     | Venkat Ramanaiah    |                        4 |          250.00 |           0.00 |            0.00 |               100.0
+ MBR-009     | Munna Lal Koli      |                        1 |           90.00 |           0.00 |            0.00 |               100.0
+(23 rows)
+
+
+========================================================================
+QUERY 11: Top 5 Highest-Valued Orders with Fabric Variety Breakdown
+Business Question: Which 5 orders represent the largest monetary commitments?
+SQL Concepts: Derived Table (Subquery in FROM clause), INNER JOIN, LIMIT
+========================================================================
+ order_number |             customer_name              | total_amount |             fabric_type              | required_metres | rate_per_metre | line_total 
+--------------+----------------------------------------+--------------+--------------------------------------+-----------------+----------------+------------
+ ORD-2026-004 | Co-optex (Tamil Nadu Handloom Weavers) |    320000.00 | Kanchipuram Silk Korvai Yardage      |          160.00 |        1450.00 |  232000.00
+ ORD-2026-004 | Co-optex (Tamil Nadu Handloom Weavers) |    320000.00 | Kanchipuram Heavy Zari Border Fabric |           80.00 |        1100.00 |   88000.00
+ ORD-2026-015 | Reliance Trends Swadesh Handloom       |    310000.00 | Banarasi Jangla Heavy Brocade        |          150.00 |        1400.00 |  210000.00
+ ORD-2026-015 | Reliance Trends Swadesh Handloom       |    310000.00 | Banarasi Organza Zari Sheer          |          100.00 |        1000.00 |  100000.00
+ ORD-2026-026 | Raw Mango Luxury Handlooms             |    295000.00 | Chanderi Gold Bootti Tissue Silk     |          160.00 |        1300.00 |  208000.00
+ ORD-2026-026 | Raw Mango Luxury Handlooms             |    295000.00 | Chanderi Silk-Cotton Plain Weft      |          120.00 |         725.00 |   87000.00
+ ORD-2026-019 | Co-optex (Tamil Nadu Handloom Weavers) |    280000.00 | Kanchi Silk Zari Dhoti Yardage       |          150.00 |        1200.00 |  180000.00
+ ORD-2026-019 | Co-optex (Tamil Nadu Handloom Weavers) |    280000.00 | Kanchi Plain Silk shirting           |          100.00 |        1000.00 |  100000.00
+ ORD-2026-007 | Raw Mango Luxury Handlooms             |    245000.00 | Pochampally Double Ikat Silk         |          140.00 |        1350.00 |  189000.00
+ ORD-2026-007 | Raw Mango Luxury Handlooms             |    245000.00 | Pochampally Single Ikat Cotton       |          120.00 |         466.67 |   56000.40
+(10 rows)
+
+
+========================================================================
+QUERY 12: Orders Exceeding Average Cooperative Order Value
+Business Question: Which orders have total value above the overall cooperative average?
+SQL Concepts: Scalar Subquery in WHERE clause, Aggregate AVG
+========================================================================
+ order_number |              customer_name               |   status    | total_amount | benchmark_avg_order_value 
+--------------+------------------------------------------+-------------+--------------+---------------------------
+ ORD-2026-004 | Co-optex (Tamil Nadu Handloom Weavers)   | COMPLETED   |    320000.00 |                 163821.43
+ ORD-2026-015 | Reliance Trends Swadesh Handloom         | IN_PROGRESS |    310000.00 |                 163821.43
+ ORD-2026-026 | Raw Mango Luxury Handlooms               | PLACED      |    295000.00 |                 163821.43
+ ORD-2026-019 | Co-optex (Tamil Nadu Handloom Weavers)   | IN_PROGRESS |    280000.00 |                 163821.43
+ ORD-2026-007 | Raw Mango Luxury Handlooms               | COMPLETED   |    245000.00 |                 163821.43
+ ORD-2026-021 | Good Earth Design Studio                 | IN_PROGRESS |    220000.00 |                 163821.43
+ ORD-2026-002 | Central Cottage Industries Corp of India | COMPLETED   |    215000.00 |                 163821.43
+ ORD-2026-012 | TRIFED (Ministry of Tribal Affairs)      | IN_PROGRESS |    210000.00 |                 163821.43
+ ORD-2026-017 | Central Cottage Industries Corp of India | IN_PROGRESS |    190000.00 |                 163821.43
+ ORD-2026-006 | Good Earth Design Studio                 | COMPLETED   |    185000.00 |                 163821.43
+ ORD-2026-014 | Jaypore (Aditya Birla Fashion & Retail)  | IN_PROGRESS |    178000.00 |                 163821.43
+ ORD-2026-011 | Fabindia Overseas Pvt Ltd                | IN_PROGRESS |    165000.00 |                 163821.43
+(12 rows)
+
+
+========================================================================
+QUERY 13: Weavers Who Produced More Fabric Than Cooperative Average
+Business Question: Which weavers have returned cloth yardage exceeding the peer average?
+SQL Concepts: Subquery in HAVING clause, Aggregation
+========================================================================
+ member_code |    weaver_name    | total_fabric_woven_m 
+-------------+-------------------+----------------------
+ MBR-001     | Arjun Meher       |               375.00
+ MBR-003     | Padmanabh Das     |               303.00
+ MBR-007     | Gaddam Narayana   |               262.00
+ MBR-005     | Venkat Ramanaiah  |               250.00
+ MBR-002     | Laxmi Priya Meher |               245.00
+ MBR-015     | Subhas Basak      |               220.00
+ MBR-010     | Anand Ansari      |               210.00
+ MBR-012     | Muthukumar Swami  |               178.00
+ MBR-008     | Ramesh Devangan   |               170.00
+(9 rows)
+
+
+========================================================================
+QUERY 14: Unallocated Orders or Order Lines with Pending Production Capacity
+Business Question: Are there order line items that have not yet been fully allocated?
+SQL Concepts: LEFT JOIN, IS NULL / Difference filter, Aggregate SUM
+========================================================================
+ order_number |             fabric_type              | required_metres | allocated_metres | unallocated_balance_m 
+--------------+--------------------------------------+-----------------+------------------+-----------------------
+ ORD-2026-024 | Sarvodaya Heavy Khadi Twill 40s      |          250.00 |             0.00 |                250.00
+ ORD-2026-022 | Balaramapuram Kasavu Cotton          |          240.00 |             0.00 |                240.00
+ ORD-2026-023 | Fair Trade Striped Table Linen       |          200.00 |             0.00 |                200.00
+ ORD-2026-025 | Sambalpuri Floral Bandha Silk        |          180.00 |             0.00 |                180.00
+ ORD-2026-021 | Bamboo-Cotton Herringbone Bedding    |          180.00 |             0.00 |                180.00
+ ORD-2026-026 | Chanderi Gold Bootti Tissue Silk     |          160.00 |             0.00 |                160.00
+ ORD-2026-021 | Bamboo-Cotton Botanical Dyed Cloth   |          320.00 |           170.00 |                150.00
+ ORD-2026-020 | Kota Doria Khat Checked Gossamer     |          280.00 |           150.00 |                130.00
+ ORD-2026-026 | Chanderi Silk-Cotton Plain Weft      |          120.00 |             0.00 |                120.00
+ ORD-2026-018 | Sambalpuri Fish-Motif Curtain Fabric |          120.00 |             0.00 |                120.00
+ ORD-2026-015 | Banarasi Organza Zari Sheer          |          100.00 |             0.00 |                100.00
+ ORD-2026-019 | Kanchi Plain Silk shirting           |          100.00 |             0.00 |                100.00
+ ORD-2026-017 | Pochampally Ikat Silk Shirting       |           90.00 |             0.00 |                 90.00
+ ORD-2026-027 | Patola Double Ikat Silk Yardage      |           90.00 |             0.00 |                 90.00
+ ORD-2026-020 | Kota Doria Zari Border Yardage       |           90.00 |             0.00 |                 90.00
+ ORD-2026-014 | Paithani Narali Border Fabric        |           70.00 |             0.00 |                 70.00
+(16 rows)
+
+
+========================================================================
+QUERY 15: Monthly Raw Material Distribution Trend
+Business Question: How much yarn in kilograms has been disbursed per month?
+SQL Concepts: Date Functions (DATE_TRUNC, TO_CHAR), GROUP BY, SUM
+========================================================================
+ distribution_month | total_vouchers_issued | total_yarn_weight_kg 
+--------------------+-----------------------+----------------------
+ 2026-Sep           |                     9 |               170.00
+ 2026-Aug           |                    26 |               444.00
+ 2026-Jul           |                    23 |               301.50
+(3 rows)
+
+
+========================================================================
+QUERY 16: Multi-Weaver Collaborative Orders Analysis
+Business Question: Which orders require multiple weavers working concurrently?
+SQL Concepts: Multiple Table JOIN, COUNT(DISTINCT ...), HAVING
+========================================================================
+ order_number |              customer_name               | concurrent_weavers_assigned | total_order_allocated_m 
+--------------+------------------------------------------+-----------------------------+-------------------------
+ ORD-2026-001 | Fabindia Overseas Pvt Ltd                |                           3 |                  400.00
+ ORD-2026-006 | Good Earth Design Studio                 |                           3 |                  280.00
+ ORD-2026-007 | Raw Mango Luxury Handlooms               |                           3 |                  260.00
+ ORD-2026-012 | TRIFED (Ministry of Tribal Affairs)      |                           3 |                  330.00
+ ORD-2026-002 | Central Cottage Industries Corp of India |                           2 |                  200.00
+ ORD-2026-003 | Boyanika (Odisha State Co-op Society)    |                           2 |                  100.00
+ ORD-2026-004 | Co-optex (Tamil Nadu Handloom Weavers)   |                           2 |                  240.00
+ ORD-2026-005 | Anokhi Heritage Textiles                 |                           2 |                  200.00
+ ORD-2026-008 | APCO (Andhra Pradesh Weavers Co-op)      |                           2 |                  250.00
+ ORD-2026-009 | Antaran Artisan Craft (Tata Trusts)      |                           2 |                  150.00
+ ORD-2026-010 | Khadi and Village Industries Commission  |                           2 |                  300.00
+ ORD-2026-011 | Fabindia Overseas Pvt Ltd                |                           2 |                  320.00
+ ORD-2026-013 | Dastkar Crafts Society                   |                           2 |                  200.00
+ ORD-2026-014 | Jaypore (Aditya Birla Fashion & Retail)  |                           2 |                  110.00
+ ORD-2026-015 | Reliance Trends Swadesh Handloom         |                           2 |                  150.00
+ ORD-2026-017 | Central Cottage Industries Corp of India |                           2 |                  160.00
+ ORD-2026-018 | Boyanika (Odisha State Co-op Society)    |                           2 |                  220.00
+ ORD-2026-019 | Co-optex (Tamil Nadu Handloom Weavers)   |                           2 |                  150.00
+(18 rows)
+
+
+========================================================================
+QUERY 17: Weavers Receiving Luxury Raw Materials (Mulberry Silk or Zari)
+Business Question: Which weavers have handled expensive silk or gold zari raw materials?
+SQL Concepts: Subquery with IN predicate, Distinct weaver selection
+========================================================================
+ member_code |   master_artisan    |     phone      |                          address                           
+-------------+---------------------+----------------+------------------------------------------------------------
+ MBR-003     | Padmanabh Das       | +91-9845012303 | Tigiria Road, Nuapatna, Cuttack, Odisha 754035
+ MBR-004     | Kalyani Sahoo       | +91-9845012304 | Gopalpur Craft Ward, Jajpur, Odisha 755008
+ MBR-005     | Venkat Ramanaiah    | +91-9440192305 | Bhoodan Pochampally, Yadadri Bhuvanagiri, Telangana 508284
+ MBR-006     | Saraswathi Chikka   | +91-9440192306 | Main Bazaar, Koyalagudem, Choutuppal, Telangana 508252
+ MBR-008     | Ramesh Devangan     | +91-9755012308 | Pranpur Handloom Cluster, Chanderi, Ashoknagar, MP 473446
+ MBR-009     | Munna Lal Koli      | +91-9755012309 | Fort Ward, Chanderi, Ashoknagar, MP 473446
+ MBR-010     | Anand Ansari        | +91-9415012310 | Madanpura Weavers Lane, Varanasi, UP 221001
+ MBR-011     | Tahir Hussain       | +91-9415012311 | Peeli Kothi, Sarai Mohana, Varanasi, UP 221007
+ MBR-012     | Muthukumar Swami    | +91-9443012312 | Pillayar Palayam, Kanchipuram, Tamil Nadu 631501
+ MBR-013     | Devaki Ammal        | +91-9443012313 | Nellukara Street, Kanchipuram, Tamil Nadu 631502
+ MBR-018     | Mahadev Shettar     | +91-9844012318 | Khasbag Weaver Ward, Ilkal, Bagalkot, Karnataka 587125
+ MBR-021     | Rukmini Bai Kasat   | +91-9822012321 | Nath Nagar, Paithan, Chhatrapati Sambhajinagar, MH 431107
+ MBR-022     | Eknath Shinde-Patil | +91-9822012322 | Angaonkar Galli, Yeola, Nashik, Maharashtra 423401
+(13 rows)
+
+
+========================================================================
+QUERY 18: Payment Mode Distribution and Financial Clearance Rate
+Business Question: How are member payments split across payment methods and statuses?
+SQL Concepts: GROUP BY multiple dimensions, Aggregation (SUM, COUNT)
+========================================================================
+ payment_mode  | payment_status | transaction_count | total_amount_inr | average_transaction_inr 
+---------------+----------------+-------------------+------------------+-------------------------
+ BANK_TRANSFER | PAID           |                23 |        746900.00 |                32473.91
+ BANK_TRANSFER | PARTIAL        |                11 |        147000.00 |                13363.64
+ BANK_TRANSFER | PENDING        |                10 |        115500.00 |                11550.00
+ CHEQUE        | PENDING        |                 2 |         22500.00 |                11250.00
+(4 rows)
+
+
+========================================================================
+QUERY 19: Comprehensive Cooperative Order Book Master Report
+Business Question: Full operational overview linking orders, customers, allocations,
+                   weavers, and fabric items.
+SQL Concepts: 5-Table INNER & LEFT JOIN, String Aggregation (STRING_AGG)
+========================================================================
+ order_number |              customer_name               | order_status |  due_date  |                   assigned_weavers                   | total_job_cards | total_target_metres 
+--------------+------------------------------------------+--------------+------------+------------------------------------------------------+-----------------+---------------------
+ ORD-2026-001 | Fabindia Overseas Pvt Ltd                | COMPLETED    | 2026-08-23 | Arjun Meher, Laxmi Priya Meher, Padmanabh Das        |               3 |              400.00
+ ORD-2026-002 | Central Cottage Industries Corp of India | COMPLETED    | 2026-08-28 | Anand Ansari, Tahir Hussain                          |               3 |              200.00
+ ORD-2026-003 | Boyanika (Odisha State Co-op Society)    | COMPLETED    | 2026-09-02 | Kalyani Sahoo, Padmanabh Das                         |               2 |              100.00
+ ORD-2026-004 | Co-optex (Tamil Nadu Handloom Weavers)   | COMPLETED    | 2026-09-07 | Devaki Ammal, Muthukumar Swami                       |               3 |              240.00
+ ORD-2026-005 | Anokhi Heritage Textiles                 | COMPLETED    | 2026-09-12 | Munna Lal Koli, Ramesh Devangan                      |               2 |              200.00
+ ORD-2026-011 | Fabindia Overseas Pvt Ltd                | IN_PROGRESS  | 2026-09-12 | Gangavva Pattar, Mahadev Shettar                     |               3 |              320.00
+ ORD-2026-012 | TRIFED (Ministry of Tribal Affairs)      | IN_PROGRESS  | 2026-09-17 | Arjun Meher, Kalyani Sahoo, Laxmi Priya Meher        |               3 |              330.00
+ ORD-2026-006 | Good Earth Design Studio                 | COMPLETED    | 2026-09-17 | Arjun Meher, Laxmi Priya Meher, Padmanabh Das        |               3 |              280.00
+ ORD-2026-013 | Dastkar Crafts Society                   | IN_PROGRESS  | 2026-09-22 | Pranab Debnath, Subhas Basak                         |               2 |              200.00
+ ORD-2026-007 | Raw Mango Luxury Handlooms               | COMPLETED    | 2026-09-22 | Gaddam Narayana, Saraswathi Chikka, Venkat Ramanaiah |               3 |              260.00
+ ORD-2026-028 | Sasha Association for Fair Trade         | CANCELLED    | 2026-09-22 |                                                      |               0 |                    
+ ORD-2026-008 | APCO (Andhra Pradesh Weavers Co-op)      | COMPLETED    | 2026-09-24 | Gaddam Narayana, Venkat Ramanaiah                    |               2 |              250.00
+(12 rows)
+
+
+========================================================================
+QUERY 20: Weaver Seniority and Longevity Analysis
+Business Question: How long have active weavers been with the cooperative?
+SQL Concepts: AGE(), CURRENT_DATE, Date formatting, Sorting
+========================================================================
+ member_code |     full_name     | join_date  |  membership_duration   | status 
+-------------+-------------------+------------+------------------------+--------
+ MBR-001     | Arjun Meher       | 2023-06-20 | 3 years 3 mons 12 days | ACTIVE
+ MBR-002     | Laxmi Priya Meher | 2023-08-09 | 3 years 1 mon 24 days  | ACTIVE
+ MBR-003     | Padmanabh Das     | 2024-01-26 | 2 years 8 mons 7 days  | ACTIVE
+ MBR-004     | Kalyani Sahoo     | 2024-04-15 | 2 years 5 mons 17 days | ACTIVE
+ MBR-005     | Venkat Ramanaiah  | 2024-06-04 | 2 years 3 mons 28 days | ACTIVE
+ MBR-006     | Saraswathi Chikka | 2024-07-04 | 2 years 2 mons 29 days | ACTIVE
+ MBR-007     | Gaddam Narayana   | 2024-09-02 | 2 years 1 mon          | ACTIVE
+ MBR-008     | Ramesh Devangan   | 2024-10-02 | 2 years                | ACTIVE
+ MBR-009     | Munna Lal Koli    | 2024-11-01 | 1 year 11 mons 1 day   | ACTIVE
+ MBR-010     | Anand Ansari      | 2024-12-21 | 1 year 9 mons 12 days  | ACTIVE
+(10 rows)
+
+
+========================================================================
+QUERY 21: Query Cost & Execution Plan Inspection: Overdue Orders
+SQL Concept: EXPLAIN ANALYZE for Performance Verification
+========================================================================
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=12.93..29.74 rows=112 width=366) (actual time=0.015..0.018 rows=6.00 loops=1)
+   Hash Cond: (o.customer_id = c.customer_id)
+   Buffers: shared hit=2
+   ->  Seq Scan on orders o  (cost=0.00..15.95 rows=112 width=148) (actual time=0.006..0.008 rows=6.00 loops=1)
+         Filter: (((status)::text <> ALL ('{COMPLETED,CANCELLED}'::text[])) AND (due_date < CURRENT_DATE))
+         Rows Removed by Filter: 22
+         Buffers: shared hit=1
+   ->  Hash  (cost=11.30..11.30 rows=130 width=222) (actual time=0.007..0.007 rows=18.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 10kB
+         Buffers: shared hit=1
+         ->  Seq Scan on customers c  (cost=0.00..11.30 rows=130 width=222) (actual time=0.002..0.003 rows=18.00 loops=1)
+               Buffers: shared hit=1
+ Planning Time: 0.069 ms
+ Execution Time: 0.031 ms
+(14 rows)
+
+
+========================================================================
+QUERY 22: Query Cost & Execution Plan Inspection: Weaver Production Yield
+SQL Concept: EXPLAIN ANALYZE for CTEs and Hash Join
+========================================================================
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Hash Left Join  (cost=5.32..16.87 rows=100 width=340) (actual time=0.068..0.080 rows=35.00 loops=1)
+   Hash Cond: (m.member_id = fa.member_id)
+   Buffers: shared hit=3
+   ->  Hash Left Join  (cost=2.68..13.95 rows=100 width=312) (actual time=0.040..0.048 rows=35.00 loops=1)
+         Hash Cond: (m.member_id = ya.member_id)
+         Buffers: shared hit=2
+         ->  Seq Scan on members m  (cost=0.00..11.00 rows=100 width=280) (actual time=0.004..0.006 rows=35.00 loops=1)
+               Buffers: shared hit=1
+         ->  Hash  (cost=2.39..2.39 rows=23 width=36) (actual time=0.033..0.034 rows=23.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Subquery Scan on ya  (cost=1.87..2.39 rows=23 width=36) (actual time=0.024..0.030 rows=23.00 loops=1)
+                     Buffers: shared hit=1
+                     ->  HashAggregate  (cost=1.87..2.16 rows=23 width=36) (actual time=0.024..0.028 rows=23.00 loops=1)
+                           Group Key: yarn_issues.member_id
+                           Batches: 1  Memory Usage: 32kB
+                           Buffers: shared hit=1
+                           ->  Seq Scan on yarn_issues  (cost=0.00..1.58 rows=58 width=9) (actual time=0.002..0.005 rows=58.00 loops=1)
+                                 Buffers: shared hit=1
+   ->  Hash  (cost=2.36..2.36 rows=23 width=36) (actual time=0.026..0.026 rows=23.00 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=1
+         ->  Subquery Scan on fa  (cost=1.84..2.36 rows=23 width=36) (actual time=0.018..0.024 rows=23.00 loops=1)
+               Buffers: shared hit=1
+               ->  HashAggregate  (cost=1.84..2.13 rows=23 width=36) (actual time=0.018..0.022 rows=23.00 loops=1)
+                     Group Key: fabric_receipts.member_id
+                     Batches: 1  Memory Usage: 32kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on fabric_receipts  (cost=0.00..1.56 rows=56 width=9) (actual time=0.003..0.005 rows=56.00 loops=1)
+                           Buffers: shared hit=1
+ Planning Time: 0.123 ms
+ Execution Time: 0.109 ms
+(32 rows)
+

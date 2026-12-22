@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A visually striking regex tester with live highlighting, explanations, saved patterns, and shareable URLs.">
+    <title>Regex Forge</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="backdrop backdrop-a" aria-hidden="true"></div>
+    <div class="backdrop backdrop-b" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand-block">
+                <div class="brand-mark">.*</div>
+                <div>
+                    <p class="eyebrow">Regex Tester</p>
+                    <h1>Regex Forge</h1>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="status-pill" id="status-pill">Ready</div>
+                <button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+                <button class="icon-button" id="copy-regex-btn" type="button">Copy regex</button>
+                <button class="icon-button" id="share-btn" type="button">Share</button>
+                <button class="icon-button accent" id="save-regex-btn" type="button">Save</button>
+                <button class="icon-button danger" id="clear-btn" type="button">Clear</button>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <aside class="panel column left-column">
+                <section class="card">
+                    <div class="card-head">
+                        <div>
+                            <p class="card-kicker">Pattern</p>
+                            <h2>Regex input</h2>
+                        </div>
+                        <div class="language-toggle" role="group" aria-label="Regex language mode">
+                            <button class="segmented active" type="button" data-language="javascript">JavaScript</button>
+                            <button class="segmented" type="button" data-language="python">Python-style</button>
+                        </div>
+                    </div>
+
+                    <label class="field-label" for="regex-input">Expression</label>
+                    <div class="regex-shell">
+                        <span class="slash">/</span>
+                        <input id="regex-input" class="regex-input" type="text" spellcheck="false" autocomplete="off" placeholder="\\b\\w+\\b">
+                        <span class="slash">/</span>
+                        <span id="flags-display" class="flag-readout">g</span>
+                    </div>
+
+                    <div class="flag-row" aria-label="Regex flags">
+                        <label class="flag-chip"><input id="flag-g" type="checkbox" checked><span>g</span></label>
+                        <label class="flag-chip"><input id="flag-i" type="checkbox"><span>i</span></label>
+                        <label class="flag-chip"><input id="flag-m" type="checkbox"><span>m</span></label>
+                        <label class="flag-chip"><input id="flag-s" type="checkbox"><span>s</span></label>
+                    </div>
+
+                    <div class="hint-row" id="language-note">JavaScript mode uses native RegExp semantics.</div>
+                    <div class="error-banner" id="error-banner" hidden></div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Cheat Sheet</p>
+                            <h2>Fast insert</h2>
+                        </div>
+                    </div>
+                    <div class="cheat-grid" id="cheat-sheet">
+                        <button type="button" class="cheat-btn" data-pattern="\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b" data-sample="name@example.com\nhelp@company.dev">Email</button>
+                        <button type="button" class="cheat-btn" data-pattern="(?:\\+?1[-.\\s]?)?(?:\\(?\\d{3}\\)?[-.\\s]?)\\d{3}[-.\\s]?\\d{4}" data-sample="(555) 123-4567\n+1 555 987 1234">Phone</button>
+                        <button type="button" class="cheat-btn" data-pattern="https?:\\/\\/[^\\s/$.?#].[^\\s]*" data-sample="https://example.com/docs">URL</button>
+                        <button type="button" class="cheat-btn" data-pattern="-?\\d+(?:\\.\\d+)?" data-sample="10\n-3.14\n42">Numbers</button>
+                    </div>
+                </section>
+
+                <section class="card grow">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Library</p>
+                            <h2>Saved regex</h2>
+                        </div>
+                        <span class="micro-copy">Stored locally</span>
+                    </div>
+                    <div class="saved-list" id="saved-list"></div>
+                </section>
+            </aside>
+
+            <section class="panel column center-column">
+                <section class="card hero-card">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Live test</p>
+                            <h2>Text playground</h2>
+                        </div>
+                        <div class="chip-stack">
+                            <span class="tiny-chip">Instant preview</span>
+                            <span class="tiny-chip">Keyboard shortcuts</span>
+                        </div>
+                    </div>
+
+                    <div class="text-shell">
+                        <div class="highlight-layer" id="highlight-layer" aria-hidden="true"></div>
+                        <textarea id="test-text" class="text-input" spellcheck="false" placeholder="Paste sample text here...">Find every matching word, color the hits, and keep the feedback live.</textarea>
+                    </div>
+
+                    <div class="metrics-row">
+                        <div class="metric"><span id="match-count">0</span><small>Matches</small></div>
+                        <div class="metric"><span id="performance-ms">0.00</span><small>ms</small></div>
+                        <div class="metric"><span id="performance-status">Idle</span><small>Status</small></div>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Replace</p>
+                            <h2>Live substitution</h2>
+                        </div>
+                        <button type="button" class="ghost-button" id="copy-replacement-btn">Copy output</button>
+                    </div>
+
+                    <label class="field-label" for="replacement-input">Replacement string</label>
+                    <input id="replacement-input" class="field-input mono" type="text" spellcheck="false" placeholder="$1, $2, $&">
+
+                    <div class="result-box">
+                        <div class="result-title">Preview</div>
+                        <pre id="result-text" class="result-text">Replacement output will appear here.</pre>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Test cases</p>
+                            <h2>Batch validation</h2>
+                        </div>
+                        <button type="button" class="ghost-button" id="add-case-btn">Add case</button>
+                    </div>
+                    <div id="test-cases-list" class="case-list"></div>
+                </section>
+            </section>
+
+            <aside class="panel column right-column">
+                <section class="card">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Output</p>
+                            <h2>Matches</h2>
+                        </div>
+                    </div>
+                    <div id="match-list" class="match-list"></div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Explain</p>
+                            <h2>Pattern breakdown</h2>
+                        </div>
+                    </div>
+                    <div id="explanation-list" class="explanation-list"></div>
+                </section>
+
+                <section class="card">
+                    <div class="card-head compact">
+                        <div>
+                            <p class="card-kicker">Share</p>
+                            <h2>URL state</h2>
+                        </div>
+                        <button type="button" class="ghost-button" id="copy-share-btn">Copy URL</button>
+                    </div>
+                    <input id="share-url" class="field-input mono" type="text" readonly>
+                    <p class="hint-row small">The link preserves the regex, flags, test text, replacement, language mode, and theme.</p>
+                </section>
+            </aside>
+        </main>
+    </div>
+
+    <template id="saved-item-template">
+        <div class="saved-item">
+            <button type="button" class="saved-apply"></button>
+            <button type="button" class="saved-delete">Delete</button>
+        </div>
+    </template>
+
+    <template id="case-item-template">
+        <article class="case-item">
+            <div class="case-row">
+                <label class="field-label compact-label">Input</label>
+                <input class="case-text field-input mono" type="text" spellcheck="false" placeholder="Enter a test string">
+            </div>
+            <div class="case-row split-row">
+                <label class="field-label compact-label">Expectation</label>
+                <select class="case-expect field-input mono">
+                    <option value="match">Should match</option>
+                    <option value="not-match">Should not match</option>
+                </select>
+            </div>
+            <div class="case-footer">
+                <span class="case-status">Pending</span>
+                <button type="button" class="ghost-button case-remove">Remove</button>
+            </div>
+        </article>
+    </template>
+
+    <script src="script.js"></script>
+</body>
+</html>

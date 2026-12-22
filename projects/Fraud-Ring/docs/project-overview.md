@@ -97,6 +97,8 @@ Further detail: [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE_SCHEMA.md](DATABAS
 
 ---
 
+The full project report ([Word](report/Fraud-Ring-Project-Report.docx) · [PDF](report/Fraud-Ring-Project-Report.pdf)) and the 17-slide presentation ([PPTX](report/Fraud-Ring-Project-Presentation.pptx) · [PDF](report/Fraud-Ring-Project-Presentation.pdf)) cover the whole project.
+
 ## 5. Running it
 
 The full verified commands are in [development/local-development.md](development/local-development.md). In short:

@@ -1,0 +1,113 @@
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : "places (1:N)"
+    ORDERS ||--|{ ORDER_ITEMS : "contains (1:N, CASCADE)"
+    ORDERS ||--o{ ALLOCATIONS : "allocates (1:N, RESTRICT)"
+    MEMBERS ||--o{ ALLOCATIONS : "assigned_to (1:N, RESTRICT)"
+    ORDER_ITEMS ||--o{ ALLOCATIONS : "fulfills (1:N, SET NULL)"
+    ORDERS ||--o{ YARN_ISSUES : "material_for (1:N, RESTRICT)"
+    MEMBERS ||--o{ YARN_ISSUES : "distributed_to (1:N, RESTRICT)"
+    YARN_TYPES ||--o{ YARN_ISSUES : "specifies (1:N, RESTRICT)"
+    ALLOCATIONS ||--o{ YARN_ISSUES : "job_card (1:N, SET NULL)"
+    ALLOCATIONS ||--o{ FABRIC_RECEIPTS : "intake_from (1:N, RESTRICT)"
+    MEMBERS ||--o{ PAYMENTS : "paid_to (1:N, RESTRICT)"
+    ORDERS ||--o{ PAYMENTS : "settles (1:N, SET NULL)"
+
+    CUSTOMERS {
+        int customer_id PK
+        varchar customer_code UK
+        varchar customer_name
+        varchar phone
+        varchar email UK
+        text address
+        timestamp created_at
+    }
+
+    ORDERS {
+        int order_id PK
+        varchar order_number UK
+        int customer_id FK
+        date order_date
+        date due_date
+        varchar status
+        numeric total_amount
+        text notes
+        timestamp created_at
+    }
+
+    ORDER_ITEMS {
+        int order_item_id PK
+        int order_id FK
+        varchar fabric_type
+        numeric required_metres
+        numeric rate_per_metre
+        numeric line_total
+    }
+
+    MEMBERS {
+        int member_id PK
+        varchar member_code UK
+        varchar full_name
+        varchar phone
+        varchar email UK
+        text address
+        date join_date
+        varchar status
+        varchar bank_account_no
+        timestamp created_at
+    }
+
+    ALLOCATIONS {
+        int allocation_id PK
+        int order_id FK
+        int member_id FK
+        int order_item_id FK
+        date allocation_date
+        numeric target_metres
+        varchar status
+        timestamp created_at
+    }
+
+    YARN_TYPES {
+        int yarn_type_id PK
+        varchar yarn_code UK
+        varchar yarn_name
+        varchar unit
+        numeric cost_per_kg
+        text description
+    }
+
+    YARN_ISSUES {
+        int yarn_issue_id PK
+        int order_id FK
+        int member_id FK
+        int yarn_type_id FK
+        int allocation_id FK
+        date issue_date
+        numeric quantity_kg
+        varchar issue_reference UK
+        timestamp created_at
+    }
+
+    FABRIC_RECEIPTS {
+        int fabric_receipt_id PK
+        int allocation_id FK
+        int member_id FK
+        date receipt_date
+        numeric quantity_metres
+        varchar quality_status
+        varchar receipt_reference UK
+        text remarks
+        timestamp created_at
+    }
+
+    PAYMENTS {
+        int payment_id PK
+        int member_id FK
+        int order_id FK
+        date payment_date
+        numeric amount
+        varchar payment_reference UK
+        varchar payment_status
+        varchar payment_mode
+        timestamp created_at
+    }
