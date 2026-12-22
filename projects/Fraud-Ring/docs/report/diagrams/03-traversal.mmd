@@ -1,0 +1,12 @@
+flowchart TD
+  A(["Start"]) --> B["visited = false for all<br/>component id c = 0"]
+  B --> C{"Unvisited<br/>vertex s left?"}
+  C -- "no" --> Z(["Return component ids"])
+  C -- "yes" --> D["Mark s visited<br/>put s in the container"]
+  D --> E{"Container<br/>empty?"}
+  E -- "yes" --> N["c = c + 1"]
+  N --> C
+  E -- "no" --> G["Take u<br/>DFS: newest · BFS: oldest<br/>comp[u] = c"]
+  G --> H["For each unvisited neighbour w:<br/>mark w, put w in the container"]
+  H --> E
+  class G hot

@@ -1,0 +1,14 @@
+erDiagram
+  direction LR
+  datasets ||--o{ dataset_imports : "ingested by"
+  datasets ||--o| dataset_quality_reports : "audited by"
+  dataset_imports ||--o{ import_errors : "rejects"
+  datasets ||--o{ graph_nodes : "has vertices"
+  datasets ||--o{ graph_edges : "has links"
+  graph_nodes ||--o{ graph_edges : "endpoints"
+  datasets ||--o{ experiments : "evaluated by"
+  experiments ||--o{ benchmark_runs : "raw runs"
+  experiments ||--o{ component_results : "components"
+  component_results ||--o{ component_members : "members"
+  graph_nodes ||--o{ component_members : "belongs to"
+  experiments |o--o{ report_exports : "reported in"

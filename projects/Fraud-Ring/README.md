@@ -13,7 +13,7 @@
 
 ![Landing page](docs/media/landing-hero.png)
 
-[Project overview](docs/project-overview.md) · [Algorithm design](docs/case-study/algorithm-design.md) · [Analytical report](docs/case-study/analytical-report.md) · [Benchmark package](benchmarks/case-study/README.md) · [Slides](docs/case-study/Fraud-Ring-Case-Study-112.pptx) · [Walkthrough video](docs/media/walkthrough.webm)
+[Full project report](docs/report/Fraud-Ring-Project-Report.pdf) · [Project presentation](docs/report/Fraud-Ring-Project-Presentation.pptx) · [Project overview](docs/project-overview.md) · [Algorithm design](docs/case-study/algorithm-design.md) · [Analytical report](docs/case-study/analytical-report.md) · [Benchmark package](benchmarks/case-study/README.md) · [Slides](docs/case-study/Fraud-Ring-Case-Study-112.pptx) · [Walkthrough video](docs/media/walkthrough.webm)
 
 </div>
 
@@ -143,6 +143,14 @@ python benchmarks/case-study/make_charts.py
 | Algorithm tests (graph-core) | `./mvnw -pl graph-core test` | 22 / 22 |
 
 Details: [end-to-end test report](docs/quality/end-to-end-test-report.md) · [bug register](docs/quality/bug-register.md) · [API integration audit](docs/quality/api-integration-audit.md) · [performance report](docs/quality/performance-report.md)
+
+## Project report and presentation
+
+| Document | Files |
+|---|---|
+| Full DSA project report (36 pages: abstract, theory, design, algorithms, results, viva questions) | [Word](docs/report/Fraud-Ring-Project-Report.docx) · [PDF](docs/report/Fraud-Ring-Project-Report.pdf) |
+| Full presentation (17 slides with speaker notes) | [PowerPoint](docs/report/Fraud-Ring-Project-Presentation.pptx) · [PDF](docs/report/Fraud-Ring-Project-Presentation.pdf) |
+| Diagrams | [Mermaid source and PNG](docs/report/diagrams) |
 
 ## Case-study deliverables
 
