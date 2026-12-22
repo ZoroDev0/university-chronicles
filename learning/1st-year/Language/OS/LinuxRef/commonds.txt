@@ -1,0 +1,7 @@
+ls List directory contents
+pwd Print working directory
+cd Change directory
+mkdir Create directory
+rm Remove files/directories
+touch Create an empty file
+cp Copy files/directories

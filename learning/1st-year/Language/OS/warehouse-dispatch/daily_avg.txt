@@ -1,0 +1,2 @@
+Average TAT: 7.00
+Average WT: 3.50

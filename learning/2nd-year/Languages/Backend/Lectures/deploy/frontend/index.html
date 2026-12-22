@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="#welcome">Northstar</a>
+        <nav aria-label="Main navigation">
+            <a href="#welcome">Welcome</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="welcome" class="hero page-section">
+            <p class="eyebrow">A simple web experience</p>
+            <h1 id="welcome-title">Welcome</h1>
+            <p id="welcome-message" class="lead">Loading welcome message...</p>
+        </section>
+
+        <section id="about" class="page-section split-section">
+            <div>
+                <p class="eyebrow">Our story</p>
+                <h2 id="about-title">About Us</h2>
+            </div>
+            <p id="about-message">Loading about information...</p>
+        </section>
+
+        <section id="contact" class="page-section contact-section">
+            <div>
+                <p class="eyebrow">Start a conversation</p>
+                <h2>Contact</h2>
+                <p>Send us a message and we will get back to you.</p>
+            </div>
+            <form id="contact-form">
+                <label>Name <input name="name" required></label>
+                <label>Email <input name="email" type="email" required></label>
+                <label>Message <textarea name="message" rows="5" required></textarea></label>
+                <button type="submit">Send message</button>
+                <p id="form-status" role="status"></p>
+            </form>
+        </section>
+    </main>
+
+    <footer>Northstar · Built for the web</footer>
+    <script src="app.js"></script>
+</body>
+</html>
