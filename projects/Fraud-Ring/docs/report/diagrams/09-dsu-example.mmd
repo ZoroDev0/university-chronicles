@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph S0["Start: 4 components"]
+    direction LR
+    a0(("A")) ~~~ b0(("B"))
+    c0(("C")) ~~~ d0(("D"))
+  end
+  subgraph S1["A–B merges: 3"]
+    b1(("B")) --> a1(("A"))
+    c1(("C")) ~~~ d1(("D"))
+  end
+  subgraph S2["B–C merges: 2"]
+    b2(("B")) --> a2(("A"))
+    c2(("C")) --> a2
+    d2(("D"))
+  end
+  subgraph S3["A–C redundant: 2"]
+    b3(("B")) --> a3(("A"))
+    c3(("C")) --> a3
+    d3(("D"))
+  end
+  subgraph S4["C–D merges: 1"]
+    b4(("B")) --> a4(("A"))
+    c4(("C")) --> a4
+    d4(("D")) --> a4
+  end
+  S0 ==> S1 ==> S2 ==> S3 ==> S4
+  class a1,a2,a3,a4 hot

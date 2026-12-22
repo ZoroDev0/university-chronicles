@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  actor U as Analyst
+  participant A as REST API
+  participant W as Single worker
+  participant C as graph-core
+  participant P as PostgreSQL
+  U->>A: POST /api/v1/benchmarks
+  A-->>U: 202 Accepted + experiment id
+  A->>W: queue the job
+  W->>P: load graph (timed separately)
+  W->>C: build adjacency (timed separately)
+  loop warm-up, then measured runs
+    W->>C: run algorithm (timed)
+    W->>C: validate the partition
+  end
+  W->>P: save every raw run
+  U->>A: GET /status, then /results
+  A-->>U: median, IQR, p95, raw runs

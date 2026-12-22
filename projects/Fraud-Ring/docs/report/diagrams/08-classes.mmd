@@ -1,0 +1,33 @@
+classDiagram
+  direction LR
+  class ConnectedComponentsAlgorithm {
+    <<interface>>
+    +type() AlgorithmType
+    +execute(graph) AlgorithmResult
+    +executeWithTrace(graph, max) AlgorithmResult
+  }
+  class AdjacencyListGraph {
+    +vertexCount() int
+    +undirectedNeighbors(v) int[]
+    +edgeSource(i) int
+    +edgeTarget(i) int
+  }
+  class IterativeDfs
+  class IterativeBfs
+  class DisjointSetUnion {
+    -int[] parent
+    -int[] size
+    +find(x) int
+    +union(u, v) boolean
+  }
+  class RepeatedReachabilityBaseline
+  class ComponentPartitionValidator {
+    +validatePartition(graph, partition)$
+    +validateAllEquivalent(graph, results)$
+  }
+  ConnectedComponentsAlgorithm <|.. IterativeDfs
+  ConnectedComponentsAlgorithm <|.. IterativeBfs
+  ConnectedComponentsAlgorithm <|.. DisjointSetUnion
+  ConnectedComponentsAlgorithm <|.. RepeatedReachabilityBaseline
+  ConnectedComponentsAlgorithm ..> AdjacencyListGraph : reads
+  ComponentPartitionValidator ..> AdjacencyListGraph : checks against

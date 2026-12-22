@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  participant L as Link stream
+  participant R as Incremental runner
+  participant D as DSU
+  participant T as DFS and BFS
+  loop every arriving link
+    L->>R: (u, v)
+    R->>D: union(u, v)
+    D-->>R: merged or redundant
+    R->>T: rebuild graph and traverse again
+    T-->>R: two full partitions
+    R->>R: compare all three partitions
+  end
+  R-->>L: step times and component counts

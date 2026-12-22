@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph I["1. Load the records"]
+    direction LR
+    A[/"Link records<br/>CSV · TSV · JSON · JSONL"/] --> V{"Row valid?"}
+    V -- "no" --> R["Reject the row,<br/>keep the reason"]
+    V -- "yes" --> D[("PostgreSQL")]
+    S[/"Seeded synthetic<br/>generator"/] --> D
+  end
+  subgraph K["2. Compute and check"]
+    direction LR
+    P["Project to an<br/>undirected graph"] --> X["Run DFS, BFS<br/>or DSU"]
+    X --> C{"Partition<br/>passes checks?"}
+    C -- "no" --> F["Report the<br/>violations"]
+    C -- "yes" --> O["Components,<br/>sizes, timings"]
+  end
+  subgraph U["3. Show the result"]
+    direction LR
+    E["Graph explorer"] ~~~ H["Charts"] ~~~ Q["Incremental replay"] ~~~ T["Reports"]
+  end
+  I --> K --> U
+  class X,O hot

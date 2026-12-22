@@ -1,0 +1,11 @@
+flowchart TD
+  A(["Link (u, v) arrives"]) --> B["ru = find(u)<br/>rv = find(v)<br/>paths compressed"]
+  B --> C{"ru = rv?"}
+  C -- "yes" --> R["Redundant link<br/>count unchanged"]
+  C -- "no" --> S{"Is the tree of ru<br/>the smaller one?<br/>(tie: ru > rv)"}
+  S -- "yes" --> W["swap ru and rv"]
+  S -- "no" --> M["parent[rv] = ru<br/>size[ru] += size[rv]<br/>components − 1"]
+  W --> M
+  R --> Z(["Wait for the next link"])
+  M --> Z
+  class M hot
