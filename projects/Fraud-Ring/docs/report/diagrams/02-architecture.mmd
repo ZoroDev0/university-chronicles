@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph UI["Presentation: Angular 21"]
+    L["Landing page<br/>GSAP"] ~~~ W["Workstation<br/>signals"] ~~~ G["Graph explorer<br/>Cytoscape"] ~~~ H["Charts<br/>ECharts"]
+  end
+  subgraph API["Service: Spring Boot 3.4, Java 21"]
+    I["Ingestion"] ~~~ AL["Algorithm lab"] ~~~ IN["Incremental"] ~~~ BE["Benchmark"] ~~~ RE["Analytics<br/>and reports"]
+  end
+  subgraph CORE["Algorithm core: plain Java, no framework"]
+    AG["AdjacencyListGraph"] ~~~ AQ["DFS · BFS · DSU<br/>Baseline"] ~~~ VA["Partition<br/>validator"] ~~~ GE["Graph<br/>generator"]
+  end
+  DB[("PostgreSQL 16<br/>Flyway migrations")]
+  UI -- "REST / JSON" --> API
+  API -- "method calls" --> CORE
+  API -- "JPA" --> DB
+  class AQ hot

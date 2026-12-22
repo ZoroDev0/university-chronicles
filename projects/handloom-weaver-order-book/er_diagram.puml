@@ -1,0 +1,129 @@
+@startuml
+!theme plain
+skinparam linetype ortho
+skinparam roundcorner 5
+skinparam shadowing false
+
+entity "members" as members {
+  * member_id : INTEGER <<PK, IDENTITY>>
+  --
+  * member_code : VARCHAR(20) <<UK>>
+  * full_name : VARCHAR(100)
+  * phone : VARCHAR(20)
+    email : VARCHAR(100) <<UK>>
+  * address : TEXT
+  * join_date : DATE
+  * status : VARCHAR(20)
+  * bank_account_no : VARCHAR(30)
+  * created_at : TIMESTAMP
+}
+
+entity "customers" as customers {
+  * customer_id : INTEGER <<PK, IDENTITY>>
+  --
+  * customer_code : VARCHAR(20) <<UK>>
+  * customer_name : VARCHAR(100)
+  * phone : VARCHAR(20)
+    email : VARCHAR(100) <<UK>>
+  * address : TEXT
+  * created_at : TIMESTAMP
+}
+
+entity "orders" as orders {
+  * order_id : INTEGER <<PK, IDENTITY>>
+  --
+  * order_number : VARCHAR(30) <<UK>>
+  * customer_id : INTEGER <<FK, RESTRICT>>
+  * order_date : DATE
+  * due_date : DATE
+  * status : VARCHAR(20)
+  * total_amount : NUMERIC(12,2)
+    notes : TEXT
+  * created_at : TIMESTAMP
+}
+
+entity "order_items" as order_items {
+  * order_item_id : INTEGER <<PK, IDENTITY>>
+  --
+  * order_id : INTEGER <<FK, CASCADE>>
+  * fabric_type : VARCHAR(50)
+  * required_metres : NUMERIC(10,2)
+  * rate_per_metre : NUMERIC(10,2)
+  * line_total : NUMERIC(12,2) <<GENERATED>>
+}
+
+entity "yarn_types" as yarn_types {
+  * yarn_type_id : INTEGER <<PK, IDENTITY>>
+  --
+  * yarn_code : VARCHAR(20) <<UK>>
+  * yarn_name : VARCHAR(100)
+  * unit : VARCHAR(10)
+  * cost_per_kg : NUMERIC(10,2)
+    description : TEXT
+}
+
+entity "allocations" as allocations {
+  * allocation_id : INTEGER <<PK, IDENTITY>>
+  --
+  * order_id : INTEGER <<FK, RESTRICT>>
+  * member_id : INTEGER <<FK, RESTRICT>>
+    order_item_id : INTEGER <<FK, SET NULL>>
+  * allocation_date : DATE
+  * target_metres : NUMERIC(10,2)
+  * status : VARCHAR(20)
+  * created_at : TIMESTAMP
+}
+
+entity "yarn_issues" as yarn_issues {
+  * yarn_issue_id : INTEGER <<PK, IDENTITY>>
+  --
+  * order_id : INTEGER <<FK, RESTRICT>>
+  * member_id : INTEGER <<FK, RESTRICT>>
+  * yarn_type_id : INTEGER <<FK, RESTRICT>>
+    allocation_id : INTEGER <<FK, SET NULL>>
+  * issue_date : DATE
+  * quantity_kg : NUMERIC(10,2)
+  * issue_reference : VARCHAR(30) <<UK>>
+  * created_at : TIMESTAMP
+}
+
+entity "fabric_receipts" as fabric_receipts {
+  * fabric_receipt_id : INTEGER <<PK, IDENTITY>>
+  --
+  * allocation_id : INTEGER <<FK, RESTRICT>>
+  * member_id : INTEGER <<FK, RESTRICT>>
+  * receipt_date : DATE
+  * quantity_metres : NUMERIC(10,2)
+  * quality_status : VARCHAR(20)
+  * receipt_reference : VARCHAR(30) <<UK>>
+    remarks : TEXT
+  * created_at : TIMESTAMP
+}
+
+entity "payments" as payments {
+  * payment_id : INTEGER <<PK, IDENTITY>>
+  --
+  * member_id : INTEGER <<FK, RESTRICT>>
+    order_id : INTEGER <<FK, SET NULL>>
+  * payment_date : DATE
+  * amount : NUMERIC(10,2)
+  * payment_reference : VARCHAR(30) <<UK>>
+  * payment_status : VARCHAR(20)
+    payment_mode : VARCHAR(20)
+  * created_at : TIMESTAMP
+}
+
+customers ||--o{ orders : "places"
+orders ||--|{ order_items : "contains (CASCADE)"
+orders ||--o{ allocations : "allocates (RESTRICT)"
+members ||--o{ allocations : "assigned (RESTRICT)"
+order_items ||--o{ allocations : "fulfills (SET NULL)"
+orders ||--o{ yarn_issues : "materials for (RESTRICT)"
+members ||--o{ yarn_issues : "issues to (RESTRICT)"
+yarn_types ||--o{ yarn_issues : "stocked as (RESTRICT)"
+allocations ||--o{ yarn_issues : "job card (SET NULL)"
+allocations ||--o{ fabric_receipts : "produces (RESTRICT)"
+members ||--o{ payments : "receives wages (RESTRICT)"
+orders ||--o{ payments : "wages for order (SET NULL)"
+
+@enduml

@@ -1,0 +1,407 @@
+openapi: 3.0.0
+info:
+  title: QuickBite API Documentation
+  version: 1.0.0
+  description: >
+    Complete Backend API Documentation for QuickBite Food Delivery Platform.
+    Demonstrates RBAC, JWT and Firebase Auth, order lifecycles, atomic delivery workflows,
+    and Socket.io tracking.
+servers:
+  - url: http://localhost:5000/api
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    firebaseAuth:
+      type: apiKey
+      in: header
+      name: x-firebase-token
+
+  schemas:
+    User:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string }
+        role: { type: string, enum: [customer, restaurant, rider, admin] }
+        riderStatus: { type: string, enum: [ONLINE, OFFLINE, BUSY] }
+        isActive: { type: boolean }
+
+    Restaurant:
+      type: object
+      properties:
+        _id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        owner: { type: string }
+        phone: { type: string }
+        cuisine: { type: array, items: { type: string } }
+        rating: { type: number }
+        isOpen: { type: boolean }
+
+    Menu:
+      type: object
+      properties:
+        _id: { type: string }
+        restaurant: { type: string }
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        price: { type: number }
+        isVeg: { type: boolean }
+        isAvailable: { type: boolean }
+        preparationTime: { type: number }
+
+    Order:
+      type: object
+      properties:
+        _id: { type: string }
+        customer: { type: string }
+        restaurant: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              menuItem: { type: string }
+              name: { type: string }
+              quantity: { type: integer }
+              price: { type: number }
+              subtotal: { type: number }
+        subtotal: { type: number }
+        deliveryFee: { type: number }
+        totalAmount: { type: number }
+        orderStatus: { type: string, enum: [PLACED, CONFIRMED, PREPARING, READY_FOR_PICKUP, PICKED_UP, OUT_FOR_DELIVERY, DELIVERED, CANCELLED] }
+        paymentStatus: { type: string, enum: [PENDING, PAID, FAILED, REFUNDED] }
+
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, phone]
+              properties:
+                name: { type: string, example: "John Doe" }
+                email: { type: string, example: "john@example.com" }
+                password: { type: string, example: "Password123" }
+                phone: { type: string, example: "+919876543210" }
+                role: { type: string, enum: [customer, restaurant, rider], example: "customer" }
+      responses:
+        201:
+          description: Registration successful
+        400:
+          description: Validation error
+        409:
+          description: Email already registered
+
+  /auth/login:
+    post:
+      summary: Login with email and password
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: "customer@quickbite.com" }
+                password: { type: string, example: "Customer@123" }
+      responses:
+        200:
+          description: Login successful with JWT token
+        401:
+          description: Invalid email or password
+
+  /restaurants:
+    get:
+      summary: List all active restaurants
+      tags: [Restaurants]
+      parameters:
+        - in: query
+          name: cuisine
+          schema: { type: string }
+        - in: query
+          name: isOpen
+          schema: { type: boolean }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 10 }
+      responses:
+        200:
+          description: List of restaurants with pagination
+
+    post:
+      summary: Create restaurant profile
+      tags: [Restaurants]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone]
+              properties:
+                name: { type: string, example: "Spice Villa" }
+                phone: { type: string, example: "+919876543210" }
+                cuisine: { type: array, items: { type: string }, example: ["North Indian", "Biryani"] }
+                address:
+                  type: object
+                  properties:
+                    street: { type: string, example: "123 MG Road" }
+                    city: { type: string, example: "Bangalore" }
+                    zipCode: { type: string, example: "560001" }
+      responses:
+        201:
+          description: Restaurant created
+
+  /menus:
+    get:
+      summary: List menu items
+      tags: [Menus]
+      parameters:
+        - in: query
+          name: restaurant
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: isVeg
+          schema: { type: boolean }
+      responses:
+        200:
+          description: Menu items list
+
+    post:
+      summary: Add menu item
+      tags: [Menus]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [restaurant, name, category, price]
+              properties:
+                restaurant: { type: string }
+                name: { type: string, example: "Paneer Butter Masala" }
+                category: { type: string, example: "Main Course" }
+                price: { type: number, example: 280 }
+                isVeg: { type: boolean, example: true }
+      responses:
+        201:
+          description: Menu item added
+
+  /orders:
+    post:
+      summary: Place a new order
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [restaurant, items, deliveryAddress]
+              properties:
+                restaurant: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      menuItem: { type: string }
+                      quantity: { type: integer, example: 2 }
+                deliveryAddress:
+                  type: object
+                  properties:
+                    street: { type: string, example: "45 Palm Avenue" }
+                    city: { type: string, example: "Bangalore" }
+                    zipCode: { type: string, example: "560001" }
+      responses:
+        201:
+          description: Order placed successfully
+
+    get:
+      summary: Get orders for authenticated user
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Orders list
+
+  /orders/{id}/status:
+    put:
+      summary: Update order status
+      tags: [Orders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderStatus]
+              properties:
+                orderStatus:
+                  type: string
+                  enum: [CONFIRMED, PREPARING, READY_FOR_PICKUP, CANCELLED]
+      responses:
+        200:
+          description: Order status updated
+
+  /deliveries/available:
+    get:
+      summary: View available deliveries for riders
+      tags: [Deliveries]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: List of available deliveries
+
+  /deliveries/accept:
+    post:
+      summary: Rider accepts an available delivery (atomic)
+      tags: [Deliveries]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: { type: string }
+      responses:
+        200:
+          description: Delivery accepted
+        409:
+          description: Delivery already accepted or unavailable
+
+  /deliveries/{id}/status:
+    put:
+      summary: Update delivery status
+      tags: [Deliveries]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [PICKED_UP, OUT_FOR_DELIVERY, DELIVERED]
+      responses:
+        200:
+          description: Delivery status updated
+
+  /riders/available:
+    get:
+      summary: Get online available riders
+      tags: [Riders]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: List of online riders
+
+  /riders/{id}/status:
+    put:
+      summary: Update rider availability status
+      tags: [Riders]
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [ONLINE, OFFLINE, BUSY]
+      responses:
+        200:
+          description: Rider status updated
+
+  /ratings:
+    post:
+      summary: Submit rating for a completed order
+      tags: [Ratings]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId, rating]
+              properties:
+                orderId: { type: string }
+                rating: { type: integer, minimum: 1, maximum: 5, example: 5 }
+                comment: { type: string, example: "Food was hot and delicious!" }
+      responses:
+        201:
+          description: Rating submitted
+        409:
+          description: Order already rated
+
+  /admin/reports:
+    get:
+      summary: View platform metrics and aggregation reports
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      responses:
+        200:
+          description: Platform analytics report

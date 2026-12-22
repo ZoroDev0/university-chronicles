@@ -1,0 +1,63 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+:root {
+	--accent-1: #ff9a86;
+	--accent-2: #fff0be;
+	--accent-3: #ffb399;
+
+	--surface-900: #0b0b0b;
+	--surface-800: #121212;
+	--surface-700: #1a1a1a;
+
+	--txt-high: #e9ecef;
+	--txt-med: #c9cdd2;
+}
+
+* { box-sizing: border-box }
+body { margin:0; min-height:100vh; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
+.font-heading { font-family: "Space Grotesk", system-ui, sans-serif }
+
+/* animated gradient utility */
+.bg-animated { background-size: 240% 240%; animation: gradientShift 18s ease infinite; }
+@keyframes gradientShift {
+	0% { background-position: 0% 50% }
+	50% { background-position: 100% 50% }
+	100% { background-position: 0% 50% }
+}
+
+/* Dark Neumorphism primitives */
+.neo-surface { background: var(--surface-800); color: var(--txt-high); border-radius: 1.25rem }
+
+.neo-dark {
+	background: linear-gradient(180deg, var(--surface-800), var(--surface-700));
+	color: var(--txt-high);
+	box-shadow: -10px -10px 24px rgba(255,255,255,0.03), 10px 10px 30px rgba(0,0,0,0.7);
+}
+
+.neo-inset-dark {
+	box-shadow: inset -6px -6px 10px rgba(255,255,255,0.02), inset 6px 6px 14px rgba(0,0,0,0.6);
+}
+
+.neo-avatar-ring {
+	transition: box-shadow 200ms ease, transform 220ms ease;
+}
+.neo-avatar-ring-dark {
+	box-shadow: -8px -8px 18px rgba(255,255,255,0.02), 8px 8px 20px rgba(0,0,0,0.6);
+}
+.neo-avatar-ring-dark:hover { box-shadow: -10px -10px 22px rgba(255,255,255,0.03), 12px 12px 30px rgba(0,0,0,0.75); transform: scale(1.05) }
+
+.neo-icon-dark { box-shadow: -5px -5px 12px rgba(255,255,255,0.02), 6px 6px 14px rgba(0,0,0,0.55) }
+
+.neo-input { border:0; background:transparent; color:var(--txt-med) }
+.neo-input-dark { box-shadow: inset -5px -5px 10px rgba(255,255,255,0.02), inset 5px 5px 12px rgba(0,0,0,0.55); padding:0.75rem 1rem }
+
+.neo-pill { background: linear-gradient(135deg, var(--accent-1), var(--accent-3)); color:#2c1f1a; box-shadow: -4px -4px 10px rgba(255,255,255,0.03), 5px 5px 12px rgba(0,0,0,0.55) }
+
+.neo-accent-btn {
+	border:0; color:#261713; background: linear-gradient(140deg, var(--accent-1), var(--accent-2) 58%, var(--accent-3));
+	box-shadow: -8px -8px 20px rgba(255,255,255,0.03), 10px 10px 26px rgba(0,0,0,0.7);
+}
+.neo-accent-btn:focus-visible, .neo-input:focus-visible { outline: 2px solid rgba(255,160,130,0.18); outline-offset: 2px }
+
+.truncate { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }

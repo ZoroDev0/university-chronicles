@@ -1,0 +1,135 @@
+========================================================================
+TEST 1: NOT NULL Constraint Violation on members.full_name
+Business Rule: Every artisan weaver must have a mandatory legal full name
+========================================================================
+BEGIN
+psql:constraint_tests.sql:16: ERROR:  null value in column "full_name" of relation "members" violates not-null constraint
+DETAIL:  Failing row contains (40, MBR-TEST-01, null, +91-9876543210, null, Test Colony, 2026-10-02, ACTIVE, SBIN00012345678, 2026-10-02 15:24:35.414824).
+ROLLBACK
+
+========================================================================
+TEST 2: UNIQUE Constraint Violation on members.member_code
+Business Rule: Member codes are immutable unique passbook identifiers
+========================================================================
+BEGIN
+psql:constraint_tests.sql:27: ERROR:  duplicate key value violates unique constraint "uq_members_code"
+DETAIL:  Key (member_code)=(MBR-001) already exists.
+ROLLBACK
+
+========================================================================
+TEST 3: CHECK Constraint Violation on yarn_issues.quantity_kg (quantity > 0)
+Business Rule: Yarn distributed to weavers must be strictly positive
+========================================================================
+BEGIN
+psql:constraint_tests.sql:37: ERROR:  new row for relation "yarn_issues" violates check constraint "chk_yarn_issues_qty"
+DETAIL:  Failing row contains (63, 1, 1, 1, 1, 2026-10-02, -5.00, YIS-TEST-NEG-01, 2026-10-02 15:24:35.416542).
+ROLLBACK
+
+========================================================================
+TEST 4: CHECK Constraint Violation on payments.amount (amount > 0)
+Business Rule: Payment disbursements must be strictly greater than zero
+========================================================================
+BEGIN
+psql:constraint_tests.sql:47: ERROR:  new row for relation "payments" violates check constraint "chk_payments_amount"
+DETAIL:  Failing row contains (48, 1, 1, 2026-10-02, -100.00, PAY-TEST-NEG-01, PAID, BANK_TRANSFER, 2026-10-02 15:24:35.417299).
+ROLLBACK
+
+========================================================================
+TEST 5: CHECK Constraint Violation on orders (due_date >= order_date)
+Business Rule: Contract delivery deadline cannot precede order date
+========================================================================
+BEGIN
+psql:constraint_tests.sql:57: ERROR:  new row for relation "orders" violates check constraint "chk_orders_due_date"
+DETAIL:  Failing row contains (31, ORD-TEST-DATES, 1, 2026-10-02, 2026-09-27, PLACED, 50000.00, null, 2026-10-02 15:24:35.417965).
+ROLLBACK
+
+========================================================================
+TEST 6: CHECK Constraint Violation on members.phone (regex validation)
+Business Rule: Phone numbers must contain valid phone characters and length
+========================================================================
+BEGIN
+psql:constraint_tests.sql:67: ERROR:  new row for relation "members" violates check constraint "chk_members_phone"
+DETAIL:  Failing row contains (42, MBR-TEST-PH, Invalid Phone Weaver, ABC-INVALID-PH, null, Test Address, 2026-10-02, ACTIVE, SBIN00012345680, 2026-10-02 15:24:35.418718).
+ROLLBACK
+
+========================================================================
+TEST 7: CHECK Constraint Violation on members.status
+Business Rule: Member status can only be ACTIVE, INACTIVE, or SUSPENDED
+========================================================================
+BEGIN
+psql:constraint_tests.sql:77: ERROR:  new row for relation "members" violates check constraint "chk_members_status"
+DETAIL:  Failing row contains (43, MBR-TEST-ST, Invalid Status Weaver, +91-9876543212, null, Test Address, 2026-10-02, RETIRED, SBIN00012345681, 2026-10-02 15:24:35.419033).
+ROLLBACK
+
+========================================================================
+TEST 8: FOREIGN KEY Constraint Violation on yarn_issues.member_id
+Business Rule: Yarn cannot be disbursed to a non-existent member
+========================================================================
+BEGIN
+psql:constraint_tests.sql:87: ERROR:  insert or update on table "yarn_issues" violates foreign key constraint "yarn_issues_member_id_fkey"
+DETAIL:  Key (member_id)=(9999) is not present in table "members".
+ROLLBACK
+
+========================================================================
+TEST 9: COMPOSITE FOREIGN KEY Violation on fabric_receipts
+Business Rule: Fabric cannot be credited to a weaver not assigned to allocation
+========================================================================
+BEGIN
+psql:constraint_tests.sql:99: ERROR:  insert or update on table "fabric_receipts" violates foreign key constraint "fk_fabric_receipts_allocation"
+DETAIL:  Key (allocation_id, member_id)=(1, 2) is not present in table "allocations".
+ROLLBACK
+
+========================================================================
+TEST 10: REFERENTIAL ACTION: ON DELETE CASCADE
+Business Rule: Deleting an Order automatically cascades to Order Items
+========================================================================
+BEGIN
+INSERT 0 1
+INSERT 0 2
+                          state                           | count 
+----------------------------------------------------------+-------
+ BEFORE DELETION: Order Items count for ORD-CASCADE-TEST: |     2
+(1 row)
+
+DELETE 1
+                          state                          | count 
+---------------------------------------------------------+-------
+ AFTER DELETION: Order Items count for ORD-CASCADE-TEST: |     0
+(1 row)
+
+ROLLBACK
+
+========================================================================
+TEST 11: REFERENTIAL ACTION: ON DELETE RESTRICT
+Business Rule: Deleting a Member with dependent operational logs is prevented
+========================================================================
+BEGIN
+psql:constraint_tests.sql:138: ERROR:  update or delete on table "members" violates RESTRICT setting of foreign key constraint "allocations_member_id_fkey" on table "allocations"
+DETAIL:  Key (member_id)=(1) is referenced from table "allocations".
+ROLLBACK
+
+========================================================================
+TEST 12: REFERENTIAL ACTION: ON DELETE SET NULL
+Business Rule: Deleting an Allocation preserves the physical Yarn Issue voucher
+               while setting allocation_id to NULL for material auditing
+========================================================================
+BEGIN
+INSERT 0 1
+INSERT 0 1
+                     state                      | issue_reference  | allocation_id 
+------------------------------------------------+------------------+---------------
+ BEFORE ALLOCATION DELETION: Yarn issue record: | YIS-SETNULL-TEST |            48
+(1 row)
+
+DELETE 1
+                     state                     | issue_reference  |        allocation_id         
+-----------------------------------------------+------------------+------------------------------
+ AFTER ALLOCATION DELETION: Yarn issue record: | YIS-SETNULL-TEST | NULL (Successfully Set Null)
+(1 row)
+
+ROLLBACK
+
+========================================================================
+All constraint and referential action tests completed successfully.
+Seed dataset remained completely protected and untouched.
+========================================================================

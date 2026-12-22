@@ -1,0 +1,48 @@
+:root {
+    color: #18322b;
+    background: #f5f0e8;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f5f0e8; }
+
+.topbar {
+    align-items: center;
+    background: #18322b;
+    color: #f5f0e8;
+    display: flex;
+    justify-content: space-between;
+    padding: 1.1rem 7vw;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.brand, nav a { color: inherit; text-decoration: none; }
+.brand { font-size: 1.35rem; font-weight: bold; }
+nav { display: flex; gap: 1.5rem; font-family: Arial, sans-serif; font-size: .9rem; }
+.page-section { min-height: 70vh; padding: 10rem 12vw; }
+.hero { background: #d8e5d1; min-height: 82vh; }
+.eyebrow { color: #b14e35; font: bold .75rem Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+h1, h2 { font-weight: 400; line-height: .95; margin: .4rem 0 1.5rem; }
+h1 { font-size: clamp(4rem, 12vw, 10rem); max-width: 8ch; }
+h2 { font-size: clamp(3rem, 7vw, 6rem); }
+.lead { font-size: 1.5rem; max-width: 28rem; }
+.split-section { align-items: center; display: grid; gap: 5rem; grid-template-columns: 1fr 1fr; }
+.split-section > p { font-size: 1.45rem; line-height: 1.5; max-width: 30rem; }
+.contact-section { background: #e9c7a5; display: grid; gap: 5rem; grid-template-columns: 1fr 1fr; }
+form { display: grid; gap: 1rem; max-width: 30rem; }
+label { display: grid; font-family: Arial, sans-serif; font-size: .85rem; gap: .4rem; }
+input, textarea { border: 1px solid #18322b; border-radius: 0; font: inherit; padding: .8rem; }
+button { background: #b14e35; border: 0; color: white; cursor: pointer; font: bold .9rem Arial, sans-serif; padding: 1rem; }
+#form-status { min-height: 1.3rem; }
+footer { background: #18322b; color: #f5f0e8; padding: 2rem 7vw; }
+
+@media (max-width: 700px) {
+    .topbar { align-items: flex-start; flex-direction: column; gap: 1rem; }
+    .page-section, .hero { min-height: auto; padding: 6rem 8vw; }
+    .split-section, .contact-section { grid-template-columns: 1fr; gap: 2rem; }
+}

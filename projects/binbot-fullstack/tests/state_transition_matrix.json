@@ -1,0 +1,526 @@
+{
+  "states": [
+    "Idle",
+    "Assigned",
+    "Moving",
+    "Lifting",
+    "Transporting",
+    "Delivering",
+    "Fault",
+    "Recovery"
+  ],
+  "matrix": [
+    {
+      "test_id": "STM-001",
+      "from_state": "Idle",
+      "to_state": "Idle",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    },
+    {
+      "test_id": "STM-002",
+      "from_state": "Idle",
+      "to_state": "Assigned",
+      "expected": "ALLOW",
+      "category": "normal_cycle",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-003",
+      "from_state": "Idle",
+      "to_state": "Moving",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-004",
+      "from_state": "Idle",
+      "to_state": "Lifting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-005",
+      "from_state": "Idle",
+      "to_state": "Transporting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-006",
+      "from_state": "Idle",
+      "to_state": "Delivering",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-007",
+      "from_state": "Idle",
+      "to_state": "Fault",
+      "expected": "ALLOW",
+      "category": "fault_entry",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-008",
+      "from_state": "Idle",
+      "to_state": "Recovery",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-009",
+      "from_state": "Assigned",
+      "to_state": "Idle",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-010",
+      "from_state": "Assigned",
+      "to_state": "Assigned",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    },
+    {
+      "test_id": "STM-011",
+      "from_state": "Assigned",
+      "to_state": "Moving",
+      "expected": "ALLOW",
+      "category": "normal_cycle",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-012",
+      "from_state": "Assigned",
+      "to_state": "Lifting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-013",
+      "from_state": "Assigned",
+      "to_state": "Transporting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-014",
+      "from_state": "Assigned",
+      "to_state": "Delivering",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-015",
+      "from_state": "Assigned",
+      "to_state": "Fault",
+      "expected": "ALLOW",
+      "category": "fault_entry",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-016",
+      "from_state": "Assigned",
+      "to_state": "Recovery",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-017",
+      "from_state": "Moving",
+      "to_state": "Idle",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-018",
+      "from_state": "Moving",
+      "to_state": "Assigned",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-019",
+      "from_state": "Moving",
+      "to_state": "Moving",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    },
+    {
+      "test_id": "STM-020",
+      "from_state": "Moving",
+      "to_state": "Lifting",
+      "expected": "ALLOW",
+      "category": "normal_cycle",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-021",
+      "from_state": "Moving",
+      "to_state": "Transporting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-022",
+      "from_state": "Moving",
+      "to_state": "Delivering",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-023",
+      "from_state": "Moving",
+      "to_state": "Fault",
+      "expected": "ALLOW",
+      "category": "fault_entry",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-024",
+      "from_state": "Moving",
+      "to_state": "Recovery",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-025",
+      "from_state": "Lifting",
+      "to_state": "Idle",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-026",
+      "from_state": "Lifting",
+      "to_state": "Assigned",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-027",
+      "from_state": "Lifting",
+      "to_state": "Moving",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-028",
+      "from_state": "Lifting",
+      "to_state": "Lifting",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    },
+    {
+      "test_id": "STM-029",
+      "from_state": "Lifting",
+      "to_state": "Transporting",
+      "expected": "ALLOW",
+      "category": "normal_cycle",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-030",
+      "from_state": "Lifting",
+      "to_state": "Delivering",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-031",
+      "from_state": "Lifting",
+      "to_state": "Fault",
+      "expected": "ALLOW",
+      "category": "fault_entry",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-032",
+      "from_state": "Lifting",
+      "to_state": "Recovery",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-033",
+      "from_state": "Transporting",
+      "to_state": "Idle",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-034",
+      "from_state": "Transporting",
+      "to_state": "Assigned",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-035",
+      "from_state": "Transporting",
+      "to_state": "Moving",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-036",
+      "from_state": "Transporting",
+      "to_state": "Lifting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-037",
+      "from_state": "Transporting",
+      "to_state": "Transporting",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    },
+    {
+      "test_id": "STM-038",
+      "from_state": "Transporting",
+      "to_state": "Delivering",
+      "expected": "ALLOW",
+      "category": "normal_cycle",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-039",
+      "from_state": "Transporting",
+      "to_state": "Fault",
+      "expected": "ALLOW",
+      "category": "fault_entry",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-040",
+      "from_state": "Transporting",
+      "to_state": "Recovery",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-041",
+      "from_state": "Delivering",
+      "to_state": "Idle",
+      "expected": "ALLOW",
+      "category": "normal_cycle",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-042",
+      "from_state": "Delivering",
+      "to_state": "Assigned",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-043",
+      "from_state": "Delivering",
+      "to_state": "Moving",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-044",
+      "from_state": "Delivering",
+      "to_state": "Lifting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-045",
+      "from_state": "Delivering",
+      "to_state": "Transporting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-046",
+      "from_state": "Delivering",
+      "to_state": "Delivering",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    },
+    {
+      "test_id": "STM-047",
+      "from_state": "Delivering",
+      "to_state": "Fault",
+      "expected": "ALLOW",
+      "category": "fault_entry",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-048",
+      "from_state": "Delivering",
+      "to_state": "Recovery",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-049",
+      "from_state": "Fault",
+      "to_state": "Idle",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-050",
+      "from_state": "Fault",
+      "to_state": "Assigned",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-051",
+      "from_state": "Fault",
+      "to_state": "Moving",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-052",
+      "from_state": "Fault",
+      "to_state": "Lifting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-053",
+      "from_state": "Fault",
+      "to_state": "Transporting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-054",
+      "from_state": "Fault",
+      "to_state": "Delivering",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-055",
+      "from_state": "Fault",
+      "to_state": "Fault",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    },
+    {
+      "test_id": "STM-056",
+      "from_state": "Fault",
+      "to_state": "Recovery",
+      "expected": "ALLOW",
+      "category": "recovery_start",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-057",
+      "from_state": "Recovery",
+      "to_state": "Idle",
+      "expected": "ALLOW",
+      "category": "recovery_complete",
+      "note": "Allowed only after recovery validation passes."
+    },
+    {
+      "test_id": "STM-058",
+      "from_state": "Recovery",
+      "to_state": "Assigned",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-059",
+      "from_state": "Recovery",
+      "to_state": "Moving",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-060",
+      "from_state": "Recovery",
+      "to_state": "Lifting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-061",
+      "from_state": "Recovery",
+      "to_state": "Transporting",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-062",
+      "from_state": "Recovery",
+      "to_state": "Delivering",
+      "expected": "REJECT",
+      "category": "invalid_transition_rejected",
+      "note": "Disallowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-063",
+      "from_state": "Recovery",
+      "to_state": "Fault",
+      "expected": "ALLOW",
+      "category": "fault_entry",
+      "note": "Allowed by canonical state machine."
+    },
+    {
+      "test_id": "STM-064",
+      "from_state": "Recovery",
+      "to_state": "Recovery",
+      "expected": "REJECT",
+      "category": "self_transition_rejected",
+      "note": "Self-transitions are rejected and logged without mutating state."
+    }
+  ]
+}

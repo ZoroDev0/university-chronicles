@@ -1,0 +1,18 @@
+CAMPUS NAV - Breadth-First Search (BFS) Example
+Starting Vertex: 0 (Main Gate)
+Data Structure: std::queue<int> + std::vector<bool> visited
+
+Level 0: 0 (Main Gate)
+Level 1: 1 (Administration Office), 2 (Central Library)
+Level 2: 3 (Canteen), 4 (Computer Laboratory), 5 (Academic Block)
+Level 3: 6 (Auditorium)
+
+Final Traversal Order:
+0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6
+
+Names:
+Main Gate -> Administration Office -> Central Library -> Canteen -> Computer Laboratory -> Academic Block -> Auditorium
+
+Complexity:
+- Time: O(V + E)
+- Space: O(V)

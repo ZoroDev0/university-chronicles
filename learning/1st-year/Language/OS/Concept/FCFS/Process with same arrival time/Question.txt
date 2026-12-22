@@ -1,0 +1,18 @@
+1. Consider the following set of processes with their Burst Times (BT):
+                        | Process | Burst Time (BT) |
+                        | ------- | --------------- |
+                        | P1      | 10              |
+                        | P2      | 5               |
+                        | P3      | 8               |
+Assume that all processes arrive at time 0 and are scheduled using the First Come First Serve (FCFS) scheduling algorithm.
+        Tasks:
+
+                A. Draw the Gantt Chart for the execution of these processes.
+                B. Calculate the Waiting Time (WT) for each process.
+                C. Calculate the Turnaround Time (TAT) for each process.
+                D. Compute the Average Waiting Time and Average Turnaround Time.
+                E. Write a program to implement FCFS scheduling for n processes using:
+
+                        (i)  C language (without OOP concepts)
+
+                        (ii) Java (with OOP concepts)
