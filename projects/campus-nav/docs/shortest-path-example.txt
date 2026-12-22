@@ -1,0 +1,23 @@
+CAMPUS NAV - Shortest Path (BFS) Example
+Source: 0 (Main Gate)
+Destination: 6 (Auditorium)
+
+Parent Array after BFS from 0:
+parent[0] = -1
+parent[1] = 0
+parent[2] = 0
+parent[3] = 1
+parent[4] = 1
+parent[5] = 2
+parent[6] = 4
+
+Path Reconstruction (Destination -> Source, then reversed):
+6 <- 4 <- 1 <- 0  ==>  0 -> 1 -> 4 -> 6
+
+Shortest Route:
+Main Gate -> Administration Office -> Computer Laboratory -> Auditorium
+Total Distance: 3 edges
+
+Note:
+Main Gate -> Central Library -> Academic Block -> Auditorium (0 -> 2 -> 5 -> 6)
+is an alternate valid route with the same minimum distance of 3 edges.
