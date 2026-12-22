@@ -1,0 +1,27 @@
+CAMPUS NAV - Depth-First Search (DFS) Example
+Starting Vertex: 0 (Main Gate)
+Method: Recursive DFS, neighbours visited in ascending ID order
+
+Call Trace:
+- Visit 0 (Main Gate)
+  - Visit 1 (Administration Office)
+    - Visit 3 (Canteen)
+      - Visit 5 (Academic Block)
+        - Visit 2 (Central Library) -> backtrack
+        - Visit 6 (Auditorium)
+          - Visit 4 (Computer Laboratory) -> backtrack
+        - backtrack from 6
+      - backtrack from 5
+    - backtrack from 3
+  - backtrack from 1
+- backtrack from 0
+
+Final Traversal Order:
+0 -> 1 -> 3 -> 5 -> 2 -> 6 -> 4
+
+Names:
+Main Gate -> Administration Office -> Canteen -> Academic Block -> Central Library -> Auditorium -> Computer Laboratory
+
+Complexity:
+- Time: O(V + E)
+- Space: O(V)

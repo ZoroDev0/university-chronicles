@@ -1,0 +1,13 @@
+CAMPUS NAV - Adjacency List
+Graph Type: Undirected, Unweighted
+Neighbours sorted in ascending ID order for deterministic traversal.
+
+0 (Main Gate)             -> 1 (Administration Office), 2 (Central Library)
+1 (Administration Office) -> 0 (Main Gate), 3 (Canteen), 4 (Computer Laboratory)
+2 (Central Library)       -> 0 (Main Gate), 5 (Academic Block)
+3 (Canteen)               -> 1 (Administration Office), 5 (Academic Block)
+4 (Computer Laboratory)   -> 1 (Administration Office), 6 (Auditorium)
+5 (Academic Block)        -> 2 (Central Library), 3 (Canteen), 6 (Auditorium)
+6 (Auditorium)            -> 4 (Computer Laboratory), 5 (Academic Block)
+
+Space Complexity: O(V + E)

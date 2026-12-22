@@ -1,0 +1,14 @@
+earthengine-api
+geemap
+numpy
+pandas
+matplotlib
+rasterio
+scipy
+jupyter
+ipykernel
+streamlit
+fastapi
+uvicorn
+python-dotenv
+pytest
