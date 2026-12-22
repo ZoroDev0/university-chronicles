@@ -1,0 +1,29 @@
+# Keeps passwords, keys and heavy generated folders out of this public repo.
+
+# Passwords and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+authenticate.json
+
+# Installed packages and caches
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/
+.angular/
+
+# Compiled Java files
+*.class
+
+# System and temporary files
+.DS_Store
+Thumbs.db
+~$*
