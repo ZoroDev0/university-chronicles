@@ -24,3 +24,6 @@ frontend/playwright-report/
 Thumbs.db
 ~$*
 .env
+
+# Made by report/build_docx.py
+report/build/

@@ -1,6 +1,28 @@
 # How to use this repo
 
-The branch to use is `main`. The folder to work in is `D:\Collage\university-chronicles`.
+The branch to use is `main`. The folder to work in is `D:\Collage\university-chronicles`. It is the only copy of your college work: code, reports and installed packages all live here, and GitHub holds the same code.
+
+## Make every project run
+
+Run this once after cloning, and again after a project gets new packages:
+
+```powershell
+cd D:\Collage\university-chronicles
+.\setup.ps1
+```
+
+It installs each project's packages from its own list (`package-lock.json`, `requirements.txt` or Maven's `pom.xml`), so you get the exact same versions as GitHub. The installed folders (`node_modules`, `.venv`) stay on your computer only. Add `-Only cardify` to set up one project.
+
+What stays on your computer only, and never goes to GitHub:
+
+| What | Where |
+|---|---|
+| Installed packages | `node_modules`, `.venv` inside each project |
+| Passwords and keys | `.env` files inside each project |
+| Training data and big videos | the folders each project's `.gitignore` lists |
+| Private notes and keepsakes | `_local\` |
+
+Back these up yourself (for example on a pen drive), because GitHub does not have them.
 
 ## Every time you add or change something
 
@@ -39,13 +61,13 @@ Then add one line for it in `projects\README.md`, so it shows up in the project 
 
 ## Bring in a project you already made elsewhere
 
-Copy it with this command, after changing both folder names. It leaves out the old Git history, installed packages and `.env` files, and it does not change the original.
+Copy it with this command, after changing both folder names. It leaves out the old Git history and installed packages. Then run `.\setup.ps1 -Only my-project` to install its packages here, and delete the old folder so there is only one copy.
 
 ```powershell
-robocopy "D:\Collage\Projects\My Project" "D:\Collage\university-chronicles\projects\my-project" /E /XD .git node_modules .venv venv .next build dist /XF .env .env.local
+robocopy "C:\Somewhere\My Project" "D:\Collage\university-chronicles\projects\my-project" /E /XD .git node_modules .venv venv .next build dist
 ```
 
-Leaving out `.git` matters. If it is copied too, GitHub shows an empty folder instead of your code.
+Leaving out `.git` matters. If it is copied too, GitHub shows an empty folder instead of your code. Its `.env` file comes along, and Git keeps ignoring it.
 
 ## Before you push
 
@@ -79,4 +101,8 @@ To undo a `git add` before you commit, run `git restore --staged .` and your fil
 
 ```powershell
 git clone https://github.com/ZoroDev0/university-chronicles.git
+cd university-chronicles
+.\setup.ps1
 ```
+
+Then copy your `.env` files and `_local` folder over from your backup.

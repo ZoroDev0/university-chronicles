@@ -1,6 +1,6 @@
 # Context
 
-Read this first if you are new to this repo, whether you are a person or an AI assistant. It says what the repo is for, the rules to follow, and what is still open. Last updated 22 December 2026.
+Read this first if you are new to this repo, whether you are a person or an AI assistant. It says what the repo is for, the rules to follow, and what is still open. Last updated 25 December 2026.
 
 ## What this repo is
 
@@ -15,16 +15,19 @@ One public home for all of Sasanka's B.Tech computer science work: projects with
 | [`challenges/`](challenges) | JavaScript challenges, and a `leetcode` folder |
 | [`assets/`](assets) | The banner and project covers used on the front page |
 | [`HOW-TO-USE.md`](HOW-TO-USE.md) | Daily steps for adding and pushing work |
+| [`setup.ps1`](setup.ps1) | Installs every project's packages on this computer |
 
 ## Rules
 
 1. Do not change, move or delete existing project code unless Sasanka asks for that change.
-2. The original folders (`Projects`, `Learning` and `Challenges` in `D:\Collage`) are read-only. Work in `D:\Collage\university-chronicles`, and copy things in.
+2. `D:\Collage\university-chronicles` is the only copy of the college work. The old `Projects`, `Learning` and `Challenges` folders were merged in and removed on 25 December 2026. Do not keep a second copy of a project anywhere.
 3. This repo is public. Never add passwords, API keys, `.env` files or private keys. Some original folders contain them, so check every file you copy.
 4. Ask before publishing another person's name, photo, CV or contact details.
 5. Do not rename or move `BinBot`, `Fraud-Ring` or `LawLoop`. Their live sites deploy from those paths.
-6. Leave out `.git`, `node_modules`, virtual environments and build output when copying a project in.
-7. Keep the existing Git history. Do not force-push.
+6. Every project must install from its own list: `package-lock.json` (or `pnpm-lock.yaml`), `requirements.txt`, or `pom.xml`. Commit the list, never the installed folders. `.\setup.ps1` installs them all.
+7. Do not force-push. (History was rewritten once, on 25 December 2026, to remove an old email address and generated files.)
+8. Files kept on this computer only: `.env` files, training data, big demo videos and the `_local/` folder. Git ignores them, so they need their own backup.
+9. Contact details in this repo are zorodev.exe@gmail.com and zorodev.in. Do not use any other email or the old Zorodev name.
 
 ## How changes go live
 
@@ -52,9 +55,9 @@ The live links are in [the project list](projects/README.md). When connecting th
 ## Good to know
 
 - `BinBot` and `binbot-fullstack` are two different builds of the same case study. `BinBot` is the live 3D one.
-- Many folders were renamed when they were copied in. Check this list before adding a project, so it is not added twice.
+- Many folders were renamed when they were copied in. Old names, for reference:
 
-| Original folder | Folder here |
+| Old folder name | Folder here |
 |---|---|
 | Accivement | student-achievement-system |
 | Automobile-Brand-Website | axion-motors |

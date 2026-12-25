@@ -30,3 +30,4 @@ Thumbs.db
 
 # Kept on this computer only: private notes, keepsakes, extra .env files
 _local/
+setup.log
