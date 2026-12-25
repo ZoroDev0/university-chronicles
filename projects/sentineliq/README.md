@@ -365,7 +365,7 @@ SentinelIQ/
       <img src="assets/screenshots/Sasanka dev1.jpeg" width="140" style="border-radius:50%" /><br/><br/>
       <b>Sasanka</b><br/>
       <sub>🎯 Full-Stack Lead & System Architect</sub><br/><br/>
-      <a href="https://www.instagram.com/zorodev.exe?igsh=MWdyNHd2NDFzZWl3Yw=="><img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white" /></a>
+      <a href="https://www.instagram.com/zorodev.exe"><img src="https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white" /></a>
       <a href="https://zorodev.in/"><img src="https://img.shields.io/badge/Portfolio-000?style=flat-square&logo=vercel&logoColor=white" /></a>
     </td>
     <td align="center" width="33%">

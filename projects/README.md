@@ -11,7 +11,6 @@ Every college project, with its report where there is one. The Hosting column sh
 | [LawLoop](LawLoop) | Contract intelligence with cited answers | Next.js, FastAPI | [report](LawLoop/presentation/LawLoop_Project_Report.pdf) | [Live on Railway](https://web-production-8954eeae.up.railway.app/) |
 | [Fraud-Ring](Fraud-Ring) | Finding linked account groups with BFS, DFS and DSU | Angular, Spring Boot | [report](Fraud-Ring/docs/report/Fraud-Ring-Project-Report.pdf) | [Live on Railway](https://frontend-production-0a55d4dd.up.railway.app/) |
 | [BinBot](BinBot) | 3D warehouse control tower (Case Study 22) | Vite, Three.js | [report](BinBot/docs/case-study-22/pdf/00_BinBot_Complete_Case_Study_22_Report.pdf) | [Live on Railway](https://web-production-e40f9cef.up.railway.app/) |
-| [binbot-fullstack](binbot-fullstack) | Warehouse management simulation with a robot fleet | FastAPI, React | [docs](binbot-fullstack/docs) | Railway |
 | [furniroute](furniroute) | Shared furniture delivery pool | Next.js, Neon PostgreSQL | - | Vercel, needs a database URL |
 | [quickbite-food-delivery-backend](quickbite-food-delivery-backend) | Food delivery API | Express, MongoDB, Socket.io, Firebase | [API docs](quickbite-food-delivery-backend/docs) | Railway, needs MongoDB and Firebase |
 | [sentineliq](sentineliq) | Flood risk from satellite data | Python, Next.js | - | Vercel (dashboard folder) |

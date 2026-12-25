@@ -13,7 +13,7 @@ const defaultProfile = {
   role: "Full Stack Developer",
   email: "zorodev.exe@gmail.com",
   github: "https://github.com/ZoroDev0",
-  linkedin: "https://linkedin.com/in/zorodev",
+  linkedin: "https://www.linkedin.com/in/zorodev",
 };
 
 function App() {

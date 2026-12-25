@@ -8,8 +8,8 @@ Author: Sasanka Sekher Kundu
 
 
 Contact:
-  - Instagram: [\_soulephemera\_](https://www.instagram.com/zorodev.exe?igsh=MWdyNHd2NDFzZWl3Yw==)
-  - LinkedIn: [Sasanka Sekhar Kundu](www.linkedin.com/in/zorodev)
+  - Instagram: [zorodev.exe](https://www.instagram.com/zorodev.exe)
+  - LinkedIn: [zorodev](https://www.linkedin.com/in/zorodev)
 This repository is designed to provide a structured and beginner-friendly approach to learning Java. Whether you're new to programming or transitioning from another language, you'll find resources and examples tailored to your school-level needs.
 
 

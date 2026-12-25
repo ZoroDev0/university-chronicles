@@ -10,7 +10,7 @@ One public home for all of Sasanka's B.Tech computer science work: projects with
 
 | Path | What is there |
 |---|---|
-| [`projects/`](projects) | 29 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
+| [`projects/`](projects) | 28 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
 | [`learning/`](learning) | `1st-year` to `4th-year`, each with its own `certificates` folder |
 | [`challenges/`](challenges) | JavaScript challenges, and a `leetcode` folder |
 | [`assets/`](assets) | The banner and project covers used on the front page |
@@ -45,7 +45,7 @@ AI assistants should put changes on a separate branch and let Sasanka merge them
 | sentineliq | The `dashboard` folder builds without errors, ready for Vercel |
 | furniroute | Not ready: type errors in `components/app` need fixing. Also needs a database URL |
 | chopper, cinemora | Not test-built. Each has several services, so Railway fits |
-| binbot-fullstack, agrinext-crop-disease-detection | Not test-built. Railway fits |
+| agrinext-crop-disease-detection | Not test-built. Railway fits |
 | quickbite-food-delivery-backend | Not test-built. Needs MongoDB and Firebase |
 | spotify-clone | Only a starter, nothing to host yet |
 | The other 11 | Desktop, console, script or database projects that run on a computer |
@@ -54,14 +54,12 @@ The live links are in [the project list](projects/README.md). When connecting th
 
 ## Good to know
 
-- `BinBot` and `binbot-fullstack` are two different builds of the same case study. `BinBot` is the live 3D one.
 - Many folders were renamed when they were copied in. Old names, for reference:
 
 | Old folder name | Folder here |
 |---|---|
 | Accivement | student-achievement-system |
 | Automobile-Brand-Website | axion-motors |
-| BinBot | binbot-fullstack |
 | BinBot-1 | BinBot |
 | DB File  Management | db-file-manager |
 | Encription-Decription | aes-encryption |
@@ -81,7 +79,7 @@ The live links are in [the project list](projects/README.md). When connecting th
 
 - [ ] Put student-achievement-system and the sentineliq dashboard on Vercel
 - [ ] Fix the furniroute type errors, then host it
-- [ ] Test-build and host chopper, cinemora, binbot-fullstack, quickbite and agrinext
+- [ ] Test-build and host chopper, cinemora, quickbite and agrinext
 - [ ] Set up LeetCode sync into `challenges/leetcode`
 - [ ] Add certificates for each year
 - [ ] Add third-year and fourth-year work

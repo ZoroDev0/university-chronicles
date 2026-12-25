@@ -62,7 +62,7 @@ I'm Sasanka, a B.Tech computer science student. This is everything I build and l
   </tr>
 </table>
 
-There are 29 projects in all. The [project list](projects/README.md) has the tech, report and live link for each one.
+There are 28 projects in all. The [project list](projects/README.md) has the tech, report and live link for each one.
 
 ## Year by year
 
