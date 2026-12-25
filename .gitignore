@@ -31,3 +31,7 @@ Thumbs.db
 # Kept on this computer only: private notes, keepsakes, extra .env files
 _local/
 setup.log
+
+# Build output (made by npm run build)
+dist/
+*.tsbuildinfo
