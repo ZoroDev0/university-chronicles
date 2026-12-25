@@ -41,12 +41,12 @@ I'm **Zoro** (Sasanka), a B.Tech computer science student and the person behind 
   <img src="assets/readme/shelf/plank-c.svg" width="100%" alt="Shelf C: desktop and console, 7 projects">
 </p>
 <p align="center">
-  <a href="projects/handloom-weaver-order-book"><img src="assets/readme/shelf/24.svg" width="10.5%" alt="24. Handloom Orders (PostgreSQL)"></a> <a href="projects/db-file-manager"><img src="assets/readme/shelf/25.svg" width="10.5%" alt="25. DB File Manager (Shell)"></a> <a href="projects/aes-encryption"><img src="assets/readme/shelf/26.svg" width="10.5%" alt="26. AES Encryption (Python)"></a> <a href="projects/password-security-system"><img src="assets/readme/shelf/27.svg" width="10.5%" alt="27. Password Guard (Python)"></a> <a href="projects/shadow"><img src="assets/readme/shelf/28.svg" width="10.5%" alt="28. Shadow (React · Capacitor)"></a><br>
-  <img src="assets/readme/shelf/plank-d.svg" width="100%" alt="Shelf D: data and tools, 5 projects">
+  <a href="projects/handloom-weaver-order-book"><img src="assets/readme/shelf/24.svg" width="10.5%" alt="24. Handloom Orders (PostgreSQL)"></a> <a href="projects/db-file-manager"><img src="assets/readme/shelf/25.svg" width="10.5%" alt="25. DB File Manager (Shell)"></a> <a href="projects/aes-encryption"><img src="assets/readme/shelf/26.svg" width="10.5%" alt="26. AES Encryption (Python)"></a> <a href="projects/password-security-system"><img src="assets/readme/shelf/27.svg" width="10.5%" alt="27. Password Guard (Python)"></a> <a href="projects/sentineliq"><img src="assets/readme/shelf/28.svg" width="10.5%" alt="28. SentinelIQ (Python · Next.js)"></a><br>
+  <img src="assets/readme/shelf/plank-d.svg" width="100%" alt="Shelf D: data, ai and tools, 5 projects">
 </p>
 <p align="center">
-  <a href="projects/sentineliq"><img src="assets/readme/shelf/29.svg" width="10.5%" alt="29. SentinelIQ (Python · Next.js)"></a> <a href="projects/agrinext-crop-disease-detection"><img src="assets/readme/shelf/30.svg" width="10.5%" alt="30. AgriNext (Streamlit · TensorFlow)"></a> <a href="projects/ocean-x"><img src="assets/readme/shelf/31.svg" width="10.5%" alt="31. Ocean-X (Next.js · FastAPI)"></a> <a href="projects/krishios"><img src="assets/readme/shelf/32.svg" width="10.5%" alt="32. KrishiOS (Flutter · PyTorch)"></a> <a href="projects/orion-x"><img src="assets/readme/shelf/33.svg" width="10.5%" alt="33. Orion-X (Python · ObsPy)"></a><br>
-  <img src="assets/readme/shelf/plank-e.svg" width="100%" alt="Shelf E: ai and data science, 5 projects">
+  <a href="hackathons/agrinext-crop-disease-detection"><img src="assets/readme/shelf/29.svg" width="10.5%" alt="29. AgriNext (Streamlit · TensorFlow)"></a> <a href="hackathons/ocean-x"><img src="assets/readme/shelf/30.svg" width="10.5%" alt="30. Ocean-X (Next.js · FastAPI)"></a> <a href="hackathons/krishios"><img src="assets/readme/shelf/31.svg" width="10.5%" alt="31. KrishiOS (Flutter · PyTorch)"></a> <a href="hackathons/orion-x"><img src="assets/readme/shelf/32.svg" width="10.5%" alt="32. Orion-X (Python · ObsPy)"></a> <a href="hackathons/shadow"><img src="assets/readme/shelf/33.svg" width="10.5%" alt="33. Shadow (React · Capacitor)"></a><br>
+  <img src="assets/readme/shelf/plank-e.svg" width="100%" alt="Shelf E: hackathons, 5 projects">
 </p>
 
 <a id="live"></a>

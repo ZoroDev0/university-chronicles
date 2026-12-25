@@ -67,7 +67,7 @@ export default function Scene12_Team4Brain({ onNextScene }: Scene12Props) {
               <p className="text-xs font-mono text-[#10B981]">KRISHIOS CORE CONTRIBUTORS</p>
             </div>
             <a
-              href="https://github.com/ZoroDev0/university-chronicles/tree/main/projects/krishios"
+              href="https://github.com/ZoroDev0/university-chronicles/tree/main/hackathons/krishios"
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-full bg-[#0A120A] text-[#10B981] hover:bg-[#10B981] hover:text-[#0A120A] transition-all"

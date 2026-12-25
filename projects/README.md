@@ -14,11 +14,6 @@ Every college project, with its report where there is one. The Hosting column sh
 | [furniroute](furniroute) | Shared furniture delivery pool | Next.js, Neon PostgreSQL | - | Vercel, needs a database URL |
 | [quickbite-food-delivery-backend](quickbite-food-delivery-backend) | Food delivery API | Express, MongoDB, Socket.io, Firebase | [API docs](quickbite-food-delivery-backend/docs) | Railway, needs MongoDB and Firebase |
 | [sentineliq](sentineliq) | Flood risk from satellite data | Python, Next.js | - | Vercel (dashboard folder) |
-| [agrinext-crop-disease-detection](agrinext-crop-disease-detection) | Crop disease detection from leaf photos | Streamlit, TensorFlow | - | Railway |
-| [shadow](shadow) | Scam and phishing detection for messages and links: web app, browser extension and Android (team project) | React, Capacitor, Python | [slides](shadow/SHADOW-3.pptx) | Vercel (web app), Render (API) |
-| [ocean-x](ocean-x) | 3D ocean intelligence and cyclone decision support for the Bay of Bengal (team project) | Next.js, Cesium, FastAPI | [docs](ocean-x/docs) | Vercel (front end), Render (API) |
-| [krishios](krishios) | Offline-first crop disease detection on the phone, with a website (Team 4 Brain) | Flutter, PyTorch, ONNX, Next.js | - | [Live on Vercel](https://krishios.vercel.app/) |
-| [orion-x](orion-x) | Moonquake and marsquake detection on NASA Apollo and InSight data, NASA Space Apps 2024 (team Orion-X) | Python, ObsPy, scikit-learn | [slides](orion-x/docs) | - (runs locally, notebook) |
 
 ## Web projects
 
@@ -49,3 +44,5 @@ Every college project, with its report where there is one. The Hosting column sh
 | [db-file-manager](db-file-manager) | Database configuration updater | Shell | [report](<db-file-manager/Database Configuration Updater ÔÇô Automating DB File Management with Shell Scripting.pdf>) | Runs locally |
 | [aes-encryption](aes-encryption) | AES client and server demo | Python | - | Runs locally |
 | [password-security-system](password-security-system) | Password generator and checker | Python | - | Runs locally |
+
+Hackathon projects (Orion-X, AgriNext, Ocean-X, KrishiOS and Shadow) are in [hackathons](../hackathons).

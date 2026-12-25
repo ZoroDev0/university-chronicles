@@ -46,7 +46,7 @@ The model can detect 38+ different classes of plant diseases including:
 1. Clone the repository:
    ```bash
    git clone https://github.com/ZoroDev0/university-chronicles.git
-   cd university-chronicles/projects/agrinext-crop-disease-detection
+   cd university-chronicles/hackathons/agrinext-crop-disease-detection
    ```
 
 2. Create a virtual environment (optional but recommended):

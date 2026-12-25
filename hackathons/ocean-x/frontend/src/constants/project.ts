@@ -19,7 +19,7 @@ export const PROJECT_EVENT = "Smart India Hackathon 2026 · SIH26067";
  * Taken from the clone URL documented in the project README. Correct this one
  * line if the public repository moves — nothing else references it.
  */
-export const PROJECT_REPOSITORY_URL = 'https://github.com/ZoroDev0/university-chronicles/tree/main/projects/ocean-x';
+export const PROJECT_REPOSITORY_URL = 'https://github.com/ZoroDev0/university-chronicles/tree/main/hackathons/ocean-x';
 
 /** One-line statement of what the product is, used on the hero. */
 export const PROJECT_TAGLINE =

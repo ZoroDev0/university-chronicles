@@ -45,6 +45,7 @@ git push
 | What you have | Put it in |
 |---|---|
 | A new project | `projects\project-name` |
+| A hackathon project | `hackathons\project-name` (and a line in `hackathons\README.md`) |
 | Its report | `projects\project-name\docs` |
 | Class notes, assignments, practice code | `learning\1st-year` to `learning\4th-year` |
 | A certificate | `learning\3rd-year\certificates` (pick your year) |

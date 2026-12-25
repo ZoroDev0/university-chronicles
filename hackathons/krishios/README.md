@@ -76,7 +76,7 @@ Ensure you have the following installed on your developer workstation:
 ### 2. Clone Repository
 ```bash
 git clone https://github.com/ZoroDev0/university-chronicles.git
-cd university-chronicles/projects/krishios
+cd university-chronicles/hackathons/krishios
 ```
 
 ---

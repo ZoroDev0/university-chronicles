@@ -63,7 +63,7 @@ export default function Navbar() {
         {/* Action Controls */}
         <div className="hidden md:flex items-center gap-3">
           <a
-            href="https://github.com/ZoroDev0/university-chronicles/tree/main/projects/krishios"
+            href="https://github.com/ZoroDev0/university-chronicles/tree/main/hackathons/krishios"
             target="_blank"
             rel="noopener noreferrer"
             className="w-9 h-9 rounded-full bg-[#F6F4ED] border border-[#1A2919]/10 flex items-center justify-center text-[#1A2919] hover:bg-[#233B22] hover:text-[#F6F4ED] transition-all"

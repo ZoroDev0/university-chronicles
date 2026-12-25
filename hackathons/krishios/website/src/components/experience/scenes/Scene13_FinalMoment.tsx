@@ -72,7 +72,7 @@ export default function Scene13_FinalMoment({ onResetExperience }: Scene13Props)
           </Link>
 
           <a
-            href="https://github.com/ZoroDev0/university-chronicles/tree/main/projects/krishios"
+            href="https://github.com/ZoroDev0/university-chronicles/tree/main/hackathons/krishios"
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-3.5 rounded-2xl bg-[#1B2E1A] border border-[#10B981]/50 text-[#10B981] font-mono font-bold text-xs hover:bg-[#10B981] hover:text-[#0A120A] transition-all shadow-xl flex items-center gap-2"
@@ -82,7 +82,7 @@ export default function Scene13_FinalMoment({ onResetExperience }: Scene13Props)
           </a>
 
           <a
-            href="https://github.com/ZoroDev0/university-chronicles/tree/main/projects/krishios"
+            href="https://github.com/ZoroDev0/university-chronicles/tree/main/hackathons/krishios"
             target="_blank"
             rel="noopener noreferrer"
             className="px-5 py-3.5 rounded-2xl bg-[#1B2E1A] border border-[#F6F4ED]/15 text-[#F6F4ED] font-mono text-xs hover:border-[#F6F4ED]/40 transition-all flex items-center gap-2"

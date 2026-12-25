@@ -10,7 +10,8 @@ One public home for all of Sasanka's B.Tech computer science work: projects with
 
 | Path | What is there |
 |---|---|
-| [`projects/`](projects) | 33 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
+| [`projects/`](projects) | 28 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
+| [`hackathons/`](hackathons) | 5 hackathon projects: Orion-X, AgriNext, Ocean-X, KrishiOS, Shadow. [The hackathon list](hackathons/README.md) has the event and team for each |
 | [`learning/`](learning) | `1st-year` to `4th-year`, each with its own `certificates` folder |
 | [`challenges/`](challenges) | JavaScript challenges, and a `leetcode` folder |
 | [`assets/`](assets) | The banner and project covers used on the front page |

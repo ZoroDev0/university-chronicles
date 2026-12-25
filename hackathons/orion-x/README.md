@@ -53,7 +53,7 @@ These match the numbers in our 2024 notebook.
 ## Run it
 
 ```bash
-cd projects/orion-x
+cd hackathons/orion-x
 python -m venv .venv && .venv/Scripts/activate      # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/get_data.py                           # about 420 MB download, 720 MB on disk, into data/

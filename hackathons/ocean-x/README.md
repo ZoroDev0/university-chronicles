@@ -58,7 +58,7 @@ There are **two ways to run OCEAN-X**:
 
 ```bash
 git clone https://github.com/ZoroDev0/university-chronicles.git
-cd university-chronicles/projects/ocean-x
+cd university-chronicles/hackathons/ocean-x
 ```
 
 #### 2. Backend setup
@@ -383,7 +383,7 @@ graph TD
 
 ```bash
 git clone https://github.com/ZoroDev0/university-chronicles.git
-cd university-chronicles/projects/ocean-x
+cd university-chronicles/hackathons/ocean-x
 ```
 
 ---
