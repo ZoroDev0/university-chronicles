@@ -76,20 +76,32 @@ export function OrderPoolView({ onNavigateTab }: OrderPoolViewProps) {
   const costPerOrder = capacityCount > 0 ? fixedCost / capacityCount : 0;
   const utilizationPct = Math.round((capacityCount / 8) * 100);
 
-  const handleCreateConsolidatedRoute = () => {
+  const handleCreateConsolidatedRoute = async () => {
     if (capacityCount === 0) return;
     try {
-      const newRoute = db.consolidateAndCreateRoute(
-        selectedOrderIds,
-        'veh_002',
-        'drv_ramesh',
-        'Sion-Panvel Highway Spine',
-        'AFTERNOON_2_6',
-        user || undefined
-      );
-      setOrders(db.getOrders());
+      const res = await fetch('/api/routes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Sion-Panvel Express',
+          corridor: 'Sion-Panvel Highway Spine',
+          orderIds: selectedOrderIds,
+          stops: selectedOrders.map((o, idx) => ({
+            sequence: idx + 1,
+            orderId: o.id,
+            orderNumber: o.orderNumber,
+            shopName: o.shopName,
+            customerName: o.customerName,
+            destinationArea: o.destinationArea,
+            status: 'PENDING',
+          })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.route) throw new Error(data.error || 'Error generating route');
+      loadOrders();
       setSelectedOrderIds([]);
-      setSuccessMessage(`Consolidated Route ${newRoute.routeCode} generated successfully with ${newRoute.ordersCount} orders!`);
+      setSuccessMessage(`Consolidated Route ${data.route.route_code} generated successfully with ${data.route.total_orders} orders!`);
       setTimeout(() => setSuccessMessage(null), 5000);
     } catch (err: any) {
       alert(err.message || 'Error generating route');

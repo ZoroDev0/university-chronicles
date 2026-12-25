@@ -66,6 +66,25 @@ export function PaymentsView() {
   const [payments, setPayments] = useState<PaymentRecord[]>(INITIAL_PAYMENTS);
   const [search, setSearch] = useState('');
   const [methodFilter, setMethodFilter] = useState('ALL');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/payments')
+      .then((res) => res.json())
+      .then((d) => {
+        if (Array.isArray(d.payments) && d.payments.length > 0) {
+          setPayments(d.payments.map((p: any) => ({
+            ...p,
+            transactionRef: p.transactionRef || '',
+            shopName: p.shopName || '',
+            invoiceNumber: p.invoiceNumber || '',
+            amount: Number(p.amount || 0),
+          })));
+        }
+      })
+      .catch((err) => console.error(err))
+      .finally(() => setLoading(false));
+  }, []);
 
   const filtered = payments.filter((p) => {
     if (methodFilter !== 'ALL' && p.paymentMethod !== methodFilter) return false;
@@ -126,7 +145,7 @@ export function PaymentsView() {
         <div className="p-4 bg-white border-2 border-[#0E0F18] shadow-[3px_3px_0px_rgba(14,15,24,0.06)] space-y-1">
           <span className="text-[10px] text-slate-400 uppercase font-bold block">Average Transaction</span>
           <span className="font-display font-black text-2xl text-[#0E0F18] block">
-            ₹{Math.round(totalSettled / payments.length).toLocaleString()}
+            ₹{(payments.length ? Math.round(totalSettled / payments.length) : 0).toLocaleString()}
           </span>
           <span className="text-[10px] text-slate-500">Net-15 settlement turnaround</span>
         </div>
@@ -169,7 +188,7 @@ export function PaymentsView() {
           <Loader2 className="w-6 h-6 animate-spin text-[#0E0F18]" />
           <span className="text-xs font-mono font-bold text-slate-500 uppercase">Loading Settlement Records from Database...</span>
         </div>
-      ) : filteredPayments.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <div className="p-12 text-center border-2 border-[#0E0F18] bg-white text-slate-400 font-mono text-xs shadow-[4px_4px_0px_rgba(14,15,24,0.06)]">
           No payments found.
         </div>

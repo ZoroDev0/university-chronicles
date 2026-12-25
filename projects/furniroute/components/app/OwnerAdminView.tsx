@@ -19,6 +19,19 @@ export function OwnerAdminView() {
     recentOrders: [],
   });
   const [loading, setLoading] = useState(true);
+  const [shops, setShops] = useState<any[]>([]);
+  const [auditLogs, setAuditLogs] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetch('/api/shops')
+      .then((res) => res.json())
+      .then((d) => setShops(Array.isArray(d.shops) ? d.shops : []))
+      .catch((err) => console.error(err));
+    fetch('/api/audit')
+      .then((res) => res.json())
+      .then((d) => setAuditLogs(Array.isArray(d.auditLogs) ? d.auditLogs : []))
+      .catch((err) => console.error(err));
+  }, []);
 
   useEffect(() => {
     fetch('/api/dashboard')

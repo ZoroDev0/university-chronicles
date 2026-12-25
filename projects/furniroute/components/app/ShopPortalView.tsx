@@ -14,17 +14,23 @@ export function ShopPortalView() {
   const [shop, setShop] = useState<any>({ id: shopId, name: 'Royal Furniture Gallery', cluster: 'Turbhe MIDC' });
   const [orders, setOrders] = useState<any[]>([]);
   const [invoices, setInvoices] = useState<any[]>([]);
+  const [pods, setPods] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [shopsRes, ordersRes, finRes] = await Promise.all([
+      const [shopsRes, ordersRes, finRes, podsRes] = await Promise.all([
         fetch('/api/shops').then((r) => r.json()),
         fetch('/api/orders').then((r) => r.json()),
         fetch('/api/finance').then((r) => r.json()),
+        fetch('/api/deliveries/pod').then((r) => r.json()),
       ]);
+
+      if (Array.isArray(podsRes.pods)) {
+        setPods(podsRes.pods);
+      }
 
       if (shopsRes.shops && shopsRes.shops.length > 0) {
         const found = shopsRes.shops.find((s: any) => s.id === shopId) || shopsRes.shops[0];
@@ -65,43 +71,41 @@ export function ShopPortalView() {
   const [preferredDate, setPreferredDate] = useState('2026-10-06');
   const [specialInstructions, setSpecialInstructions] = useState('');
 
-  const handleBookDelivery = (e: React.FormEvent) => {
+  const handleBookDelivery = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName || !destinationAddress || !itemName) {
+    if (!customerName || !customerPhone || !destinationAddress || !itemName) {
       alert('Please fill out all required delivery fields.');
       return;
     }
 
-    const newOrder = db.createOrder(
-      {
-        shopId: shop.id,
-        shopName: shop.name,
-        customerName,
-        customerPhone,
-        destinationArea,
-        destinationAddress,
-        deliveryWindow,
-        preferredDate,
-        status: 'READY_FOR_POOL',
-        items: [
-          {
-            id: `itm_${Date.now()}`,
-            name: itemName,
-            size,
-            units: size === 'LARGE' ? 2 : 1,
-            fragile: false,
-            declaredValue: 25000,
-          },
-        ],
-        totalCapacityUnits: size === 'LARGE' ? 2 : 1,
-        deliveryFee: 650,
-        isReadyForPickup: true,
-        specialInstructions,
-      },
-      user || undefined
-    );
+    const units = size === 'LARGE' ? 2 : 1;
+    let newOrder: any;
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          shopId: shop.id,
+          shopName: shop.name,
+          customerName,
+          customerPhone,
+          deliveryAddress: destinationAddress,
+          destinationArea,
+          deliveryWindow,
+          items: [{ name: itemName, size, units, fragile: false }],
+          totalUnits: units,
+          notes: [preferredDate && `Preferred date: ${preferredDate}`, specialInstructions].filter(Boolean).join(' · ') || null,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.order) throw new Error(data.error || 'Could not book the delivery.');
+      newOrder = data.order;
+    } catch (err: any) {
+      alert(err.message || 'Could not book the delivery.');
+      return;
+    }
 
-    setOrders(db.getOrders({ shopId: shop.id }));
+    await loadData();
     setIsModalOpen(false);
     // Reset form
     setCustomerName('');
@@ -109,7 +113,7 @@ export function ShopPortalView() {
     setDestinationAddress('');
     setItemName('');
     setSpecialInstructions('');
-    alert(`Order ${newOrder.orderNumber} successfully booked and staged into the FurniRoute pool!`);
+    alert(`Order ${newOrder.tracking_code} successfully booked and staged into the FurniRoute pool!`);
   };
 
   const activeDeliveries = orders.filter((o) => ['POOLED', 'ROUTE_ASSIGNED', 'OUT_FOR_DELIVERY'].includes(o.status));

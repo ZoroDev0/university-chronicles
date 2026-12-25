@@ -1,9 +1,42 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { sql } from '../../../../lib/db/neon';
+import { getServerAuth } from '../../../../lib/auth/serverAuth';
+
+export async function GET() {
+  try {
+    const auth = await getServerAuth();
+    if (!auth.authenticated) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    const isShop = auth.role === 'SHOP_ADMIN' || auth.role === 'SHOP_STAFF';
+    const shopId = auth.user?.shopId || '';
+    const pods = await sql`
+      SELECT
+        p.id, p.order_id as "orderId", p.tracking_code as "orderNumber",
+        p.receiver_name as "recipientName", p.timestamp as "deliveredAt",
+        p.photo_url as "photoEvidenceUrl", p.notes as "itemConditionNotes",
+        COALESCE(d.name, 'Driver') as "verifiedByDriverName"
+      FROM proof_of_deliveries p
+      LEFT JOIN orders o ON p.order_id = o.id
+      LEFT JOIN drivers d ON p.driver_id = d.id
+      WHERE ${!isShop} OR o.shop_id = ${shopId}
+      ORDER BY p.timestamp DESC
+      LIMIT 20;
+    `;
+    return NextResponse.json({ pods });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
 
 export async function POST(req: Request) {
   try {
+    const auth = await getServerAuth();
+    if (!auth.authenticated || !['DRIVER', 'OPERATIONS', 'OWNER'].includes(auth.role || '')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const body = await req.json();
     const { orderId, trackingCode, receiverName, signatureData, photoUrl, notes, driverId } = body;
 
