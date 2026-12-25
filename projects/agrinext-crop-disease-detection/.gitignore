@@ -1,0 +1,37 @@
+# Python cache/compiled files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# IDE / Editor settings
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Data / Models (the training images and the demo video stay on this computer)
+asset/train/
+asset/valid/
+asset/*.mp4
+*.h5
+*.json
+*.pickle
+*.pkl
+*.csv
+*.tsv
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -27,3 +27,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 ~$*
+
+# Kept on this computer only: private notes, keepsakes, extra .env files
+_local/
