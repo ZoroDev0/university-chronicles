@@ -10,7 +10,7 @@ One public home for all of Sasanka's B.Tech computer science work: projects with
 
 | Path | What is there |
 |---|---|
-| [`projects/`](projects) | 32 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
+| [`projects/`](projects) | 33 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
 | [`learning/`](learning) | `1st-year` to `4th-year`, each with its own `certificates` folder |
 | [`challenges/`](challenges) | JavaScript challenges, and a `leetcode` folder |
 | [`assets/`](assets) | The banner and project covers used on the front page |
@@ -46,6 +46,7 @@ AI assistants should put changes on a separate branch and let Sasanka merge them
 | furniroute | Builds without errors. Needs a database URL |
 | ocean-x | Next.js front end fits Vercel; the FastAPI back end has a Dockerfile for Render. Ships a small data snapshot; `scripts/setup-data.py` fetches the full datasets |
 | krishios | The website was live on Vercel from the old repo (still up, not updated). Firebase config files stay local (`flutterfire configure` makes new ones) |
+| orion-x | A notebook, not a site. `scripts/get_data.py` fetches only the needed part of the 2.3 GB NASA data pack into `data/` (git-ignored); the run's figures and CSVs are committed in `outputs/` |
 | shadow | Web app fits Vercel; the API has a `render.yaml` for Render. The Android app and browser extension are built from the same folder |
 | chopper, cinemora | Not test-built. Each has several services, so Railway fits |
 | agrinext-crop-disease-detection | Not test-built. Railway fits |

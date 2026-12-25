@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/readme/stats.svg" width="100%" alt="32 projects, 9 live sites, 14 reports, 4 years">
+  <img src="assets/readme/stats.svg" width="100%" alt="33 projects, 9 live sites, 14 reports, 4 years">
 </p>
 
 I'm **Zoro** (Sasanka), a B.Tech computer science student and the person behind [Zorodev](https://zorodev.in). This repo is my college, chapter by chapter: from first-year C++ exercises to full-stack apps that are live today. Every project installs and runs from here, and most come with their report.
@@ -26,7 +26,7 @@ I'm **Zoro** (Sasanka), a B.Tech computer science student and the person behind 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/part-shelf-dark.svg">
-  <img src="assets/readme/part-shelf.svg" width="100%" alt="1. The shelf: all 32 projects. A green dot means it is live.">
+  <img src="assets/readme/part-shelf.svg" width="100%" alt="1. The shelf: all 33 projects. A green dot means it is live.">
 </picture>
 <p align="center">
   <a href="projects/chopper"><img src="assets/readme/shelf/01.svg" width="10.5%" alt="01. Chopper (Angular · Spring · ML)"></a> <a href="projects/cinemora"><img src="assets/readme/shelf/02.svg" width="10.5%" alt="02. Cinemora (Angular · Spring)"></a> <a href="projects/LawLoop"><img src="assets/readme/shelf/03.svg" width="10.5%" alt="03. LawLoop (Next.js · FastAPI), live"></a> <a href="projects/Fraud-Ring"><img src="assets/readme/shelf/04.svg" width="10.5%" alt="04. Fraud-Ring (Angular · Spring), live"></a> <a href="projects/BinBot"><img src="assets/readme/shelf/05.svg" width="10.5%" alt="05. BinBot (Vite · Three.js), live"></a> <a href="projects/furniroute"><img src="assets/readme/shelf/06.svg" width="10.5%" alt="06. FurniRoute (Next.js · Postgres)"></a> <a href="projects/quickbite-food-delivery-backend"><img src="assets/readme/shelf/07.svg" width="10.5%" alt="07. QuickBite (Express · MongoDB)"></a><br>
@@ -45,8 +45,8 @@ I'm **Zoro** (Sasanka), a B.Tech computer science student and the person behind 
   <img src="assets/readme/shelf/plank-d.svg" width="100%" alt="Shelf D: data and tools, 5 projects">
 </p>
 <p align="center">
-  <a href="projects/sentineliq"><img src="assets/readme/shelf/29.svg" width="10.5%" alt="29. SentinelIQ (Python · Next.js)"></a> <a href="projects/agrinext-crop-disease-detection"><img src="assets/readme/shelf/30.svg" width="10.5%" alt="30. AgriNext (Streamlit · TensorFlow)"></a> <a href="projects/ocean-x"><img src="assets/readme/shelf/31.svg" width="10.5%" alt="31. Ocean-X (Next.js · FastAPI)"></a> <a href="projects/krishios"><img src="assets/readme/shelf/32.svg" width="10.5%" alt="32. KrishiOS (Flutter · PyTorch)"></a><br>
-  <img src="assets/readme/shelf/plank-e.svg" width="100%" alt="Shelf E: ai and data science, 4 projects">
+  <a href="projects/sentineliq"><img src="assets/readme/shelf/29.svg" width="10.5%" alt="29. SentinelIQ (Python · Next.js)"></a> <a href="projects/agrinext-crop-disease-detection"><img src="assets/readme/shelf/30.svg" width="10.5%" alt="30. AgriNext (Streamlit · TensorFlow)"></a> <a href="projects/ocean-x"><img src="assets/readme/shelf/31.svg" width="10.5%" alt="31. Ocean-X (Next.js · FastAPI)"></a> <a href="projects/krishios"><img src="assets/readme/shelf/32.svg" width="10.5%" alt="32. KrishiOS (Flutter · PyTorch)"></a> <a href="projects/orion-x"><img src="assets/readme/shelf/33.svg" width="10.5%" alt="33. Orion-X (Python · ObsPy)"></a><br>
+  <img src="assets/readme/shelf/plank-e.svg" width="100%" alt="Shelf E: ai and data science, 5 projects">
 </p>
 
 <a id="live"></a>
