@@ -51,7 +51,7 @@ Getting Started:
 
 
 .Clone the repository to your local machine:
-Copy code --- https://github.com/ZoroDev0/JAVA-Level-School.git
+Copy code --- https://github.com/ZoroDev0/university-chronicles.git (this folder: learning/2nd-year/Languages/Java/Exercise/ProgramForClass12)
 
 .Explore the different sections and start with the basics.
 

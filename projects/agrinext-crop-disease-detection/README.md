@@ -38,15 +38,15 @@ The model can detect 38+ different classes of plant diseases including:
 ## 🔧 Installation
 
 ### Prerequisites
-- Python 3.8+
+- Python 3.9 to 3.11 (TensorFlow 2.15 does not support newer versions)
 - pip package manager
 
 ### Setup Instructions
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/ZoroDev0/AgriNext.git
-   cd AgriNext
+   git clone https://github.com/ZoroDev0/university-chronicles.git
+   cd university-chronicles/projects/agrinext-crop-disease-detection
    ```
 
 2. Create a virtual environment (optional but recommended):
@@ -60,9 +60,7 @@ The model can detect 38+ different classes of plant diseases including:
    pip install -r requirements.txt
    ```
 
-4. Download the trained model:
-   - Download `trained_plant_disease_model_save.keras` from the [releases page](https://github.com/ZoroDev0/AgriNext/releases)
-   - Place it in the project root directory
+4. The trained model, `trained_plant_disease_model_save.keras`, is already in this folder.
 
 5. Run the application:
    ```bash
