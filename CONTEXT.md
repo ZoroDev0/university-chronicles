@@ -27,7 +27,7 @@ One public home for all of Sasanka's B.Tech computer science work: projects with
 6. Every project must install from its own list: `package-lock.json` (or `pnpm-lock.yaml`), `requirements.txt`, or `pom.xml`. Commit the list, never the installed folders. `.\setup.ps1` installs them all.
 7. Do not force-push. (History was rewritten once, on 25 December 2026, to remove an old email address and generated files.)
 8. Files kept on this computer only: `.env` files, training data, big demo videos and the `_local/` folder. Git ignores them, so they need their own backup.
-9. Contact details in this repo are zorodev.exe@gmail.com and zorodev.in. Do not use any other email or the old Zorodev name.
+9. Contact details in this repo are zorodev.exe@gmail.com and zorodev.in. Do not use any other email, or the old studio name that came before Zorodev.
 
 ## How changes go live
 
