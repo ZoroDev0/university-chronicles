@@ -15,6 +15,7 @@ Every college project, with its report where there is one. The Hosting column sh
 | [quickbite-food-delivery-backend](quickbite-food-delivery-backend) | Food delivery API | Express, MongoDB, Socket.io, Firebase | [API docs](quickbite-food-delivery-backend/docs) | Railway, needs MongoDB and Firebase |
 | [sentineliq](sentineliq) | Flood risk from satellite data | Python, Next.js | - | Vercel (dashboard folder) |
 | [agrinext-crop-disease-detection](agrinext-crop-disease-detection) | Crop disease detection from leaf photos | Streamlit, TensorFlow | - | Railway |
+| [shadow](shadow) | Scam and phishing detection for messages and links: web app, browser extension and Android (team project) | React, Capacitor, Python | [slides](shadow/SHADOW-3.pptx) | Vercel (web app), Render (API) |
 
 ## Web projects
 
@@ -28,6 +29,7 @@ Every college project, with its report where there is one. The Hosting column sh
 | [regex-forge](regex-forge) | Regex tester | HTML, CSS, JavaScript | - | [Live on Vercel](https://regex-forge.vercel.app/) |
 | [student-achievement-system](student-achievement-system) | Student achievement portal | React, Vite | [report](student-achievement-system/docs/SAMS_Project_Report.docx) | Vercel |
 | [spotify-clone](spotify-clone) | Early server skeleton | Express | - | Not ready to host yet |
+| [macos-portfolio](macos-portfolio) | The first portfolio, built as a macOS-style desktop | React, Vite, GSAP | - | Vercel |
 
 ## Desktop, console and database projects
 

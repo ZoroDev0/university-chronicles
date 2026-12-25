@@ -1,0 +1,81 @@
+# Dependencies & Build
+node_modules/
+dist/
+extension/dist/
+extension/scamshield-extension.zip
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo
+
+# Python & Environment
+.venv/
+env/
+venv/
+ENV/
+backend/.venv/
+build/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.cache/
+matplotlib/
+
+# Environment Variables
+.env
+backend/.env
+
+# System, IDE & Jupyter
+.vscode/
+.idea/
+*.swp
+*.swo
+.ipynb_checkpoints/
+
+# Dataset files, model binaries & archives (never commit)
+data/
+*.csv
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.parquet
+*.npy
+*.npz
+*.h5
+*.arff
+*.xlsx
+*.xls
+*.pdf
+*.pkl
+*.joblib
+*.lgb
+*.onnx
+
+# Research/model trees removed in Phase 7 — keep them out for good
+ml-research/
+models/
+backend/models/
+artifacts/
+docs/research/
+
+# Android / Capacitor native build output (never commit keys or binaries)
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/app/release/
+android/.cxx/
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/engine/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+*.apk
+*.aab
+*.jks
+*.keystore

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Zoro">
+  <rect width="240" height="240" rx="120" fill="#062a7a"/>
+  <circle cx="120" cy="120" r="104" fill="none" stroke="#faf2e9" stroke-width="4" stroke-dasharray="6 10"/>
+  <path d="M74 72h92v16l-66 72h66v16H74v-16l66-72H74z" fill="#faf2e9"/>
+</svg>

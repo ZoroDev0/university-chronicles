@@ -10,7 +10,7 @@ One public home for all of Sasanka's B.Tech computer science work: projects with
 
 | Path | What is there |
 |---|---|
-| [`projects/`](projects) | 28 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
+| [`projects/`](projects) | 30 projects, one folder each. [The project list](projects/README.md) has the tech, report and hosting for every one |
 | [`learning/`](learning) | `1st-year` to `4th-year`, each with its own `certificates` folder |
 | [`challenges/`](challenges) | JavaScript challenges, and a `leetcode` folder |
 | [`assets/`](assets) | The banner and project covers used on the front page |
@@ -41,9 +41,10 @@ AI assistants should put changes on a separate branch and let Sasanka merge them
 |---|---|
 | BinBot, Fraud-Ring, LawLoop | Live on Railway |
 | axion-motors, cardify, fruit-slice-arena, indian-odyssey, projectile-game, regex-forge | Live on Vercel |
-| student-achievement-system | Builds without errors, ready for Vercel |
+| student-achievement-system, macos-portfolio | Build without errors, ready for Vercel |
 | sentineliq | The `dashboard` folder builds without errors, ready for Vercel |
-| furniroute | Not ready: type errors in `components/app` need fixing. Also needs a database URL |
+| furniroute | Builds without errors. Needs a database URL |
+| shadow | Web app fits Vercel; the API has a `render.yaml` for Render. The Android app and browser extension are built from the same folder |
 | chopper, cinemora | Not test-built. Each has several services, so Railway fits |
 | agrinext-crop-disease-detection | Not test-built. Railway fits |
 | quickbite-food-delivery-backend | Not test-built. Needs MongoDB and Firebase |
