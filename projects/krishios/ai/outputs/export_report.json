@@ -1,0 +1,9 @@
+{
+    "model": "EfficientNet-B0",
+    "classes": 38,
+    "image_size": 224,
+    "device": "cuda",
+    "average_inference_ms": 13.337103000012576,
+    "max_difference": 0.0,
+    "export_format": "TorchScript"
+}

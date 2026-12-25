@@ -4,7 +4,6 @@
 
 **Team:** Sasanka · Biswajeet · Riya · Kaustab
 
-[![Release](https://github.com/ZoroDev0/Shadow/actions/workflows/release.yml/badge.svg)](https://github.com/ZoroDev0/Shadow/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
@@ -39,10 +38,10 @@ All front ends import the same engine from `src/detection`. It is a rule engine:
 
 ## Download
 
-Prebuilt files are attached to each [GitHub Release](https://github.com/ZoroDev0/Shadow/releases):
+There are no prebuilt downloads. Build them from this folder:
 
-- `Shadow-extension-<version>.zip`: unzip and load unpacked (see [extension](#browser-extension)).
-- `Shadow-<version>-debug.apk`: debug-signed Android build for sideloading.
+- Browser extension: `npm run build:ext`, then load it unpacked (see [extension](#browser-extension)).
+- Android app: `npm run sync:android`, then build the APK in Android Studio.
 
 ## Quickstart
 
