@@ -25,7 +25,7 @@ This audit catalogs all vulnerabilities, hardcoded mock fallbacks, broken flows,
 
 1. **SECURITY / CREDENTIAL LEAK (CRITICAL)**:
    - *Files*: `lib/db/neon.ts`, `scripts/migrate-neon.js`, `scripts/seed-database.js`
-   - *Issue*: Hardcoded fallback database connection strings containing raw passwords (`postgresql://neondb_owner:npg_JCzVW...`).
+   - *Issue*: Hardcoded fallback database connection strings containing raw passwords (`postgresql://neondb_owner:npg_…(hidden)`).
    - *Fix*: Remove all plaintext credentials from source files. Strictly enforce `process.env.DATABASE_URL` and throw descriptive configuration exceptions when absent.
 
 2. **AUTHENTICATION & RBAC BYPASS ON BACKEND APIS (CRITICAL)**:

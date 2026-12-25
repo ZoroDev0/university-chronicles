@@ -1,5 +1,20 @@
 # macOS-Inspired Portfolio Application
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/React-30363d?style=flat-square" alt="React">
+  <img src="https://img.shields.io/badge/Vite-30363d?style=flat-square" alt="Vite">
+  <img src="https://img.shields.io/badge/GSAP-30363d?style=flat-square" alt="GSAP">
+</p>
+
+<p align="center"><a href="../README.md">All projects</a> · Hosting: Vercel</p>
+
+<!-- uc-header:end -->
+
+
 A modern, keyboard-first productivity application inspired by macOS Spotlight and system-level design patterns. Built with React, Vite, and Tailwind CSS, featuring adaptive desktop and mobile experiences.
 
 **[Code](https://github.com/ZoroDev0/university-chronicles/tree/main/projects/macos-portfolio)** 
@@ -549,3 +564,11 @@ Built on exceptional open-source tools and design inspiration:
 - 📋 Backend Planning Phase (v2.0)
 
 Made with ❤️ by [Zoro](https://github.com/ZoroDev0)
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

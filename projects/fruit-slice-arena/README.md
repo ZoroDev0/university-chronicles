@@ -4,6 +4,20 @@
 
 <h1 align="center">🍊 Fruit Slice Arena</h1>
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/JavaScript-30363d?style=flat-square" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Firebase-30363d?style=flat-square" alt="Firebase">
+</p>
+
+<p align="center"><a href="https://fruit-ninja-swart.vercel.app/"><b>Open the live site</b></a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 <p align="center">
   <strong>A fast-paced browser arcade game inspired by Fruit Ninja.</strong><br/>
   Slice flying fruits, dodge bombs, climb the global leaderboard, and share your scores — all in your browser.
@@ -135,8 +149,8 @@ Fruit-Slice-Arena/
 
 ```bash
 # Clone the repository
-git clone https://github.com/ZoroDev0/FruitNinja.git
-cd Fruit-Slice-Arena
+git clone https://github.com/ZoroDev0/university-chronicles.git
+cd university-chronicles/projects/fruit-slice-arena
 ```
 
 ### Running Locally
@@ -271,3 +285,11 @@ service cloud.firestore {
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

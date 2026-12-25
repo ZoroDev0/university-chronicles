@@ -1,5 +1,22 @@
 # 🌾 KrishiOS — Offline-First Edge AI Operating System for Agriculture
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Hackathon-Induction%20demo%20day-6b3fa0?style=flat-square" alt="Hackathon: Induction demo day">
+  <img src="https://img.shields.io/badge/Team-4%20Brain-15131a?style=flat-square" alt="Team 4 Brain">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/Flutter-30363d?style=flat-square" alt="Flutter">
+  <img src="https://img.shields.io/badge/PyTorch-30363d?style=flat-square" alt="PyTorch">
+  <img src="https://img.shields.io/badge/ONNX-30363d?style=flat-square" alt="ONNX">
+  <img src="https://img.shields.io/badge/Next.js-30363d?style=flat-square" alt="Next.js">
+</p>
+
+<p align="center"><a href="https://krishios.vercel.app/"><b>Open the live site</b></a> · <a href="../README.md">All hackathon projects</a></p>
+
+<!-- uc-header:end -->
+
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Flutter](https://img.shields.io/badge/Flutter-3.27+-02569B?logo=flutter)](https://flutter.dev)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.2.11-000000?logo=nextdotjs)](https://nextjs.org)
@@ -141,14 +158,14 @@ flutter build apk --release
 ### Deploying Everything to Vercel (100% Free • No Credit Card Needed)
 
 1. Sign up/Log in to [Vercel.com](https://vercel.com).
-2. Click **Add New Project** ➔ Import `ZoroDev0/KrishiOS`.
-3. Set **Root Directory**: `website`
+2. Click **Add New Project** ➔ Import `ZoroDev0/university-chronicles`.
+3. Set **Root Directory**: `hackathons/krishios/website`
 4. Click **Deploy**.
 
-Vercel deploys the entire application stack under **ONE single link**:
-- 🌐 **Landing Page**: `https://krishi-os-three.vercel.app`
-- 📱 **Flutter Web App**: `https://krishi-os-three.vercel.app/app/index.html`
-- 🐍 **Serverless Python Backend**: `https://krishi-os-three.vercel.app/api/predict`
+Vercel deploys the entire application stack under **one link** (the live copy):
+- 🌐 **Landing Page**: `https://krishios.vercel.app`
+- 📱 **Flutter Web App**: `https://krishios.vercel.app/app/index.html`
+- 🐍 **Serverless Python Backend**: `https://krishios.vercel.app/api/predict`
 
 ---
 
@@ -181,3 +198,11 @@ KrishiOS/
 Built with passion by **Team 4 Brain** for smallholder farmers.
 
 > *"KrishiOS — where krishi (cultivation) meets wisdom. Built for the farmer who works the land, not the internet."*
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All hackathon projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

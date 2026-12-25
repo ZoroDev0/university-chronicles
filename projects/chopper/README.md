@@ -3,6 +3,21 @@
 </p>
 
 <h1 align="center">CHOPPER</h1>
+
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Angular-30363d?style=flat-square" alt="Angular">
+  <img src="https://img.shields.io/badge/Spring%20Boot-30363d?style=flat-square" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Python%20ML-30363d?style=flat-square" alt="Python ML">
+</p>
+
+<p align="center"><a href="report/CHOPPER_Report.pdf">Report</a> · <a href="../README.md">All projects</a> · Hosting: Railway (several services)</p>
+
+<!-- uc-header:end -->
+
 <p align="center"><b>Explainable Diabetes Risk Intelligence Platform</b><br>
 Six trained ML models · SHAP & LIME explanations · Gemini plain-language insights · CRM dashboard · installable PWA</p>
 
@@ -444,3 +459,11 @@ Chopper/
 | **Deliverables** | Working full-stack app · 12 executed notebooks · 6 trained models · 13-chapter report (Word + PDF) · walkthrough video · hosting setup |
 | **Dataset credit** | Pima Indians Diabetes Database (NIDDK; Smith et al., 1988) via Kaggle/UCI; CDC Diabetes Health Indicators (UCI id 891) |
 | **Photography** | Medical photos from Unsplash (CDC, National Cancer Institute, Sweet Life and others), credited on the landing page |
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

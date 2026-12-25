@@ -1,5 +1,21 @@
 # QuickBite — Food Delivery Backend Development System
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Express-30363d?style=flat-square" alt="Express">
+  <img src="https://img.shields.io/badge/MongoDB-30363d?style=flat-square" alt="MongoDB">
+  <img src="https://img.shields.io/badge/Socket.io-30363d?style=flat-square" alt="Socket.io">
+  <img src="https://img.shields.io/badge/Firebase-30363d?style=flat-square" alt="Firebase">
+</p>
+
+<p align="center"><a href="docs">API docs</a> · <a href="../README.md">All projects</a> · Hosting: Railway, needs MongoDB and Firebase</p>
+
+<!-- uc-header:end -->
+
+
 **QuickBite** is a production-grade, modular backend API for a multi-role food delivery platform. Developed as a **B.Tech CSE Backend Development Case Study**, it implements clean MVC architecture, Role-Based Access Control (RBAC), JWT authentication, Firebase Authentication & Cloud Messaging (FCM) integration, real-time WebSocket order tracking via Socket.io, and MongoDB aggregation analytics.
 
 ---
@@ -367,3 +383,11 @@ const PORT = process.env.PORT || 5000;
    - `FIREBASE_PROJECT_ID=...`
    - `FIREBASE_CLIENT_EMAIL=...`
    - `FIREBASE_PRIVATE_KEY=...`
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

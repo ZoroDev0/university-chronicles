@@ -2,6 +2,20 @@
 
 # BinBot
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/Vite-30363d?style=flat-square" alt="Vite">
+  <img src="https://img.shields.io/badge/Three.js-30363d?style=flat-square" alt="Three.js">
+</p>
+
+<p align="center"><a href="https://web-production-e40f9cef.up.railway.app/"><b>Open the live site</b></a> · <a href="docs/case-study-22/pdf/00_BinBot_Complete_Case_Study_22_Report.pdf">Report</a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 **Robotic Fulfilment Centre Control Tower — 3D Warehouse Management System & SEPM Engineering Suite**
 <br>120 Shelf-Moving Robots · 200 Human Pickers · 900 Picks/Hour · 400 mm / ≤ 75 ms Safety Halo · 5 Indian Fulfilment Hubs
 
@@ -32,7 +46,7 @@ Three.js · Vite 8 · Vanilla JS (ESM) · Node Test Runner · Embedded COCOMO (3
 ---
 
 > **Academic project:** **B.Tech CSE (2025–29) · Software Engineering & Project Management (Semester III) · Case Study No. 22**
-> **Operator / Author:** **Sasanka** (`sasanka@binbot.in`)
+> **Operator / Author:** **Sasanka (Zoro)** · zorodev.exe@gmail.com
 > **Full combined report:** [BinBot_Case_Study_22_Report.docx](docs/case-study-22/BinBot_Case_Study_22_Report.docx) · **Master Markdown Index:** [docs/case-study-22/README.md](docs/case-study-22/README.md)
 
 > [!TIP]
@@ -240,3 +254,11 @@ BinBot/
     ├── media/binbot-walkthrough.gif     # Animated walkthrough reel
     └── case-study-22/                   # Markdown deliverables, 7 PNG diagrams, combined & 6 standalone .docx reports
 ```
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

@@ -1,5 +1,20 @@
 # AES Encryption and Decryption
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/Python-30363d?style=flat-square" alt="Python">
+  <img src="https://img.shields.io/badge/AES-30363d?style=flat-square" alt="AES">
+  <img src="https://img.shields.io/badge/Sockets-30363d?style=flat-square" alt="Sockets">
+</p>
+
+<p align="center"><a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 This project demonstrates the implementation of AES (Advanced Encryption Standard) encryption and decryption for secure communication between a client and a server. The project includes functionalities for encrypting and decrypting messages, benchmarking AES performance, and handling encrypted communication over a network.
 
 ## Project Files
@@ -104,3 +119,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

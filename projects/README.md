@@ -41,7 +41,7 @@ Every college project, with its report where there is one. The Hosting column sh
 | [scholarship-management-system](scholarship-management-system) | Scholarship management desktop app | C++17, Qt | - | Runs locally |
 | [searchcraft](searchcraft) | Autocomplete engine | C++ | [documentation](searchcraft/SearchCraft_Documentation.docx) | Runs locally |
 | [handloom-weaver-order-book](handloom-weaver-order-book) | Weaver cooperative order database | PostgreSQL | [report](handloom-weaver-order-book/Handloom_Weaver_Cooperative_DBMS_Report.pdf) | Runs locally |
-| [db-file-manager](db-file-manager) | Database configuration updater | Shell | [report](<db-file-manager/Database Configuration Updater ÔÇô Automating DB File Management with Shell Scripting.pdf>) | Runs locally |
+| [db-file-manager](db-file-manager) | Database configuration updater | Shell | [report](db-file-manager/Database-Configuration-Updater-Report.pdf) | Runs locally |
 | [aes-encryption](aes-encryption) | AES client and server demo | Python | - | Runs locally |
 | [password-security-system](password-security-system) | Password generator and checker | Python | - | Runs locally |
 

@@ -1,5 +1,19 @@
 # Database Configuration Updater – Automating DB File Management with Shell Scripting
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/Shell-30363d?style=flat-square" alt="Shell">
+  <img src="https://img.shields.io/badge/Bash-30363d?style=flat-square" alt="Bash">
+</p>
+
+<p align="center"><a href="Database-Configuration-Updater-Report.pdf">Report</a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 ## 📌 Overview
 This project is a **Database Configuration Updater** built using **Linux Shell Scripting**.  
 It automates the management of configuration files by:
@@ -42,8 +56,8 @@ db_config_project/
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/ZoroDev0/DBFileManager.git
-cd db-config-updater
+git clone https://github.com/ZoroDev0/university-chronicles.git
+cd university-chronicles/projects/db-file-manager
 ````
 
 ### 2. Make Script Executable
@@ -146,3 +160,11 @@ connection_status=active
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

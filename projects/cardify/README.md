@@ -1,5 +1,19 @@
 # Cardify - Premium Digital Identity Card
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/React-30363d?style=flat-square" alt="React">
+  <img src="https://img.shields.io/badge/Vite-30363d?style=flat-square" alt="Vite">
+</p>
+
+<p align="center"><a href="https://cardify-apps.vercel.app/"><b>Open the live site</b></a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 ![Cardify](./public/preview.png)
 
 A modern, fully responsive digital identity card application with neumorphic design, QR code generation, and vCard export functionality. Perfect for professionals, portfolios, and digital networking.
@@ -111,8 +125,8 @@ cardify/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/ZoroDev0/Cardify.git
-   cd cardify
+   git clone https://github.com/ZoroDev0/university-chronicles.git
+   cd university-chronicles/projects/cardify
    ```
 
 2. **Install dependencies**
@@ -252,3 +266,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

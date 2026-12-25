@@ -4,6 +4,21 @@
 
 # FRAUD / RING
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/Angular-30363d?style=flat-square" alt="Angular">
+  <img src="https://img.shields.io/badge/Spring%20Boot-30363d?style=flat-square" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/Graphs-30363d?style=flat-square" alt="Graphs">
+</p>
+
+<p align="center"><a href="https://frontend-production-0a55d4dd.up.railway.app/"><b>Open the live site</b></a> · <a href="docs/report/Fraud-Ring-Project-Report.pdf">Report</a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 **A graph connectivity workstation for investigating linked accounts.**
 <br>Depth-first search, breadth-first search and disjoint-set union, implemented, verified and measured.
 
@@ -161,3 +176,11 @@ Details: [end-to-end test report](docs/quality/end-to-end-test-report.md) · [bu
 | Benchmark package (raw data, table, graphs, interpretation) | [benchmarks/case-study/](benchmarks/case-study/README.md) |
 | Analytical report (6 pages) | [Markdown](docs/case-study/analytical-report.md) · [PDF](docs/case-study/analytical-report.pdf) |
 | Four-slide presentation (with speaker notes) | [PowerPoint](docs/case-study/Fraud-Ring-Case-Study-112.pptx) · [PDF](docs/case-study/Fraud-Ring-Case-Study-112.pdf) |
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

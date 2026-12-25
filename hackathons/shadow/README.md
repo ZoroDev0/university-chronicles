@@ -1,5 +1,21 @@
 # Shadow
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Hackathon-Mind%20Sprint%202026-6b3fa0?style=flat-square" alt="Hackathon: Mind Sprint 2026">
+  <img src="https://img.shields.io/badge/Team-project-15131a?style=flat-square" alt="Team project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/React-30363d?style=flat-square" alt="React">
+  <img src="https://img.shields.io/badge/Capacitor-30363d?style=flat-square" alt="Capacitor">
+  <img src="https://img.shields.io/badge/Python-30363d?style=flat-square" alt="Python">
+</p>
+
+<p align="center"><a href="SHADOW-3.pptx">Slides</a> · <a href="../README.md">All hackathon projects</a> · Hosting: Vercel and Render</p>
+
+<!-- uc-header:end -->
+
+
 **On-device scam and phishing detection for SMS, WhatsApp messages and links.** One rule engine, three front ends: a web app, a browser extension and an Android notification scanner. Bilingual (English / Hindi). Built by students as a cybersecurity research project.
 
 **Team:** Sasanka · Biswajeet · Riya · Kaustab
@@ -158,3 +174,11 @@ Last verified 2026-11-22 on the author's machine: `npm test` (61 pass), `npm run
 ## License
 
 MIT, see [`LICENSE`](LICENSE). No third-party notebooks, datasets or trained model binaries are distributed here; the backend runs rules-only (`ML_ENABLED=false`, the default).
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All hackathon projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

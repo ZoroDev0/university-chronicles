@@ -1,5 +1,22 @@
 # CAMPUS NAV — Smart Campus Navigation System
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/C%2B%2B17-30363d?style=flat-square" alt="C++17">
+  <img src="https://img.shields.io/badge/SFML-30363d?style=flat-square" alt="SFML">
+  <img src="https://img.shields.io/badge/BFS%2FDFS-30363d?style=flat-square" alt="BFS/DFS">
+</p>
+
+<p align="center"><a href="docs/CAMPUS_NAV_Project_Report.docx">Report</a> · <a href="../README.md">All projects</a></p>
+
+<p align="center"><img src="docs/screenshots/01-overview.png" width="100%" alt="campus-nav screenshot"></p>
+
+<!-- uc-header:end -->
+
+
 A native macOS desktop application built with **C++17** and **SFML 3.1.0** for visualizing graph representations, Breadth-First Search (BFS), Depth-First Search (DFS), and unweighted shortest-path routing across a college campus.
 
 ---
@@ -166,3 +183,11 @@ ctest --test-dir build --output-on-failure
 
 - **Limitations**: Fixed 7-vertex unweighted campus dataset; no edge weights (walking distances/times) or dynamic map editing.
 - **Future Improvements**: Support weighted edges with Dijkstra's algorithm, custom campus graph loading from JSON/CSV, and zoom/pan camera controls.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

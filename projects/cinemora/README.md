@@ -2,6 +2,21 @@
 
 # CINEMORA
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Angular-30363d?style=flat-square" alt="Angular">
+  <img src="https://img.shields.io/badge/Spring%20Boot-30363d?style=flat-square" alt="Spring Boot">
+  <img src="https://img.shields.io/badge/MySQL-30363d?style=flat-square" alt="MySQL">
+</p>
+
+<p align="center"><a href="docs/assignment">Documents</a> · <a href="../README.md">All projects</a> · Hosting: Railway (several services)</p>
+
+<!-- uc-header:end -->
+
+
 **An intelligent movie streaming & discovery platform with a RAG-powered AI movie assistant.**
 
 Angular 22 · Spring Boot 3.5 (Java 21) · MySQL 8 · Spring AI · GSAP
@@ -476,3 +491,11 @@ About 8 minutes.
 - Demo video and showreel: *Big Buck Bunny*, *Sintel* and *Tears of Steel* © Blender Foundation ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), via public test streams from Mux, Unified Streaming, Google Shaka demo assets, test-videos.co.uk and download.blender.org.
 - Fonts: Inter, Outfit and Instrument Serif (Google Fonts, SIL Open Font License).
 - CINEMORA is an original academic project and is not affiliated with Netflix or any streaming service.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

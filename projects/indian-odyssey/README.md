@@ -1,5 +1,21 @@
 # Travel Website 🌍
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/HTML-30363d?style=flat-square" alt="HTML">
+  <img src="https://img.shields.io/badge/Bootstrap-30363d?style=flat-square" alt="Bootstrap">
+</p>
+
+<p align="center"><a href="https://indian-odyssey.vercel.app/"><b>Open the live site</b></a> · <a href="../README.md">All projects</a></p>
+
+<p align="center"><img src="docs/media/screenshot.jpg" width="100%" alt="indian-odyssey screenshot"></p>
+
+<!-- uc-header:end -->
+
+
 A modern, responsive **Travel Website** built using **HTML, CSS, and Bootstrap 5**, designed to showcase exciting travel packages and make the booking process seamless and user-friendly.
 
 ---
@@ -93,3 +109,11 @@ Feel free to modify the following:
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

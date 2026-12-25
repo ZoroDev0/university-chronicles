@@ -1,5 +1,20 @@
 # Online Examination System
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/C%2B%2B17-30363d?style=flat-square" alt="C++17">
+  <img src="https://img.shields.io/badge/Qt%206-30363d?style=flat-square" alt="Qt 6">
+  <img src="https://img.shields.io/badge/AI%20questions-30363d?style=flat-square" alt="AI questions">
+</p>
+
+<p align="center"><a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 A desktop MCQ examination platform built with **C++17** and **Qt 6**, featuring AI-powered question generation via Google Gemini and OpenAI APIs.
 
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus)
@@ -88,8 +103,8 @@ brew install qt cmake
 ## Build
 
 ```bash
-git clone https://github.com/ZoroDev0/OnlineExam.git
-cd OnlineExamSimulation-Basic-
+git clone https://github.com/ZoroDev0/university-chronicles.git
+cd university-chronicles/projects/online-exam-system
 mkdir -p build && cd build
 
 # Configure
@@ -236,3 +251,11 @@ The prompt requests a JSON array with `question`, `options` (4 strings), and `co
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

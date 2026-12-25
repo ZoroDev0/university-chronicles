@@ -1,5 +1,19 @@
 # 🔍 SearchCraft — Autocomplete Engine
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/C%2B%2B-30363d?style=flat-square" alt="C++">
+  <img src="https://img.shields.io/badge/Trie-30363d?style=flat-square" alt="Trie">
+</p>
+
+<p align="center"><a href="SearchCraft_Documentation.docx">Documentation</a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 ## 📌 Case Study 2: Search Autocomplete Engine (Google Search)
 
 ### 🎯 Objective
@@ -160,3 +174,11 @@ g++ -std=c++17 app.cpp -o app
 SearchCraft demonstrates how combining **classical algorithms (binary search)** with **modern enhancements (fuzzy matching, ranking)** can create a system that is both **efficient and user-friendly**, closely resembling real-world search engines.
 
 ---
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

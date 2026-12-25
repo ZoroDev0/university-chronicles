@@ -1,12 +1,29 @@
 # Regex Forge - Regex Tester Web Application
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/HTML-30363d?style=flat-square" alt="HTML">
+  <img src="https://img.shields.io/badge/CSS-30363d?style=flat-square" alt="CSS">
+  <img src="https://img.shields.io/badge/JavaScript-30363d?style=flat-square" alt="JavaScript">
+</p>
+
+<p align="center"><a href="https://regex-forge.vercel.app/"><b>Open the live site</b></a> · <a href="../README.md">All projects</a></p>
+
+<p align="center"><img src="docs/media/screenshot.jpg" width="100%" alt="regex-forge screenshot"></p>
+
+<!-- uc-header:end -->
+
+
 A visually striking, fully responsive regex testing web app built with pure HTML, CSS, and vanilla JavaScript. It includes live highlighting, saved patterns, replacement preview, beginner-friendly explanations, performance insights, and shareable URLs.
 
 ---
 
 ## 🚀 Live Demo
 
-Open the project locally in your browser with any static server.
+Live at **[regex-forge.vercel.app](https://regex-forge.vercel.app/)**. It is a static site, so you can also open `index.html` locally or serve the folder with any static server.
 
 ---
 
@@ -99,8 +116,8 @@ regex-tester/
 
 1. **Clone or download the project**
    ```bash
-   git clone https://github.com/ZoroDev0/Regex-Forge.git
-   cd regex-tester
+   git clone https://github.com/ZoroDev0/university-chronicles.git
+   cd university-chronicles/projects/regex-forge
    ```
 
 2. **Start a local server**
@@ -252,3 +269,11 @@ This project is provided as part of a case study and can be adapted for personal
 <p align="center">
   Made with ❤️ for developers
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

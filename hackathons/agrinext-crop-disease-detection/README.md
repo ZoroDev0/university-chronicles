@@ -1,5 +1,18 @@
 # ![AgriNext Logo](asset/favicon.svg) AgriNext - AI Crop Disease Detection
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Hackathon-International%20Symposium%202025%20%C2%B7%203rd%20place-6b3fa0?style=flat-square" alt="Hackathon: International Symposium 2025 · 3rd place">
+  <img src="https://img.shields.io/badge/Team-AgriNext-15131a?style=flat-square" alt="Team AgriNext">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Streamlit-30363d?style=flat-square" alt="Streamlit">
+  <img src="https://img.shields.io/badge/TensorFlow-30363d?style=flat-square" alt="TensorFlow">
+</p>
+
+<p align="center"><a href="../README.md">All hackathon projects</a> · Hosting: Railway</p>
+
+<!-- uc-header:end -->
 
 
 > Empowering farmers with instant crop disease detection using artificial intelligence
@@ -111,7 +124,6 @@ This project uses the **New Plant Diseases Dataset** from Kaggle, which includes
 </table>
 
 
-
 ## 👨‍💻 Author
 
 - **Sasanka Sekhar Kundu** - B.Tech, Computer Science
@@ -133,3 +145,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 <p align="center">Made with ❤️ to empower Indian farmers</p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All hackathon projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

@@ -1,5 +1,19 @@
 # 🎓 Scholarship Management System
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/C%2B%2B17-30363d?style=flat-square" alt="C++17">
+  <img src="https://img.shields.io/badge/Qt-30363d?style=flat-square" alt="Qt">
+</p>
+
+<p align="center"><a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 A **professional-grade, production-ready** desktop application for managing scholarships built with **C++17** and **Qt Widgets** following industry best practices.
 
 ---
@@ -767,3 +781,11 @@ This is a **complete, production-ready** scholarship management system demonstra
 **Maintained**: Actively
 
 For questions or issues, refer to the troubleshooting section or rebuild the application from scratch.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

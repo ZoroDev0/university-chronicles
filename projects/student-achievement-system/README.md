@@ -1,5 +1,19 @@
 # Student Achievement Management System (SAMS)
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/React-30363d?style=flat-square" alt="React">
+  <img src="https://img.shields.io/badge/Vite-30363d?style=flat-square" alt="Vite">
+</p>
+
+<p align="center"><a href="docs/SAMS_Project_Report.docx">Report</a> · <a href="../README.md">All projects</a> · Hosting: Vercel</p>
+
+<!-- uc-header:end -->
+
+
 **Student Excellence & Achievement Portal** — A modern, component-based React JS web application built with Vite for managing **75+ students** and their achievements across **Academic**, **Technical**, and **Sports** categories (2025–2026).
 
 > **Note:** This project uses React `useState` for temporary in-memory achievement management and does not require a backend server or external database.
@@ -130,3 +144,11 @@ Accivement/
 - Persist records across browser reloads using `localStorage`.
 - Add edit/update capability for existing achievement records.
 - Export achievement records to CSV or printable PDF reports.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

@@ -1,5 +1,19 @@
 # Handloom Weaver Cooperative Order Book Database Using SQL
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/PostgreSQL-30363d?style=flat-square" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/SQL-30363d?style=flat-square" alt="SQL">
+</p>
+
+<p align="center"><a href="Handloom_Weaver_Cooperative_DBMS_Report.pdf">Report</a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 A comprehensive, normalized PostgreSQL database implementation and command-line management system designed for a **Handloom Weavers' Cooperative Society**. Built for B.Tech Computer Science & Engineering (Semester III) — **Database Management Systems (DBMS)** Case Study.
 
 ---
@@ -789,3 +803,11 @@ Here are **35 comprehensive viva questions and technically precise answers** cov
 - **Academic Course:** B.Tech Computer Science & Engineering — Semester III
 - **Subject:** Database Management Systems (DBMS) Case Study
 - **Deliverables:** `schema.sql`, `seed.sql`, `roles.sql`, `constraint_tests.sql`, `queries.sql`, `er_diagram.png`, `er_diagram.pdf`, `query_outputs.txt`, `constraint_test_log.txt`, `README.md`.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

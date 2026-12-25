@@ -1,5 +1,23 @@
 # Orion-X: seismic detection across the solar system
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Hackathon-NASA%20Space%20Apps%202024%20%C2%B7%205th%2C%20state%20round-6b3fa0?style=flat-square" alt="Hackathon: NASA Space Apps 2024 · 5th, state round">
+  <img src="https://img.shields.io/badge/Team-Orion--X-15131a?style=flat-square" alt="Team Orion-X">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/Python-30363d?style=flat-square" alt="Python">
+  <img src="https://img.shields.io/badge/ObsPy-30363d?style=flat-square" alt="ObsPy">
+  <img src="https://img.shields.io/badge/scikit--learn-30363d?style=flat-square" alt="scikit-learn">
+</p>
+
+<p align="center"><a href="docs">Slides</a> · <a href="../README.md">All hackathon projects</a></p>
+
+<p align="center"><img src="outputs/figures/fig-09.png" width="100%" alt="orion-x screenshot"></p>
+
+<!-- uc-header:end -->
+
+
 **NASA Space Apps Challenge 2024** · challenge: *Seismic Detection Across the Solar System* (advanced) · team **Orion-X**
 
 Our hackathon notebook finds moonquakes and marsquakes in real NASA data: Apollo 12 seismometer records from the Moon and InSight records from Mars. It tries two things: a short-term/long-term average (STA/LTA) trigger that marks where a quake starts in a noisy trace, and a small classifier for the quake type in the Apollo catalogue.
@@ -77,3 +95,11 @@ the script downloads only the Apollo 12 catalogue and traces, the ten Apollo 15 
 
 - The classifier learns from catalogue fields (time of day, date, relative time), not from the waveforms, and the test set is 16 events, so treat the accuracy as a hackathon result.
 - The first STA/LTA chart runs over the catalogue's relative times; the waveform STA/LTA (figures 8 and 9) is the one that actually finds a quake onset.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All hackathon projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

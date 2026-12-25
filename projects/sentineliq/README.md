@@ -4,6 +4,21 @@
 
 <h1 align="center">🛰️ SentinelIQ</h1>
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Python-30363d?style=flat-square" alt="Python">
+  <img src="https://img.shields.io/badge/Next.js-30363d?style=flat-square" alt="Next.js">
+  <img src="https://img.shields.io/badge/Machine%20learning-30363d?style=flat-square" alt="Machine learning">
+</p>
+
+<p align="center"><a href="../README.md">All projects</a> · Hosting: Vercel (dashboard folder)</p>
+
+<!-- uc-header:end -->
+
+
 <p align="center">
   <b>Planetary-scale flood risk intelligence — powered by satellite telemetry and machine learning.</b>
 </p>
@@ -246,8 +261,8 @@ We synthesize **real-time Copernicus Sentinel-2 satellite imagery** with **Googl
 ### 1️⃣ Clone the repository
 
 ```bash
-git clone https://github.com/ssgamingop/DDoS-PS6.git
-cd DDoS-PS6
+git clone https://github.com/ZoroDev0/university-chronicles.git
+cd university-chronicles/projects/sentineliq
 ```
 
 ### 2️⃣ Backend setup
@@ -419,3 +434,11 @@ SentinelIQ/
   <b>SentinelIQ</b> — Because every second counts when water rises.<br/>
   <sub>Made with 🛰️ from Earth, for Earth.</sub>
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

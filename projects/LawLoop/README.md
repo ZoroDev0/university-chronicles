@@ -4,6 +4,21 @@
 
 # LawLoop
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/Next.js-30363d?style=flat-square" alt="Next.js">
+  <img src="https://img.shields.io/badge/FastAPI-30363d?style=flat-square" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Gemini-30363d?style=flat-square" alt="Gemini">
+</p>
+
+<p align="center"><a href="https://web-production-8954eeae.up.railway.app/"><b>Open the live site</b></a> · <a href="presentation/LawLoop_Project_Report.pdf">Report</a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 **Ask questions about your contracts and get answers you can check: every claim comes with its quotation, page and clause, and is verified before it is shown.**
 
 Next.js · FastAPI · PyMuPDF · PDF.js · Google Gemini · PostgreSQL / pgvector · Railway
@@ -144,3 +159,11 @@ infrastructure/        Dockerfiles and Railway configuration
 ## Disclaimer
 
 LawLoop is a document-analysis aid. It does not provide legal advice, and verification shows where text appears in a document, not whether an interpretation is legally correct.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

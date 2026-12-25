@@ -1,6 +1,19 @@
 
 # 🏦 Bank Management System (C)
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/C-30363d?style=flat-square" alt="C">
+</p>
+
+<p align="center"><a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 A clean, well-documented console-based bank management system implemented in C with secure PIN hashing, account management, and transaction logging.
 
 ---
@@ -121,3 +134,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

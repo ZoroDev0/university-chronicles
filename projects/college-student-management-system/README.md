@@ -1,5 +1,21 @@
 # College Student Management System (CSMS)
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/Java-30363d?style=flat-square" alt="Java">
+  <img src="https://img.shields.io/badge/Swing-30363d?style=flat-square" alt="Swing">
+</p>
+
+<p align="center"><a href="College_Student_Management_System_Project_Report.pdf">Report</a> · <a href="../README.md">All projects</a></p>
+
+<p align="center"><img src="screenshots/ss_01_dashboard.png" width="100%" alt="college-student-management-system screenshot"></p>
+
+<!-- uc-header:end -->
+
+
 > **B.Tech CSE Semester III — Java Programming Mini-Project**  
 > Developed using **Core Java (JDK 21+)**, **Java Collections Framework**, and **Java Swing GUI**.  
 > Pure Standard Java — Zero External Dependencies, No Spring Boot, No JavaFX, No Databases.
@@ -404,3 +420,11 @@ Comparator.comparingDouble(Student::getCgpa).reversed();
 
 This project is created strictly for academic and educational evaluation as part of the **B.Tech CSE Semester III Java Programming Examination**.  
 All rights reserved © 2026.
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

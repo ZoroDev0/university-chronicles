@@ -1,5 +1,18 @@
 # Password Security System
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Runs%20locally-5b5650?style=flat-square" alt="Status: Runs locally">
+  <img src="https://img.shields.io/badge/Python-30363d?style=flat-square" alt="Python">
+</p>
+
+<p align="center"><a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
 ![MIT License](https://img.shields.io/badge/License-MIT-green.svg)
 
@@ -167,7 +180,8 @@ password-security-system/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/ZoroDev0/Password-Security-System.git
+   git clone https://github.com/ZoroDev0/university-chronicles.git
+   cd university-chronicles/projects/password-security-system
    ```
 
 2. **Navigate to project directory**
@@ -364,7 +378,8 @@ Contributions are welcome! Here's how to contribute:
 
 1. **Fork the repository**
    ```bash
-   git clone https://github.com/ZoroDev0/Password-Security-System.git
+   git clone https://github.com/ZoroDev0/university-chronicles.git
+   cd university-chronicles/projects/password-security-system
    ```
 
 2. **Create a feature branch**
@@ -421,7 +436,7 @@ copies or substantial portions of the Software.
 - 💻 GitHub: [@ZoroDev0](https://github.com/ZoroDev0)
 
 ### Project Repository
-- 📍 GitHub: [Password-Security-System](https://github.com/ZoroDev0/Password-Security-System)
+- 📍 GitHub: [university-chronicles/projects/password-security-system](https://github.com/ZoroDev0/university-chronicles/tree/main/projects/password-security-system)
 - 📧 Email: Contact via GitHub
 
 ---
@@ -451,3 +466,11 @@ This tool is designed for educational and professional use. While it implements 
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

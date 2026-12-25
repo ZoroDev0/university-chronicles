@@ -1,5 +1,21 @@
 # 🌊 Ocean-X — 3D Ocean Intelligence & Disaster Decision-Support Platform
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Hackathon-Smart%20India%20Hackathon%202026%20demo-6b3fa0?style=flat-square" alt="Hackathon: Smart India Hackathon 2026 demo">
+  <img src="https://img.shields.io/badge/Team-project-15131a?style=flat-square" alt="Team project">
+  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Next.js-30363d?style=flat-square" alt="Next.js">
+  <img src="https://img.shields.io/badge/CesiumJS-30363d?style=flat-square" alt="CesiumJS">
+  <img src="https://img.shields.io/badge/FastAPI-30363d?style=flat-square" alt="FastAPI">
+</p>
+
+<p align="center"><a href="docs">Docs</a> · <a href="../README.md">All hackathon projects</a> · Hosting: Vercel and Render</p>
+
+<!-- uc-header:end -->
+
+
 <div align="center">
 
 ![Ocean-X Banner](https://img.shields.io/badge/Ocean--X-Disaster%20Intelligence-0284c7?style=for-the-badge&logo=react)
@@ -616,3 +632,11 @@ Distributed under the **MIT License** — see [LICENSE](LICENSE).
 <div align="center">
 Made with ❤️ for Marine Science & Coastal Protection in the Bay of Bengal.
 </div>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All hackathon projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->

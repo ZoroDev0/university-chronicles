@@ -1,5 +1,20 @@
 # AXION Motors - Automobile Brand Website
 
+<!-- uc-header:start -->
+
+<p align="center">
+  <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
+  <img src="https://img.shields.io/badge/HTML-30363d?style=flat-square" alt="HTML">
+  <img src="https://img.shields.io/badge/CSS-30363d?style=flat-square" alt="CSS">
+  <img src="https://img.shields.io/badge/JavaScript-30363d?style=flat-square" alt="JavaScript">
+</p>
+
+<p align="center"><a href="https://axion-motors.vercel.app/"><b>Open the live site</b></a> · <a href="Report.pdf">Report</a> · <a href="../README.md">All projects</a></p>
+
+<!-- uc-header:end -->
+
+
 ![AXION Motors](./assets/image/logo.png)
 
 A stunning, fully responsive automobile brand website showcasing McLaren supercars with immersive video backgrounds, 3D animations, and modern UI design.
@@ -173,7 +188,8 @@ Automobile-Brand-Website/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/ZoroDev0/Axion-Motors.git
+   git clone https://github.com/ZoroDev0/university-chronicles.git
+   cd university-chronicles/projects/axion-motors
    ```
 
 2. **Navigate to project directory**
@@ -341,3 +357,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 <p align="center">
   ⭐ Star this repository if you found it helpful!
 </p>
+
+<!-- uc-footer:start -->
+
+---
+
+<p align="center"><a href="../README.md">← All projects</a> · <a href="../../README.md">University Chronicles</a> · Made by <a href="https://github.com/ZoroDev0">Zoro</a></p>
+
+<!-- uc-footer:end -->
