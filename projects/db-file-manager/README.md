@@ -25,6 +25,10 @@ It automates the management of configuration files by:
 
 The script also includes **automatic backup creation**, **logging with timestamps**, and **cross-platform compatibility** (Linux & macOS).
 
+**Safe by design:** values containing `/`, `&` or `\` are written exactly as typed, empty answers are refused, running it twice does not duplicate lines, and the password is masked (`********`) in the preview and in `update_log.txt`, so it never lands in the log.
+
+<p align="center"><a href="https://chronicles-demos.vercel.app/db-file-manager/"><b>▶ Watch the demo video</b></a></p>
+
 ---
 
 ## 🚀 Features
