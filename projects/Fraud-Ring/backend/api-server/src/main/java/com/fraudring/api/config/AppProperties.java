@@ -15,6 +15,7 @@ public class AppProperties {
     private Ingestion ingestion = new Ingestion();
     private Explorer explorer = new Explorer();
     private Benchmark benchmark = new Benchmark();
+    private Admin admin = new Admin();
 
     public String getEnvironmentTarget() { return environmentTarget; }
     public void setEnvironmentTarget(String environmentTarget) { this.environmentTarget = environmentTarget; }
@@ -26,6 +27,18 @@ public class AppProperties {
     public void setExplorer(Explorer explorer) { this.explorer = explorer; }
     public Benchmark getBenchmark() { return benchmark; }
     public void setBenchmark(Benchmark benchmark) { this.benchmark = benchmark; }
+    public Admin getAdmin() { return admin; }
+    public void setAdmin(Admin admin) { this.admin = admin; }
+
+    /** Write protection for hosted demos; see WriteGuardFilter. */
+    public static class Admin {
+        private String token = "";
+        private String protectWrites = "";
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public String getProtectWrites() { return protectWrites; }
+        public void setProtectWrites(String protectWrites) { this.protectWrites = protectWrites; }
+    }
 
     public static class Cors {
         private String allowedOrigins = "http://localhost:4200,http://127.0.0.1:4200";

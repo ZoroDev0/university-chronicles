@@ -146,6 +146,10 @@ python benchmarks/case-study/run_case_study.py
 python benchmarks/case-study/make_charts.py
 ```
 
+## Hosted demo safety
+
+The API has no user accounts, so a public deployment protects the operations that change or fill the database. When `FRAUDRING_PROTECT_WRITES=true`, or automatically on Railway, deleting or renaming a dataset, generating one, and uploading or committing an import need an `X-Admin-Token` header that matches `FRAUDRING_ADMIN_TOKEN`. Without a configured token, those requests are refused with `403`. Browsing, graph exploration, algorithm runs, benchmarks and reports stay open. Locally nothing changes.
+
 ## Quality
 
 | Gate | Command | Status |

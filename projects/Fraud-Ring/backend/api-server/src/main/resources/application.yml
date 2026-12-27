@@ -48,6 +48,10 @@ server:
 
 fraudring:
   environment-target: ${FRAUDRING_ENV_TARGET:LOCAL}
+  admin:
+    # Hosted demos: dataset delete/rename/upload/generate need X-Admin-Token. See WriteGuardFilter.
+    token: ${FRAUDRING_ADMIN_TOKEN:}
+    protect-writes: ${FRAUDRING_PROTECT_WRITES:}
   cors:
     allowed-origins: ${FRAUDRING_CORS_ORIGINS:http://localhost:4200,http://127.0.0.1:4200}
   ingestion:
