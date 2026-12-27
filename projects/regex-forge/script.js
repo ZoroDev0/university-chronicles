@@ -133,7 +133,9 @@ const engine = {
         }
 
         let match;
-        while ((match = clone.exec(text)) !== null) {
+        // Cap the list so patterns like \w? on long text cannot freeze the tab.
+        const MAX_MATCHES = 2000;
+        while (matches.length < MAX_MATCHES && (match = clone.exec(text)) !== null) {
             matches.push(match);
             if (match[0] === '') clone.lastIndex += 1;
         }
@@ -371,7 +373,6 @@ function parseQueryState() {
 }
 
 function hydrateState() {
-    parseQueryState();
 
     const stored = storage.load();
     if (stored) {
@@ -386,6 +387,9 @@ function hydrateState() {
     }
 
     state.theme = storage.loadTheme() || state.theme;
+
+    // A shared link wins over what was saved in this browser.
+    parseQueryState();
 
     if (!state.testCases.length) {
         state.testCases = [
@@ -691,7 +695,6 @@ async function copyText(value, successMessage) {
 }
 
 function hydrateState() {
-    parseQueryState();
     const stored = storage.load();
 
     if (stored) {
@@ -706,6 +709,9 @@ function hydrateState() {
     }
 
     state.theme = storage.loadTheme() || state.theme;
+
+    // A shared link wins over what was saved in this browser.
+    parseQueryState();
 
     if (!state.testCases.length) {
         state.testCases = [
