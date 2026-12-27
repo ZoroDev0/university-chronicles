@@ -12,6 +12,8 @@
 
 <!-- uc-header:end -->
 
+<p align="center"><a href="https://chronicles-demos.vercel.app/password-security-system/"><b>▶ Watch the demo video</b></a></p>
+
 
 ![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
 ![MIT License](https://img.shields.io/badge/License-MIT-green.svg)
@@ -56,7 +58,7 @@ A comprehensive Python-based password security system featuring intelligent pass
 ### Security Features
 - **Strength Indicators** - Visual feedback: Weak, Fair, Good, Strong, Very Strong
 - **Customizable Generation** - Configure character types and length
-- **Validation History** - Track and analyze password validation attempts
+- **Validation History** - Track and analyze validation attempts (scores and lengths only, never the passwords)
 - **Weak Password Database** - Identify commonly used weak passwords
 - **Analytics Dashboard** - Jupyter notebook for security analysis
 
@@ -367,7 +369,7 @@ jupyter notebook Analytics.ipynb
 
 ### Data Files
 
-- **validation_history.csv** - Records all validation attempts with timestamps
+- **validation_history.csv** - Records every validation with its timestamp, password **length**, score and label. The password itself is never saved
 - **weak_passwords.csv** - Database of commonly used weak passwords
 
 ---

@@ -34,9 +34,24 @@ class PasswordGenerator:
             pool += string.punctuation
         return pool
 
+    def _selected_groups(self):
+        groups = []
+        if self.use_upper:
+            groups.append(string.ascii_uppercase)
+        if self.use_lower:
+            groups.append(string.ascii_lowercase)
+        if self.use_digits:
+            groups.append(string.digits)
+        if self.use_symbols:
+            # '_' counts as a word character for the validator, so leave it out here
+            groups.append(string.punctuation.replace("_", ""))
+        return groups
+
     @security_warning("Password Generation")
     def generate(self):
-        return ''.join(
-            secrets.choice(self.char_pool)
-            for _ in range(self.length)
-        )
+        # One character from every selected group first, so the password always
+        # passes the validator's checks, then fill up and shuffle securely.
+        chars = [secrets.choice(group) for group in self._selected_groups()]
+        chars += [secrets.choice(self.char_pool) for _ in range(self.length - len(chars))]
+        secrets.SystemRandom().shuffle(chars)
+        return ''.join(chars)

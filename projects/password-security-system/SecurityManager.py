@@ -14,6 +14,8 @@ class SecurityManager:
         self.audit_file = audit_file
 
     # ---- save validation history ----
+    # The password itself is never written to disk: only its length and the
+    # score. A history file full of real passwords would be a gift to attackers.
     def save_validation_history(self, password, score, label):
         file_exists = False
         try:
@@ -28,14 +30,14 @@ class SecurityManager:
             if not file_exists:
                 writer.writerow([
                     "timestamp",
-                    "password",
+                    "length",
                     "strength_score",
                     "strength_label"
                 ])
 
             writer.writerow([
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                password,
+                len(password),
                 score,
                 label
             ])
