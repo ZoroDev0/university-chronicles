@@ -14,11 +14,11 @@
 <!-- uc-header:end -->
 
 
-A clean, well-documented console-based bank management system implemented in C with secure PIN hashing, account management, and transaction logging.
+A console bank management system in C: create accounts, deposit, withdraw, check balances and close accounts, with hidden PIN entry and SHA-256 PIN hashing. Accounts are saved to `accounts.dat` between runs.
 
 ---
 
-📌 Live demo: Local console application (compile and run locally)
+<p align="center"><a href="https://chronicles-demos.vercel.app/bank-management-system/"><b>▶ Watch the demo video</b></a></p>
 
 ---
 
@@ -38,17 +38,18 @@ A clean, well-documented console-based bank management system implemented in C w
 ---
 
 ## About
-This project is a lightweight bank management system that demonstrates file-based data persistence, secure PIN handling (SHA-256), and common banking operations such as creating accounts, deposits, withdrawals, balance enquiry, and transaction logging.
+This project is a lightweight bank management system that demonstrates file-based data persistence, secure PIN handling (SHA-256), and common banking operations such as creating accounts, deposits, withdrawals, and balance enquiry.
 
 ---
 
 ## Features
-- Secure PIN handling with SHA-256 hashing and masked input
-- Create, read, update, and delete bank accounts
-- Deposit and withdrawal operations with validation
-- Transaction logging for auditability
-- File-based persistence for simple storage (no external DB)
-- Simple interest calculation for savings accounts
+- Hidden PIN entry (shown as `*`, Backspace works), confirmed twice when an account is opened
+- PINs stored as SHA-256 hashes, never as plain digits
+- Create accounts (savings or current), deposit, withdraw, check balance, close account
+- Withdraw, balance and close all ask for the PIN
+- Input is checked everywhere: letters instead of numbers just ask again
+- File-based storage in `accounts.dat`, no database needed
+- Works on Windows, Linux and macOS
 
 ---
 
@@ -63,26 +64,21 @@ This project is a lightweight bank management system that demonstrates file-base
 Bank-Management-System/
 ├─ bank.c               # Main source
 ├─ accounts.dat         # Binary file storing account records
-├─ transactions.log     # Plaintext transaction history
 ├─ README.md            # Project documentation
 ```
 
 ---
 
 ## Installation
-Prerequisites:
-- GCC (or other C compiler)
-- OpenSSL development libraries (for `-lssl -lcrypto`)
+You need a C compiler and the OpenSSL development files (for SHA-256). It runs on Windows, Linux and macOS.
 
-Build and run:
+| System | Install | Build |
+|---|---|---|
+| Ubuntu / Debian | `sudo apt install build-essential libssl-dev` | `gcc bank.c -o bank -lcrypto` |
+| macOS | `brew install openssl` | `gcc bank.c -o bank -I$(brew --prefix openssl)/include -L$(brew --prefix openssl)/lib -lcrypto` |
+| Windows (MSYS2) | `pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-openssl` | `gcc bank.c -o bank.exe -lcrypto` |
 
-```bash
-gcc bank.c -o bank.exe -lssl -lcrypto
-./bank.exe
-```
-
-Notes:
-- On macOS you may need to install OpenSSL via Homebrew: `brew install openssl` and use compiler flags pointing to OpenSSL include/lib paths if needed.
+Then run `./bank` (or `bank.exe`) from this folder.
 
 ---
 
@@ -94,8 +90,10 @@ Notes:
 ---
 
 ## Customization
-- Change interest rates or default settings inside `bank.c` constants.
-- To switch hashing or storage behaviour edit the corresponding functions in `bank.c`.
+- Limits such as `MAX_ACCOUNTS` and `PIN_LEN` are constants at the top of `bank.c`.
+- PIN hashing is in `hashPIN()`, file storage in `saveAccountsToFile()` / `loadAccountsFromFile()`.
+
+> **Security note:** this is a learning project. A 4-digit PIN hashed with plain SHA-256 can be guessed quickly by anyone who has `accounts.dat`, so never use a real bank PIN here.
 
 ---
 
