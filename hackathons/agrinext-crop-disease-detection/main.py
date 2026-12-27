@@ -16,7 +16,7 @@ st.set_page_config(
     page_title="AgriNext | AI Crop Disease Detection",
     page_icon="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBmaWxsPSJub25lIj4KICA8IS0tIENpcmN1bGFyIGJhY2tncm91bmQgLS0+CiAgPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTUiIGZpbGw9IiM0Q0FGNTAiIHN0cm9rZT0iIzJFN0QzMiIgc3Ryb2tlLXdpZHRoPSIyIi8+ICA8IS0tIFNwcm91dGluZyBsZWFmIGluc2lkZSB0aGUgY2lyY2xlIC0tPiAgPHBhdGggZD0iTTE2IDIwIFExOCAxNCwgMjIgMTIgUTE4IDE2LCAxNiAyNCIgc3Ryb2tlPSIjRkZDMTA3IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMTYgMjQgUTE0IDE2LCAxMCAxNCBRMTQgMTgsIDE2IDI0IiBzdHJva2U9IiNGRkMxMDciIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIvPgo8L3N2Zz4=",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",  # open on desktop, closed on phones
     menu_items={
         'Get Help': 'https://github.com/ZoroDev0',
         'Report a bug': "mailto:zorodev.exe@gmail.com",
@@ -257,22 +257,45 @@ st.markdown("""
 
 # Function to add background image
 def add_bg_from_url():
-            st.markdown(
-         f"""
-         <style>
-         .stApp {{
-             background-image: url("https://img.freepik.com/free-vector/hand-painted-watercolor-nature-background_23-2148941599.jpg?w=1380&t=st=1686818359~exp=1686818959~hmac=abfc74d04bf8e718f8fa825083c8c729ca70ed39aa63bed37d803c4ca01e9848");
-             background-attachment: fixed;
-             background-size: cover;
-             background-position: center;
-             background-repeat: no-repeat;
-             background-color: rgba(255, 255, 255, 0.7);
-             backdrop-filter: blur(5px);
-         }}
-         </style>
-         """,
-         unsafe_allow_html=True
-     )
+    # The page is designed for a light background. Keep it light even when the
+    # visitor's browser is in dark mode (Streamlit would otherwise turn the text
+    # white on this pale page). The leaf picture used to be a freepik link with
+    # an expiring token; soft gradients give the same feel without it.
+    st.markdown(
+        """
+        <style>
+        .stApp {
+            color-scheme: light;
+            color: #212121;
+            background:
+                radial-gradient(ellipse at 8% 12%, rgba(129,199,132,0.35), transparent 45%),
+                radial-gradient(ellipse at 92% 30%, rgba(76,175,80,0.22), transparent 40%),
+                radial-gradient(ellipse at 20% 88%, rgba(165,214,167,0.35), transparent 45%),
+                radial-gradient(ellipse at 85% 95%, rgba(129,199,132,0.25), transparent 40%),
+                #f7fbf5;
+            background-attachment: fixed;
+        }
+        [data-testid="stHeader"] { background: transparent; }
+        [data-testid="stSidebar"] { background: #edf6eb; color: #212121; }
+        .stApp p, .stApp li, .stApp label, .stApp summary,
+        .stApp [data-testid="stMarkdownContainer"],
+        .stApp [data-testid="stCaptionContainer"],
+        .stApp [data-testid="stWidgetLabel"] { color: #212121; }
+        .stApp [data-testid="stCaptionContainer"] { color: #555; }
+        .stApp [data-testid="stFileUploaderDropzone"] { background: #ffffff; color: #212121; border: 2px dashed #81C784; }
+        .stApp [data-testid="stExpander"] details { background: rgba(255,255,255,0.8); }
+        .stApp [data-baseweb="select"] > div { background: #ffffff; color: #212121; }
+        .stApp [data-testid="stFileUploaderDropzone"] button { background: #2E7D32; color: #ffffff; border: none; }
+        .stApp [data-testid="stFileUploaderDropzoneInstructions"] * { color: #555; }
+        .stApp [data-testid="stRadioOption"] > div > div:first-child { background: #ffffff !important; border: 2px solid #81C784; }
+        .stApp [data-testid="stRadioOption"] > div > div:first-child > div { background: transparent !important; }
+        .stApp [data-testid="stRadioOption"]:has(input:checked) > div > div:first-child { background: #2E7D32 !important; border-color: #2E7D32; }
+        .stApp [data-testid="stRadioOption"]:has(input:checked) > div > div:first-child > div { background: #ffffff !important; }
+        .stApp button [data-testid="stMarkdownContainer"], .stApp button p { color: inherit; }
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
 
 # Add subtle background image
 add_bg_from_url()
