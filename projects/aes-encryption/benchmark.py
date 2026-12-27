@@ -16,7 +16,7 @@ def benchmark_aes_performance():
         encryption_times.append(time.time() - start_time)  # Time taken to encrypt
 
         start_time = time.time()
-        decrypted_message = decrypt_message(encrypted_message, secret_key)
+        decrypt_message(encrypted_message, secret_key)
         decryption_times.append(time.time() - start_time)  # Time taken to decrypt
 
     # Plot the encryption and decryption times

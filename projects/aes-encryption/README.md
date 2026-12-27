@@ -17,6 +17,8 @@
 
 This project demonstrates the implementation of AES (Advanced Encryption Standard) encryption and decryption for secure communication between a client and a server. The project includes functionalities for encrypting and decrypting messages, benchmarking AES performance, and handling encrypted communication over a network.
 
+<p align="center"><a href="https://chronicles-demos.vercel.app/aes-encryption/"><b>▶ Watch the demo video</b></a></p>
+
 ## Project Files
 
 1. **aes.py**: Contains the core AES encryption and decryption functions.
@@ -40,9 +42,13 @@ pip install pycryptodome matplotlib
 
 ### 1. **AES Encryption & Decryption**
 
-- **encrypt_message(message, secret_key)**: Encrypts a given plaintext message using AES in CBC mode. It returns the encrypted message, including the Initialization Vector (IV) concatenated with the ciphertext.
-  
-- **decrypt_message(encrypted_message, secret_key)**: Decrypts an encrypted message by extracting the IV and ciphertext, then using AES in CBC mode with the provided secret key to recover the original plaintext message.
+- **encrypt_message(message, secret_key)**: Encrypts the message with AES in CBC mode using a fresh random IV, then adds an **HMAC-SHA256 tag** over the IV and ciphertext (encrypt-then-MAC). Output: `IV (16 bytes) + ciphertext + tag (32 bytes)`.
+
+- **decrypt_message(encrypted_message, secret_key)**: Checks the tag first. If even one bit was changed, or the key is wrong, it raises `ValueError` and never decrypts. Only a genuine message is decrypted with AES-CBC.
+
+> **Why the tag matters:** AES-CBC on its own hides the text but does not stop someone in the middle from flipping bits in the ciphertext, which also flips bits in the decrypted text, and it can leak information through padding errors. The HMAC tag closes both holes.
+
+- **send_message / recv_message**: TCP is a stream, so one `recv()` can return half a message or two messages stuck together. Each message is sent with a 4-byte length in front and read back whole.
 
 ### 2. **Benchmarking AES Performance**
 
@@ -56,6 +62,11 @@ pip install pycryptodome matplotlib
 
 ## Usage
 
+0. **Choose a key (optional)**: both sides read the shared key from the `AES_KEY` environment variable (16, 24 or 32 characters). Without it, a built-in demo key is used and a note is printed.
+   ```bash
+   export AES_KEY="use-a-32-character-secret-here!!"   # PowerShell: $env:AES_KEY = "..."
+   ```
+
 1. **Start the Server**: Run `server.py` to start the server.
    ```bash
    python server.py
@@ -66,7 +77,7 @@ pip install pycryptodome matplotlib
    ```bash
    python client.py
    ```
-   The client will connect to the server and prompt you to enter a message. The message will be encrypted using AES and sent to the server.
+   The client will connect to the server and prompt you to enter a message. The message will be encrypted using AES and sent to the server. A message that fails the tag check is reported as *Rejected* and the server keeps running.
 
 3. **Benchmarking**: After the communication ends, the server will automatically run the performance benchmark, displaying the time taken for encryption and decryption for various message sizes.
 
