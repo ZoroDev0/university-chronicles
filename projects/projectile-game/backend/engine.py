@@ -74,7 +74,13 @@ class ProjectilePhysics:
         # Input validation
         if v0 < 0: raise ValueError("v0 must be >= 0")
         if g <= 0: raise ValueError("g must be > 0")
-        if dt <= 0: raise ValueError("dt must be > 0")
+        for name, value in (("v0", v0), ("angle_deg", angle_deg), ("g", g), ("dt", dt),
+                            ("y0", y0), ("mass", mass), ("radius", radius)):
+            if not np.isfinite(value): raise ValueError(f"{name} must be a finite number")
+        # Bounds keep one request cheap: at most 30 s / 0.001 s = 30,000 steps.
+        if not 0.001 <= dt <= 0.5: raise ValueError("dt must be between 0.001 and 0.5")
+        if v0 > 2000: raise ValueError("v0 must be <= 2000")
+        if not -1000 <= y0 <= 100000: raise ValueError("y0 is out of range")
         if mass <= 0: raise ValueError("mass must be > 0")
         if radius <= 0: raise ValueError("radius must be > 0")
 

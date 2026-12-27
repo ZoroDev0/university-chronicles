@@ -21,7 +21,7 @@ CORS(app)  # allow frontend on a different origin during dev
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 # Cache simulation results for common parameters
-@lru_cache(maxsize=1024)
+@lru_cache(maxsize=64)  # each result can hold up to 30,000 points
 def cached_simulation(v0, angle_deg, g, dt, y0, mass, radius, 
                      air_density, drag_coef, wind_speed, wind_angle, 
                      temp, altitude):
@@ -76,6 +76,11 @@ def api_simulate_v2():
         wind_angle = float(data.get("wind_angle", 0.0))
         temperature = float(data.get("temperature", 20.0))
         altitude = float(data.get("altitude", 0.0))
+        if not (0 <= air_density <= 10 and 0 <= drag_coef <= 5 and abs(wind_speed) <= 200
+                and -100 <= temperature <= 100 and -500 <= altitude <= 20000):
+            raise ValueError("air, drag, wind, temperature or altitude is out of range")
+        if wind_angle != wind_angle or abs(wind_angle) > 3600:
+            raise ValueError("wind_angle is out of range")
         
         # Use cached simulation for performance
         sim = cached_simulation(
