@@ -25,7 +25,7 @@ Every college project, with its report where there is one. The Hosting column sh
 | [indian-odyssey](indian-odyssey) | Travel website | Bootstrap | - | [Live on Vercel](https://indian-odyssey.vercel.app/) |
 | [projectile-game](projectile-game) | Projectile motion game | Flask, JavaScript | - | [Live on Vercel](https://projectile-games.vercel.app/) |
 | [regex-forge](regex-forge) | Regex tester | HTML, CSS, JavaScript | - | [Live on Vercel](https://regex-forge.vercel.app/) |
-| [student-achievement-system](student-achievement-system) | Student achievement portal | React, Vite | [report](student-achievement-system/docs/SAMS_Project_Report.docx) | Vercel |
+| [student-achievement-system](student-achievement-system) | Student achievement portal | React, Vite | [report](student-achievement-system/docs/SAMS_Project_Report.docx) | [Live on Vercel](https://student-achievements-three.vercel.app/) |
 | [spotify-clone](spotify-clone) | Early server skeleton | Express | - | Not ready to host yet |
 | [macos-portfolio](macos-portfolio) | The first portfolio, built as a macOS-style desktop | React, Vite, GSAP | - | Vercel |
 
