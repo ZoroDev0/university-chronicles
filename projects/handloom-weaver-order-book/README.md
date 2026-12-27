@@ -13,6 +13,8 @@
 
 <!-- uc-header:end -->
 
+<p align="center"><a href="https://chronicles-demos.vercel.app/handloom-weaver-order-book/"><b>▶ Watch the demo video</b></a></p>
+
 
 A comprehensive, normalized PostgreSQL database implementation and command-line management system designed for a **Handloom Weavers' Cooperative Society**. Built for B.Tech Computer Science & Engineering (Semester III) — **Database Management Systems (DBMS)** Case Study.
 

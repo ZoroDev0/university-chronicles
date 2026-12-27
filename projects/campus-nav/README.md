@@ -16,6 +16,8 @@
 
 <!-- uc-header:end -->
 
+<p align="center"><a href="https://chronicles-demos.vercel.app/campus-nav/"><b>▶ Watch the demo video</b></a></p>
+
 
 A native macOS desktop application built with **C++17** and **SFML 3.1.0** for visualizing graph representations, Breadth-First Search (BFS), Depth-First Search (DFS), and unweighted shortest-path routing across a college campus.
 

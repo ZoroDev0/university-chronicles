@@ -15,6 +15,8 @@
 
 <!-- uc-header:end -->
 
+<p align="center"><a href="https://chronicles-demos.vercel.app/college-student-management-system/"><b>▶ Watch the demo video</b></a></p>
+
 
 > **B.Tech CSE Semester III — Java Programming Mini-Project**  
 > Developed using **Core Java (JDK 21+)**, **Java Collections Framework**, and **Java Swing GUI**.  

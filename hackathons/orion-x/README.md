@@ -17,6 +17,8 @@
 
 <!-- uc-header:end -->
 
+<p align="center"><a href="https://chronicles-demos.vercel.app/orion-x/"><b>▶ Watch the demo video</b></a></p>
+
 
 **NASA Space Apps Challenge 2024** · challenge: *Seismic Detection Across the Solar System* (advanced) · team **Orion-X**
 

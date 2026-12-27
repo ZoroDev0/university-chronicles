@@ -13,6 +13,8 @@
 
 <!-- uc-header:end -->
 
+<p align="center"><a href="https://chronicles-demos.vercel.app/searchcraft/"><b>▶ Watch the demo video</b></a></p>
+
 
 ## 📌 Case Study 2: Search Autocomplete Engine (Google Search)
 
