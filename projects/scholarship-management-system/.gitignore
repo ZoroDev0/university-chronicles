@@ -34,3 +34,6 @@ Makefile
 .qmake.stash
 Makefile.Release
 Makefile.Debug
+
+# Admin password hash is created on first admin login; keep it local
+data/admin.txt

@@ -1,6 +1,7 @@
 #include "StudentRegistrationWindow.h"
 #include "../models/Student.h"
 #include "../services/FileManager.h"
+#include "../services/Security.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -115,6 +116,11 @@ bool StudentRegistrationWindow::validateInputs() {
         return false;
     }
 
+    if (!Security::isSafeField(fullNameInput->text()) || !Security::isSafeField(passwordInput->text())) {
+        statusLabel->setText("Name and password cannot contain the | character.");
+        return false;
+    }
+
     // Check email
     QString email = emailInput->text().trimmed();
     if (email.isEmpty()) {
@@ -161,7 +167,7 @@ bool StudentRegistrationWindow::validateInputs() {
     FileManager fm;
     QVector<Student> students = fm.loadStudents();
     for (const Student& student : students) {
-        if (student.getEmail() == email) {
+        if (student.getEmail().compare(email, Qt::CaseInsensitive) == 0) {
             statusLabel->setText("This email is already registered.");
             return false;
         }
@@ -191,7 +197,7 @@ void StudentRegistrationWindow::onRegisterButtonClicked() {
             emailInput->text().trimmed(),
             incomeInput->value(),
             marksInput->value(),
-            passwordInput->text()
+            Security::hashPassword(passwordInput->text())
         );
 
         // Add student

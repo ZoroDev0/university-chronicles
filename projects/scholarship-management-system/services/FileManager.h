@@ -15,12 +15,18 @@ private:
     QString getStudentsFilePath() const;
     QString getScholarshipsFilePath() const;
     QString getApplicationsFilePath() const;
+    QString getAdminFilePath() const;
 
 public:
     FileManager(const QString& basePath = "./data");
 
     // Authentication
     Student authenticateStudent(const QString& email, const QString& password);
+
+    // Admin password (stored hashed in data/admin.txt, chosen on first admin login)
+    bool hasAdminPassword();
+    bool setAdminPassword(const QString& password);
+    bool verifyAdminPassword(const QString& password);
     
     // Student operations
     bool saveStudents(const QVector<Student>& students);

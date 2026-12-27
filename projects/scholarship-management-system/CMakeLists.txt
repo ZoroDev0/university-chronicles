@@ -24,6 +24,8 @@ add_executable(ScholarshipSystem
     services/FileManager.cpp
     services/EligibilityService.h
     services/EligibilityService.cpp
+    services/Security.h
+    services/Security.cpp
     ui/LoginWindow.h
     ui/LoginWindow.cpp
     ui/StudentDashboard.h

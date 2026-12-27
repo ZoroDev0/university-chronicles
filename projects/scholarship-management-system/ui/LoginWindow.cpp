@@ -6,6 +6,7 @@
 #include <QFont>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QInputDialog>
 
 LoginWindow::LoginWindow(QWidget* parent)
     : QMainWindow(parent) {
@@ -200,6 +201,9 @@ void LoginWindow::connectSignals() {
     connect(studentRoleButton, &QPushButton::clicked, [this]() { showLoginForm(); });
     connect(backButton, &QPushButton::clicked, this, &LoginWindow::showRoleSelection);
     connect(exitButton, &QPushButton::clicked, this, &QWidget::close);
+    // Enter in the email box moves to the password; Enter in the password box logs in
+    connect(emailInput, &QLineEdit::returnPressed, passwordInput, qOverload<>(&QWidget::setFocus));
+    connect(passwordInput, &QLineEdit::returnPressed, this, &LoginWindow::onLoginButtonClicked);
 }
 
 void LoginWindow::showRoleSelection() {
@@ -285,7 +289,50 @@ void LoginWindow::onRegisterButtonClicked() {
     emit registrationRequested();
 }
 
+void LoginWindow::resetForm() {
+    emailInput->clear();
+    passwordInput->clear();
+    showRoleSelection();
+}
+
 void LoginWindow::onAdminButtonClicked() {
+    FileManager fm;
+    bool ok = false;
+
+    // First run: the admin chooses a password. There is no built-in default.
+    if (!fm.hasAdminPassword()) {
+        QString first = QInputDialog::getText(this, "Set Admin Password",
+            "No admin password exists yet.\nChoose one (at least 8 characters):",
+            QLineEdit::Password, "", &ok);
+        if (!ok) return;
+        if (first.length() < 8) {
+            statusLabel->setText("Admin password must be at least 8 characters.");
+            return;
+        }
+        QString again = QInputDialog::getText(this, "Set Admin Password",
+            "Type the same password again:", QLineEdit::Password, "", &ok);
+        if (!ok) return;
+        if (first != again) {
+            statusLabel->setText("The two passwords did not match.");
+            return;
+        }
+        if (!fm.setAdminPassword(first)) {
+            statusLabel->setText("Could not save the admin password.");
+            return;
+        }
+        statusLabel->setText("");
+        emit adminLoginRequested();
+        return;
+    }
+
+    QString password = QInputDialog::getText(this, "Admin Login",
+        "Admin password:", QLineEdit::Password, "", &ok);
+    if (!ok) return;
+    if (!fm.verifyAdminPassword(password)) {
+        statusLabel->setText("Wrong admin password.");
+        return;
+    }
+    statusLabel->setText("");
     emit adminLoginRequested();
 }
 

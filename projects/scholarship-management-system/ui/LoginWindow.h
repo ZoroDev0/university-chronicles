@@ -14,6 +14,9 @@ public:
     LoginWindow(QWidget* parent = nullptr);
     ~LoginWindow();
 
+    // Back to the role screen with empty fields (used after logout)
+    void resetForm();
+
     // Signals to notify parent about login
 signals:
     void studentLoginSuccessful(const Student& student);

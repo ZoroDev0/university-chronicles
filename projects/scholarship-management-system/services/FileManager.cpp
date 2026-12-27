@@ -4,6 +4,7 @@
 #include <QTextStream>
 #include <QDebug>
 #include <QStringList>
+#include "Security.h"
 
 FileManager::FileManager(const QString& basePath)
     : dataPath(basePath) {
@@ -14,12 +15,48 @@ FileManager::FileManager(const QString& basePath)
 
 Student FileManager::authenticateStudent(const QString& email, const QString& password) {
     QVector<Student> students = loadStudents();
-    for (const Student& student : students) {
-        if (student.getEmail() == email && student.getPassword() == password) {
+    for (int i = 0; i < students.size(); ++i) {
+        Student& student = students[i];
+        if (student.getEmail().compare(email, Qt::CaseInsensitive) == 0
+                && Security::verifyPassword(student.getPassword(), password)) {
+            // Upgrade an old plain-text password to the hashed form.
+            if (!Security::isHashed(student.getPassword())) {
+                student.setPassword(Security::hashPassword(password));
+                saveStudents(students);
+            }
             return student;
         }
     }
     return Student(); // Return empty/invalid student if auth fails
+}
+
+QString FileManager::getAdminFilePath() const {
+    return dataPath + "/admin.txt";
+}
+
+bool FileManager::hasAdminPassword() {
+    QFile file(getAdminFilePath());
+    return file.exists() && file.size() > 0;
+}
+
+bool FileManager::setAdminPassword(const QString& password) {
+    QFile file(getAdminFilePath());
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning() << "Could not open admin file for writing";
+        return false;
+    }
+    QTextStream out(&file);
+    out << Security::hashPassword(password) << "\n";
+    return true;
+}
+
+bool FileManager::verifyAdminPassword(const QString& password) {
+    QFile file(getAdminFilePath());
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return false;
+    }
+    QTextStream in(&file);
+    return Security::verifyPassword(in.readLine().trimmed(), password);
 }
 
 QString FileManager::getStudentsFilePath() const {

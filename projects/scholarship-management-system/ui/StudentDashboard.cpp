@@ -62,7 +62,7 @@ void StudentDashboard::setupUI() {
     scholarshipsTable = new QTableWidget(this);
     scholarshipsTable->setColumnCount(5);
     scholarshipsTable->setHorizontalHeaderLabels({"ID", "Name", "Min Marks", "Max Income", "Amount"});
-    scholarshipsTable->horizontalHeader()->setStretchLastSection(true);
+    scholarshipsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch); // share the width evenly
     scholarshipsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     scholarshipsTable->setSelectionMode(QAbstractItemView::SingleSelection);
     scholarshipsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -87,7 +87,7 @@ void StudentDashboard::setupUI() {
     applicationsTable = new QTableWidget(this);
     applicationsTable->setColumnCount(4);
     applicationsTable->setHorizontalHeaderLabels({"Application ID", "Scholarship", "Status", "Applied Date"});
-    applicationsTable->horizontalHeader()->setStretchLastSection(true);
+    applicationsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch); // share the width evenly
     applicationsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     applicationsTable->setSelectionMode(QAbstractItemView::SingleSelection);
     applicationsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);

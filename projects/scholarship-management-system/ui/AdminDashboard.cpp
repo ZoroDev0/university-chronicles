@@ -3,6 +3,8 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QMessageBox>
+#include <QRegularExpression>
+#include "../services/Security.h"
 #include <QTabWidget>
 #include <QGroupBox>
 #include <QFormLayout>
@@ -59,7 +61,7 @@ void AdminDashboard::setupUI() {
     applicationsTable = new QTableWidget(this);
     applicationsTable->setColumnCount(7);
     applicationsTable->setHorizontalHeaderLabels({"App ID", "Student ID", "Student Name", "Scholarship", "Status", "Income", "Marks"});
-    applicationsTable->horizontalHeader()->setStretchLastSection(true);
+    applicationsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch); // share the width evenly
     applicationsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     applicationsTable->setSelectionMode(QAbstractItemView::SingleSelection);
     applicationsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -99,7 +101,7 @@ void AdminDashboard::setupUI() {
     studentsTable = new QTableWidget(this);
     studentsTable->setColumnCount(4);
     studentsTable->setHorizontalHeaderLabels({"ID", "Name", "Income", "Marks"});
-    studentsTable->horizontalHeader()->setStretchLastSection(true);
+    studentsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch); // share the width evenly
     studentsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     studentsTable->setSelectionMode(QAbstractItemView::SingleSelection);
     studentsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -123,7 +125,7 @@ void AdminDashboard::setupUI() {
     scholarshipsTable = new QTableWidget(this);
     scholarshipsTable->setColumnCount(5);
     scholarshipsTable->setHorizontalHeaderLabels({"ID", "Name", "Min Marks", "Max Income", "Amount"});
-    scholarshipsTable->horizontalHeader()->setStretchLastSection(true);
+    scholarshipsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch); // share the width evenly
     scholarshipsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     scholarshipsTable->setSelectionMode(QAbstractItemView::SingleSelection);
     scholarshipsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -308,6 +310,7 @@ void AdminDashboard::connectSignals() {
 
 void AdminDashboard::onAddScholarshipClicked() {
     QDialog* dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle("Add New Scholarship");
     dialog->setGeometry(400, 300, 400, 250);
 
@@ -373,8 +376,9 @@ void AdminDashboard::onAddScholarshipClicked() {
 
 void AdminDashboard::onAddStudentClicked() {
     QDialog* dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setWindowTitle("Add New Student");
-    dialog->setGeometry(400, 300, 400, 250);
+    dialog->resize(420, 340);
 
     QFormLayout* layout = new QFormLayout(dialog);
 
@@ -385,6 +389,15 @@ void AdminDashboard::onAddStudentClicked() {
 
     QLineEdit* nameEdit = new QLineEdit();
     layout->addRow("Name:", nameEdit);
+
+    QLineEdit* emailEdit = new QLineEdit();
+    emailEdit->setPlaceholderText("student@example.com");
+    layout->addRow("Email:", emailEdit);
+
+    QLineEdit* passwordEdit = new QLineEdit();
+    passwordEdit->setEchoMode(QLineEdit::Password);
+    passwordEdit->setPlaceholderText("At least 6 characters");
+    layout->addRow("Temporary password:", passwordEdit);
 
     QDoubleSpinBox* incomeBox = new QDoubleSpinBox();
     incomeBox->setRange(0, 10000000);
@@ -404,19 +417,46 @@ void AdminDashboard::onAddStudentClicked() {
     buttonLayout->addWidget(cancelButton);
     layout->addRow(buttonLayout);
 
-    connect(saveButton, &QPushButton::clicked, [this, dialog, idBox, nameEdit, incomeBox, marksBox]() {
-        if (nameEdit->text().isEmpty()) {
+    connect(saveButton, &QPushButton::clicked, [this, dialog, idBox, nameEdit, emailEdit, passwordEdit, incomeBox, marksBox]() {
+        const QString name = nameEdit->text().trimmed();
+        const QString email = emailEdit->text().trimmed();
+        const QString password = passwordEdit->text();
+
+        if (name.isEmpty()) {
             QMessageBox::warning(dialog, "Validation", "Please enter student name!");
             return;
+        }
+        static const QRegularExpression emailRegex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+        if (!emailRegex.match(email).hasMatch()) {
+            QMessageBox::warning(dialog, "Validation", "Please enter a valid email address!");
+            return;
+        }
+        if (password.length() < 6) {
+            QMessageBox::warning(dialog, "Validation", "The temporary password needs at least 6 characters!");
+            return;
+        }
+        if (!Security::isSafeField(name) || !Security::isSafeField(password)) {
+            QMessageBox::warning(dialog, "Validation", "Name and password cannot contain the | character!");
+            return;
+        }
+        for (const Student& existing : fileManager->loadStudents()) {
+            if (existing.getId() == idBox->value()) {
+                QMessageBox::warning(dialog, "Validation", "That student ID is already taken!");
+                return;
+            }
+            if (existing.getEmail().compare(email, Qt::CaseInsensitive) == 0) {
+                QMessageBox::warning(dialog, "Validation", "That email is already registered!");
+                return;
+            }
         }
 
         Student newStudent(
             idBox->value(),
-            nameEdit->text(),
-            "", // email - admin can leave empty for now
+            name,
+            email,
             incomeBox->value(),
             marksBox->value(),
-            "password123"
+            Security::hashPassword(password)
         );
 
         if (fileManager->addStudent(newStudent)) {

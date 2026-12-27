@@ -12,9 +12,11 @@ SOURCES += \
     models/Application.cpp \
     services/FileManager.cpp \
     services/EligibilityService.cpp \
+    services/Security.cpp \
     ui/LoginWindow.cpp \
     ui/StudentDashboard.cpp \
-    ui/AdminDashboard.cpp
+    ui/AdminDashboard.cpp \
+    ui/StudentRegistrationWindow.cpp
 
 HEADERS += \
     models/Student.h \
@@ -22,9 +24,11 @@ HEADERS += \
     models/Application.h \
     services/FileManager.h \
     services/EligibilityService.h \
+    services/Security.h \
     ui/LoginWindow.h \
     ui/StudentDashboard.h \
-    ui/AdminDashboard.h
+    ui/AdminDashboard.h \
+    ui/StudentRegistrationWindow.h
 
 # Default rules for deployment
 qnx: target.path = /tmp/$${TARGET}/bin

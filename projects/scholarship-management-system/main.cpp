@@ -8,6 +8,23 @@
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
+    // Pop-up dialogs inherit the white label text of the dark windows,
+    // so give them the same dark background to keep them readable.
+    app.setStyleSheet(R"(
+        QMessageBox, QInputDialog, QDialog { background-color: #1e1e2e; }
+        QMessageBox QLabel, QInputDialog QLabel, QDialog QLabel { color: #ffffff; }
+        QInputDialog QLineEdit, QDialog QLineEdit, QDialog QSpinBox, QDialog QDoubleSpinBox {
+            background-color: #2d2d44; color: #ffffff; border: 1px solid #00a86b; border-radius: 4px; padding: 4px;
+        }
+        QMessageBox QPushButton, QInputDialog QPushButton {
+            background-color: #00a86b; color: #ffffff; border: none; border-radius: 4px; padding: 6px 14px; min-width: 70px;
+        }
+        QMessageBox QPushButton:hover, QInputDialog QPushButton:hover { background-color: #00c77d; }
+        /* Empty area under the row numbers and the table's top-left corner */
+        QHeaderView { background-color: #2d2d44; }
+        QTableCornerButton::section { background-color: #00a86b; border: none; }
+    )");
+
     // Initialize file manager and data
     FileManager fm("./data");
     fm.ensureDataDirectoryExists();
@@ -26,8 +43,9 @@ int main(int argc, char* argv[]) {
 
         QObject::connect(studentDashboard, &StudentDashboard::logoutRequested, [&]() {
             studentDashboard->close();
-            delete studentDashboard;
+            studentDashboard->deleteLater(); // safe: we are inside its own signal
             studentDashboard = nullptr;
+            loginWindow->resetForm();
             loginWindow->show();
         });
     });
@@ -39,15 +57,14 @@ int main(int argc, char* argv[]) {
             
             QObject::connect(registrationWindow, &StudentRegistrationWindow::registrationCompleted, [&]() {
                 registrationWindow->close();
-                delete registrationWindow;
+                registrationWindow->deleteLater();
                 registrationWindow = nullptr;
-                // Show success message and return to login
                 loginWindow->show();
             });
 
             QObject::connect(registrationWindow, &StudentRegistrationWindow::registrationCancelled, [&]() {
                 registrationWindow->close();
-                delete registrationWindow;
+                registrationWindow->deleteLater();
                 registrationWindow = nullptr;
                 loginWindow->show();
             });
@@ -63,8 +80,9 @@ int main(int argc, char* argv[]) {
 
         QObject::connect(adminDashboard, &AdminDashboard::logoutRequested, [&]() {
             adminDashboard->close();
-            delete adminDashboard;
+            adminDashboard->deleteLater();
             adminDashboard = nullptr;
+            loginWindow->resetForm();
             loginWindow->show();
         });
     });
