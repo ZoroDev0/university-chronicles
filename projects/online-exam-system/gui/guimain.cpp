@@ -1,7 +1,34 @@
 #include <QApplication>
 #include <QFile>
+#include <QDir>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
+#include <QStandardPaths>
 #include "MainWindow.h"
 #include "EnvLoader.h"
+
+// Qt stylesheets cannot draw triangles for spin box and combo box arrows,
+// so draw small arrow images once and point the stylesheet at them.
+static QString arrowImage(const QString& name, bool up, const QColor& color)
+{
+    QDir dir(QStandardPaths::writableLocation(QStandardPaths::TempLocation));
+    const QString path = dir.filePath("online-exam-" + name + ".png");
+    QPixmap pm(20, 12);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(Qt::NoPen);
+    p.setBrush(color);
+    QPainterPath tri;
+    if (up) { tri.moveTo(4, 10); tri.lineTo(16, 10); tri.lineTo(10, 2); }
+    else    { tri.moveTo(4, 2);  tri.lineTo(16, 2);  tri.lineTo(10, 10); }
+    tri.closeSubpath();
+    p.drawPath(tri);
+    p.end();
+    pm.save(path, "PNG");
+    return QDir::fromNativeSeparators(path);
+}
 
 int main(int argc, char *argv[])
 {
@@ -108,6 +135,45 @@ int main(int argc, char *argv[])
             color: #94a3b8;
         }
 
+        /* Spin box arrows: draw them ourselves so they look right on every platform */
+        QSpinBox, QDoubleSpinBox {
+            padding-right: 30px;
+        }
+        QSpinBox::up-button, QDoubleSpinBox::up-button,
+        QSpinBox::down-button, QDoubleSpinBox::down-button {
+            subcontrol-origin: border;
+            width: 24px;
+            border: none;
+            background: transparent;
+        }
+        QSpinBox::up-button, QDoubleSpinBox::up-button {
+            subcontrol-position: top right;
+            margin-top: 4px;
+        }
+        QSpinBox::down-button, QDoubleSpinBox::down-button {
+            subcontrol-position: bottom right;
+            margin-bottom: 4px;
+        }
+        QSpinBox::up-button:hover, QDoubleSpinBox::up-button:hover,
+        QSpinBox::down-button:hover, QDoubleSpinBox::down-button:hover {
+            background: #e2e8f0;
+            border-radius: 6px;
+        }
+        QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+            image: url(@ARROW_UP@);
+            width: 10px;
+            height: 6px;
+        }
+        QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+            image: url(@ARROW_DOWN@);
+            width: 10px;
+            height: 6px;
+        }
+        QSpinBox::up-arrow:disabled, QSpinBox::up-arrow:off,
+        QDoubleSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:off { image: url(@ARROW_UP_OFF@); }
+        QSpinBox::down-arrow:disabled, QSpinBox::down-arrow:off,
+        QDoubleSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:off { image: url(@ARROW_DOWN_OFF@); }
+
         QComboBox {
             padding: 8px 14px;
             border: 1.5px solid #e2e8f0;
@@ -130,10 +196,9 @@ int main(int argc, char *argv[])
             width: 30px;
         }
         QComboBox::down-arrow {
-            image: none;
-            border-left: 5px solid transparent;
-            border-right: 5px solid transparent;
-            border-top: 6px solid #64748b;
+            image: url(@ARROW_DOWN@);
+            width: 10px;
+            height: 6px;
             margin-right: 10px;
         }
         QComboBox QAbstractItemView {
@@ -346,6 +411,10 @@ int main(int argc, char *argv[])
         }
     )";
 
+    style.replace("@ARROW_UP@", arrowImage("up", true, QColor("#64748b")));
+    style.replace("@ARROW_DOWN@", arrowImage("down", false, QColor("#64748b")));
+    style.replace("@ARROW_UP_OFF@", arrowImage("up-off", true, QColor("#cbd5e1")));
+    style.replace("@ARROW_DOWN_OFF@", arrowImage("down-off", false, QColor("#cbd5e1")));
     app.setStyleSheet(style);
 
     MainWindow window;

@@ -15,13 +15,9 @@
 <!-- uc-header:end -->
 
 
-A desktop MCQ examination platform built with **C++17** and **Qt 6**, featuring AI-powered question generation via Google Gemini and OpenAI APIs.
+A desktop MCQ examination platform built with **C++17** and **Qt 6**, featuring AI-powered question generation via Google Gemini and OpenAI APIs. Works without any API key too, using the bundled question bank.
 
-![C++17](https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus)
-![Qt 6](https://img.shields.io/badge/Qt-6-41cd52?logo=qt)
-![CMake](https://img.shields.io/badge/CMake-3.16+-064f8c?logo=cmake)
-![Platform](https://img.shields.io/badge/Platform-macOS-lightgrey?logo=apple)
-![License](https://img.shields.io/badge/License-MIT-green)
+<p align="center"><a href="https://chronicles-demos.vercel.app/online-exam-system/"><b>▶ Watch the demo video</b></a></p>
 
 ---
 
@@ -89,14 +85,13 @@ A desktop MCQ examination platform built with **C++17** and **Qt 6**, featuring 
 
 ## Prerequisites
 
-- **macOS** 12.0+ (Apple Silicon or Intel)
-- **Homebrew**
+A C++17 compiler, CMake 3.16+, libcurl and Qt 6 (Qt 5 also works). Without Qt, only the console version is built.
 
-```bash
-brew install qt cmake
-```
-
-> `libcurl` is included with macOS.
+| System | Install |
+|---|---|
+| macOS | `brew install qt cmake` (libcurl comes with macOS) |
+| Ubuntu / Debian | `sudo apt install build-essential cmake qt6-base-dev libcurl4-openssl-dev` |
+| Windows | Qt 6 from the [Qt installer](https://www.qt.io/download-qt-installer-oss), and curl through [vcpkg](https://vcpkg.io) (`vcpkg install curl`) |
 
 ---
 
@@ -107,14 +102,14 @@ git clone https://github.com/ZoroDev0/university-chronicles.git
 cd university-chronicles/projects/online-exam-system
 mkdir -p build && cd build
 
-# Configure
-cmake .. -DCMAKE_PREFIX_PATH=/opt/homebrew/opt/qt
+# Configure (on macOS add: -DCMAKE_PREFIX_PATH=$(brew --prefix qt))
+cmake ..
 
 # Build GUI version
-cmake --build . --target OnlineExamGUI -j10
+cmake --build . --target OnlineExamGUI -j
 
 # Build Console version
-cmake --build . --target OnlineExamSystem -j10
+cmake --build . --target OnlineExamSystem -j
 ```
 
 ---
