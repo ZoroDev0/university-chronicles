@@ -5,12 +5,12 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Hackathon-International%20Symposium%202025%20%C2%B7%203rd%20place-6b3fa0?style=flat-square" alt="Hackathon: International Symposium 2025 · 3rd place">
   <img src="https://img.shields.io/badge/Team-AgriNext-15131a?style=flat-square" alt="Team AgriNext">
-  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
   <img src="https://img.shields.io/badge/Streamlit-30363d?style=flat-square" alt="Streamlit">
   <img src="https://img.shields.io/badge/TensorFlow-30363d?style=flat-square" alt="TensorFlow">
 </p>
 
-<p align="center"><a href="../README.md">All hackathon projects</a> · Hosting: Railway</p>
+<p align="center"><a href="https://agrinext.streamlit.app/"><b>Open the live site</b></a> · <a href="../README.md">All hackathon projects</a></p>
 
 <!-- uc-header:end -->
 

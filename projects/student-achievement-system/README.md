@@ -4,12 +4,12 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/College%20project-15131a?style=flat-square" alt="College project">
-  <img src="https://img.shields.io/badge/Status-Ready%20to%20host-b7791f?style=flat-square" alt="Status: Ready to host">
+  <img src="https://img.shields.io/badge/Status-Live-2f8f5b?style=flat-square" alt="Status: Live">
   <img src="https://img.shields.io/badge/React-30363d?style=flat-square" alt="React">
   <img src="https://img.shields.io/badge/Vite-30363d?style=flat-square" alt="Vite">
 </p>
 
-<p align="center"><a href="docs/SAMS_Project_Report.docx">Report</a> · <a href="../README.md">All projects</a> · Hosting: Vercel</p>
+<p align="center"><a href="https://student-achievements-three.vercel.app/"><b>Open the live site</b></a> · <a href="docs/SAMS_Project_Report.docx">Report</a> · <a href="../README.md">All projects</a></p>
 
 <!-- uc-header:end -->
 
