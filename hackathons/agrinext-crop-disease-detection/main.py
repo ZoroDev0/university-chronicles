@@ -6,6 +6,10 @@ from PIL import Image
 import base64
 import requests
 import json
+import os
+
+# Run from this folder so the model and asset paths work wherever the app starts (e.g. Streamlit Cloud).
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 # Set page title, favicon, and page layout
 st.set_page_config(

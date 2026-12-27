@@ -68,7 +68,7 @@ The model can detect 38+ different classes of plant diseases including:
    source venv/bin/activate   # On Windows: venv\Scripts\activate
    ```
 
-3. Install dependencies (use Python 3.11; TensorFlow 2.15 does not support newer versions):
+3. Install dependencies (Python 3.11 or newer; tested on 3.14 with TensorFlow 2.22):
    ```bash
    pip install -r requirements.txt
    ```

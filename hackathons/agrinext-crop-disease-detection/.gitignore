@@ -25,6 +25,7 @@ ENV/
 asset/train/
 asset/valid/
 asset/*.mp4
+!asset/how_it_works.mp4
 *.h5
 *.json
 *.pickle
