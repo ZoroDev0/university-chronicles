@@ -146,7 +146,9 @@ export async function POST(req: Request) {
     }
 
     const orderId = 'ord_' + crypto.randomUUID().slice(0, 8);
-    const trackingCode = 'TRK-' + Math.floor(10000 + Math.random() * 90000);
+    // 8 random characters (no 0/O/1/I) so codes cannot be guessed to read other customers' orders.
+    const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const trackingCode = 'TRK-' + Array.from(crypto.randomBytes(8), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
     const area = destinationArea || 'Kharghar';
     const corridorVal = corridor || 'Sion-Panvel Highway';
     const windowVal = deliveryWindow || 'FLEXIBLE';
