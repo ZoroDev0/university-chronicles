@@ -159,7 +159,7 @@ vector<Query> autocomplete(string prefix) {
     int startIdx = binarySearchPrefix(prefix);
 
     if (startIdx != -1) {
-        for (int i = startIdx; i < searchData.size(); i++) {
+        for (size_t i = startIdx; i < searchData.size(); i++) {
             if (searchData[i].first.compare(0, prefix.size(), prefix) == 0) {
                 results.push_back(searchData[i]);
             } else break;
@@ -180,9 +180,14 @@ vector<Query> autocomplete(string prefix) {
     // STEP 3: Fuzzy matching (typo tolerance)
     if (results.empty()) {
         for (const auto& item : searchData) {
-            string part = item.first.substr(0, prefix.size());
+            // Compare against prefixes one shorter, equal and one longer, so a missing
+            // or extra letter ("machne" -> "machine") also counts as one typo.
+            int best = 1 << 30;
+            for (size_t len = prefix.size() > 1 ? prefix.size() - 1 : 1; len <= prefix.size() + 1; len++) {
+                best = min(best, editDistance(item.first.substr(0, len), prefix));
+            }
 
-            if (editDistance(part, prefix) <= 1) {
+            if (best <= 1) {
                 results.push_back(item);
             }
         }
@@ -210,7 +215,7 @@ void printDivider() {
     cout << "────────────────────────────────────────────\n";
 }
 
-string trimDisplay(string text, int width = 38) {
+string trimDisplay(string text, size_t width = 38) {
     if (text.length() > width)
         return text.substr(0, width - 3) + "...";
     return text;
@@ -259,7 +264,10 @@ int main() {
 
     while (true) {
         cout << "\nEnter search: ";
-        getline(cin, userInput);
+        if (!getline(cin, userInput)) {   // end of input (Ctrl+D / Ctrl+Z, or a piped file)
+            cout << "\nGoodbye.\n";
+            break;
+        }
 
         userInput = trim(userInput);
 
