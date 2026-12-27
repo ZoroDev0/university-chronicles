@@ -68,10 +68,11 @@ The model can detect 38+ different classes of plant diseases including:
    source venv/bin/activate   # On Windows: venv\Scripts\activate
    ```
 
-3. Install dependencies:
+3. Install dependencies (use Python 3.11; TensorFlow 2.15 does not support newer versions):
    ```bash
    pip install -r requirements.txt
    ```
+   To run the training and test notebooks too, install `requirements-notebooks.txt` instead.
 
 4. The trained model, `trained_plant_disease_model_save.keras`, is already in this folder.
 
