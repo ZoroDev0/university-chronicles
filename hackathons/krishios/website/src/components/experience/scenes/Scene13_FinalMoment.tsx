@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { Download, ExternalLink, RefreshCw, Sparkles, CheckCircle2 } from "lucide-react";
 import { GithubIcon } from "../../Icons";
 
@@ -63,13 +62,13 @@ export default function Scene13_FinalMoment({ onResetExperience }: Scene13Props)
           transition={{ duration: 0.8, delay: 0.4 }}
           className="flex flex-wrap items-center justify-center gap-4 pt-4"
         >
-          <Link
+          <a
             href="/app/index.html"
             className="px-6 py-3.5 rounded-2xl bg-[#10B981] text-[#0A120A] font-mono font-bold text-xs hover:bg-[#059669] hover:text-white transition-all shadow-xl flex items-center gap-2"
           >
             <ExternalLink className="w-4 h-4" />
             <span>EXPLORE KRISHIOS WORKSTATION</span>
-          </Link>
+          </a>
 
           <a
             href="https://github.com/ZoroDev0/university-chronicles/tree/main/hackathons/krishios"

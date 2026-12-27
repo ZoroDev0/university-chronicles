@@ -12,20 +12,14 @@ export async function POST(request: Request) {
       );
     }
 
-    // Message payload routed to zorodev.exe@gmail.com
-    console.log("==========================================");
-    console.log("NEW CONTACT MESSAGE FOR: zorodev.exe@gmail.com");
-    console.log(`From: ${name} <${email}>`);
-    console.log(`Message: ${message}`);
-    console.log("==========================================");
-
+    // No mail service is connected, so do not pretend the message was sent.
+    // The contact page now opens the visitor's email app instead.
     return NextResponse.json(
       {
-        success: true,
-        message: "Your message has been received and routed to zorodev.exe@gmail.com",
-        destinationEmail: "zorodev.exe@gmail.com",
+        success: false,
+        error: "This site cannot send email. Please write to zorodev.exe@gmail.com.",
       },
-      { status: 200 }
+      { status: 501 }
     );
   } catch (error) {
     return NextResponse.json(

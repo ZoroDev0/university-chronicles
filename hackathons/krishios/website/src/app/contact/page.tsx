@@ -15,26 +15,14 @@ export default function ContactPage() {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
 
-    setStatus("submitting");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      if (res.ok) {
-        setStatus("success");
-        setStatusMsg("Your message has been sent successfully to zorodev.exe@gmail.com!");
-        setFormData({ name: "", email: "", message: "" });
-      } else {
-        setStatus("error");
-        setStatusMsg("Failed to send message. Please try again or email zorodev.exe@gmail.com directly.");
-      }
-    } catch (err) {
-      setStatus("error");
-      setStatusMsg("Failed to send message. Please email zorodev.exe@gmail.com directly.");
-    }
+    // There is no mail service behind this site, so the message is handed to
+    // the visitor's own email app, ready to send. (The old version said
+    // "sent" while the message was only written to a server log.)
+    const subject = encodeURIComponent(`KrishiOS: message from ${formData.name}`);
+    const body = encodeURIComponent(`${formData.message}\n\n${formData.name} <${formData.email}>`);
+    window.location.href = `mailto:zorodev.exe@gmail.com?subject=${subject}&body=${body}`;
+    setStatus("success");
+    setStatusMsg("Your email app should now be open with this message ready. Press Send there to deliver it. Nothing opened? Write to zorodev.exe@gmail.com.");
   };
 
   return (

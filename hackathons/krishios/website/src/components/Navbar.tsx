@@ -73,13 +73,13 @@ export default function Navbar() {
           </a>
 
           {/* Launch Web App Button */}
-          <Link
+          <a
             href="/app/index.html"
             className="flex items-center gap-2 px-5 py-2 rounded-full bg-[#233B22] text-[#F6F4ED] text-xs font-medium hover:bg-[#1B2E1A] shadow-md transition-all hover:scale-[1.02]"
           >
             <span>Launch Web App</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
+          </a>
         </div>
 
         {/* Mobile Menu Toggle */}
@@ -130,14 +130,14 @@ export default function Navbar() {
           >
             Team 4 Brain
           </Link>
-          <Link
+          <a
             href="/app/index.html"
             onClick={() => setMobileMenuOpen(false)}
             className="flex items-center justify-between py-2 text-[#233B22] font-bold"
           >
             <span>Launch Web App</span>
             <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          </a>
         </div>
       )}
     </nav>
