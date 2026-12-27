@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Firestore security rules for Fruit Slice Arena.
+// Paste into Firebase console -> Firestore Database -> Rules, then Publish.
+// The browser code can be read and changed by anyone, so these rules are
+// what actually protects the data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admins are Google accounts on this list (keep it in step with
+    // ADMIN_EMAILS in js/community.js).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['zorodev.exe@gmail.com'];
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+
+      // Signed-in players can post as themselves, with sane sizes only.
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly(
+             ['userId', 'username', 'userPhoto', 'title', 'category',
+              'content', 'author', 'createdAt', 'image'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.content is string
+        && request.resource.data.content.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (request.auth != null && resource.data.userId == request.auth.uid);
+    }
+
+    // Read-only from the browser.
+    match /leaderboard/{entry} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Everything else (including the old config/admin and
+    // config/adminSession documents) is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -286,6 +286,19 @@ service cloud.firestore {
   ⭐ Star this repository if you found it helpful!
 </p>
 
+## Security
+
+- **Admins are Google accounts on an allowlist** (`ADMIN_EMAILS` in `js/community.js`). There is no admin password in the browser any more: the old one kept its hash and a live session token in Firestore documents anyone could read.
+- **Firestore rules do the real protection.** [`firestore.rules`](firestore.rules) lets anyone read posts, lets signed-in players create posts as themselves (with size limits), lets only admins or the author delete, and closes everything else.
+- **Posts no longer store the author's email or browser details**, since posts are public.
+- **Leaderboard names are shown as text**, so a name like `<img onerror=…>` can no longer run code in other visitors' browsers.
+
+### After changing the rules
+
+1. Firebase console → Firestore Database → **Rules** → paste `firestore.rules` → **Publish**.
+2. Delete the old `config/admin` and `config/adminSession` documents.
+3. Remove the `userEmail` and `userAgent` fields from existing posts.
+
 <!-- uc-footer:start -->
 
 ---
