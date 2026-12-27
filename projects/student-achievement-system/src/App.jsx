@@ -36,29 +36,66 @@ const VIEW_TITLES = {
   about: 'Help Center & System Info',
 };
 
+const ACHIEVEMENTS_KEY = 'sams.achievements.v1';
+const USER_KEY = 'sams.user';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "28 Dec 2026", the date format the achievement form expects
+function todayLabel() {
+  const d = new Date();
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// Achievements are kept in this browser, so added or deleted items survive a reload.
+function loadAchievements() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY));
+    if (Array.isArray(saved)) return saved;
+  } catch {
+    // unreadable storage: fall back to the sample data
+  }
+  return INITIAL_ACHIEVEMENTS;
+}
+
+function loadUser() {
+  try {
+    return JSON.parse(sessionStorage.getItem(USER_KEY));
+  } catch {
+    return null;
+  }
+}
+
 function App() {
-  const [user, setUser] = useState(null);
-  const [achievements, setAchievements] = useState(INITIAL_ACHIEVEMENTS);
+  const [user, setUser] = useState(loadUser);
+  const [achievements, setAchievements] = useState(loadAchievements);
   const [students] = useState(INITIAL_STUDENTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedYear, setSelectedYear] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
   const [timeframe, setTimeframe] = useState('Month');
-  const [selectedDate, setSelectedDate] = useState(() => new Date(2026, 10, 25));
+  const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [viewMode, setViewMode] = useState('table'); // 'table' | 'cards'
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [activeNav, setActiveNav] = useState('dashboard');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [prefillStudent, setPrefillStudent] = useState('');
-  const [prefillDate, setPrefillDate] = useState('25 Nov 2026');
+  const [prefillDate, setPrefillDate] = useState(todayLabel);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
   };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(achievements));
+    } catch {
+      // storage full or blocked: the app still works for this visit
+    }
+  }, [achievements]);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -79,16 +116,22 @@ function App() {
 
   const handleLogin = (loggedInUser) => {
     setUser(loggedInUser);
+    try {
+      sessionStorage.setItem(USER_KEY, JSON.stringify(loggedInUser));
+    } catch {
+      // ignore: login just won't survive a reload
+    }
     showToast(`Welcome back, ${loggedInUser.name}!`, 'success');
   };
 
   const handleLogout = () => {
     setUser(null);
+    sessionStorage.removeItem(USER_KEY);
     setActiveNav('dashboard');
     setIsSidebarOpen(false);
   };
 
-  const openAddModal = (studentName = '', dateStr = '25 Nov 2026') => {
+  const openAddModal = (studentName = '', dateStr = todayLabel()) => {
     setPrefillStudent(studentName);
     setPrefillDate(dateStr);
     setIsModalOpen(true);

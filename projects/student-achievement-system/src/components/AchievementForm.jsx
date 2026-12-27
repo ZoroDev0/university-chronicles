@@ -14,7 +14,7 @@ function AchievementForm({
   onCancel,
   onValidationError,
   initialStudentName = '',
-  initialDate = '25 Nov 2026',
+  initialDate = `${new Date().getDate()} ${new Date().toLocaleString('en-US', { month: 'short' })} ${new Date().getFullYear()}`,
 }) {
   const [studentName, setStudentName] = useState(initialStudentName);
   const [title, setTitle] = useState('');
