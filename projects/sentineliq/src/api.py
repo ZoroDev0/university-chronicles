@@ -63,7 +63,9 @@ def read_history():
     return get_recent_history()
 
 @app.post("/api/analyze-location", response_model=AnalysisResponse)
-async def analyze_location(request: LocationRequest):
+# Plain "def": the Earth Engine call blocks, so FastAPI runs it in a worker thread
+# instead of freezing every other request while one analysis runs.
+def analyze_location(request: LocationRequest):
     lat = request.lat
     lng = request.lng
     request_id = uuid.uuid4().hex[:12]

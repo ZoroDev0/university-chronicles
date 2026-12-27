@@ -3,7 +3,8 @@ import os
 from datetime import datetime
 from .logging_utils import log_event
 
-DB_PATH = "data/risk_history.db"
+# Anchored to the project folder so the API works no matter where it is started from.
+DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "risk_history.db")
 
 def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
