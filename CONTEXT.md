@@ -32,7 +32,16 @@ One public home for all of Sasanka's B.Tech computer science work: projects with
 
 ## How changes go live
 
-`main` is the branch everyone sees. A push or merge to `main` can restart the BinBot, Fraud-Ring and LawLoop sites on Railway, even when their code did not change. After a merge, check that all three still open.
+`main` is the branch everyone sees. Since 29 December 2026 every Railway service built from this repo has Watch Paths, so a push rebuilds only the service whose own folder changed. Changes to `.md` files and `docs/` folders never rebuild anything.
+
+| Railway service | Rebuilds when this changes |
+|---|---|
+| BinBot | `projects/BinBot/` |
+| Fraud-Ring backend, frontend | `projects/Fraud-Ring/backend/`, `projects/Fraud-Ring/frontend/` |
+| LawLoop api, web | `projects/LawLoop/apps/api/`, `projects/LawLoop/apps/web/` and their files in `infrastructure/` |
+| Cinemora frontend, backend | `projects/cinemora/frontend/`, `projects/cinemora/backend/` |
+
+A new project added here rebuilds nothing on Railway. When you connect a new Railway service to this repo, set its Watch Paths (Settings, Watch Paths) to its own folder, such as `/projects/<name>/**`, or every push will rebuild it. After a push that changed one of these folders, check that its site still opens.
 
 AI assistants should put changes on a separate branch and let Sasanka merge them.
 
